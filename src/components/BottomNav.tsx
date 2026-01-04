@@ -1,11 +1,11 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Flame, Heart, MessageCircle, User, Radio } from "lucide-react";
+import { Flame, Compass, MessageCircle, User, Radio } from "lucide-react";
 
 const navItems = [
   { path: "/discover", icon: Flame, label: "Discover" },
+  { path: "/explore", icon: Compass, label: "Explore" },
   { path: "/live", icon: Radio, label: "Live" },
-  { path: "/likes", icon: Heart, label: "Likes" },
   { path: "/messages", icon: MessageCircle, label: "Messages", badge: 3 },
   { path: "/profile", icon: User, label: "Profile" },
 ];
