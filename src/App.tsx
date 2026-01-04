@@ -16,6 +16,7 @@ import Onboarding from "./pages/Onboarding";
 import Discover from "./pages/Discover";
 import Messages from "./pages/Messages";
 import Likes from "./pages/Likes";
+import Live from "./pages/Live";
 import Profile from "./pages/Profile";
 import ForgotPassword from "./pages/ForgotPassword";
 import Verification from "./pages/Verification";
@@ -49,6 +50,7 @@ const App = () => (
               <Route path="/discovery-settings" element={<ProtectedRoute><DiscoverySettings /></ProtectedRoute>} />
               <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
               <Route path="/likes" element={<ProtectedRoute><Likes /></ProtectedRoute>} />
+              <Route path="/live" element={<ProtectedRoute><Live /></ProtectedRoute>} />
               <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
               <Route path="/premium" element={<ProtectedRoute><Premium /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />

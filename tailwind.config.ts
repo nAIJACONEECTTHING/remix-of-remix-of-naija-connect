@@ -39,6 +39,15 @@ export default {
           foreground: "hsl(var(--tertiary-foreground))",
           glow: "hsl(var(--tertiary-glow))",
         },
+        gold: {
+          DEFAULT: "hsl(var(--gold))",
+          foreground: "hsl(var(--gold-foreground))",
+          glow: "hsl(var(--gold-glow))",
+        },
+        live: {
+          DEFAULT: "hsl(var(--live))",
+          foreground: "hsl(var(--live-foreground))",
+        },
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
@@ -84,11 +93,13 @@ export default {
         "4xl": "2rem",
       },
       boxShadow: {
-        'glow-primary': '0 0 32px hsla(145, 63%, 38%, 0.4)',
-        'glow-secondary': '0 0 32px hsla(45, 100%, 50%, 0.4)',
-        'glow-tertiary': '0 0 32px hsla(350, 85%, 55%, 0.4)',
-        'card': '0 8px 32px -8px hsla(220, 20%, 5%, 0.5)',
-        'elevated': '0 16px 48px -12px hsla(220, 20%, 5%, 0.6)',
+        'glow-primary': '0 0 40px hsla(12, 100%, 64%, 0.35)',
+        'glow-secondary': '0 0 40px hsla(210, 100%, 55%, 0.35)',
+        'glow-tertiary': '0 0 40px hsla(280, 85%, 55%, 0.35)',
+        'glow-gold': '0 0 40px hsla(42, 100%, 55%, 0.35)',
+        'glow-live': '0 0 40px hsla(0, 90%, 55%, 0.35)',
+        'card': '0 8px 32px -8px hsla(220, 15%, 5%, 0.6)',
+        'elevated': '0 16px 48px -12px hsla(220, 15%, 5%, 0.7)',
       },
       keyframes: {
         "accordion-down": {
@@ -141,12 +152,12 @@ export default {
           "50%": { transform: "translateY(-15px) rotate(5deg)" },
         },
         "pulse-glow": {
-          "0%, 100%": { boxShadow: "0 0 20px hsla(145, 63%, 38%, 0.3)" },
-          "50%": { boxShadow: "0 0 40px hsla(145, 63%, 38%, 0.6)" },
+          "0%, 100%": { boxShadow: "0 0 20px hsla(12, 100%, 64%, 0.3)" },
+          "50%": { boxShadow: "0 0 40px hsla(12, 100%, 64%, 0.6)" },
         },
         "pulse-glow-gold": {
-          "0%, 100%": { boxShadow: "0 0 20px hsla(45, 100%, 50%, 0.3)" },
-          "50%": { boxShadow: "0 0 40px hsla(45, 100%, 50%, 0.6)" },
+          "0%, 100%": { boxShadow: "0 0 20px hsla(42, 100%, 55%, 0.3)" },
+          "50%": { boxShadow: "0 0 40px hsla(42, 100%, 55%, 0.6)" },
         },
         "confetti": {
           "0%": { transform: "translateY(0) rotate(0deg)", opacity: "1" },
@@ -161,7 +172,7 @@ export default {
           from: { transform: "rotate(0deg)" },
           to: { transform: "rotate(360deg)" },
         },
-        "shimmer-gold": {
+        "shimmer": {
           "0%": { backgroundPosition: "-200% 0" },
           "100%": { backgroundPosition: "200% 0" },
         },
@@ -184,7 +195,7 @@ export default {
         "confetti": "confetti 3s ease-out forwards",
         "bounce-in": "bounce-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)",
         "spin-slow": "spin-slow 8s linear infinite",
-        "shimmer-gold": "shimmer-gold 2s linear infinite",
+        "shimmer": "shimmer 2s linear infinite",
       },
     },
   },

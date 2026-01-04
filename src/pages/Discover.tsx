@@ -116,7 +116,7 @@ const Discover = () => {
         
         <div className="flex items-center gap-2">
           <span className="text-lg font-display font-bold text-foreground flex items-center gap-2">
-            <Flame className="h-5 w-5 text-secondary" />
+            <Flame className="h-5 w-5 text-primary" />
             Discover
           </span>
         </div>

@@ -1,4 +1,4 @@
-import { Heart } from "lucide-react";
+import { Link } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
@@ -9,9 +9,15 @@ interface LogoProps {
 
 export function Logo({ size = "md", showText = true, className }: LogoProps) {
   const sizeClasses = {
-    sm: "h-8 w-8",
+    sm: "h-9 w-9",
     md: "h-12 w-12",
     lg: "h-16 w-16",
+  };
+
+  const iconSizes = {
+    sm: "h-4 w-4",
+    md: "h-6 w-6",
+    lg: "h-8 w-8",
   };
 
   const textSizes = {
@@ -23,20 +29,25 @@ export function Logo({ size = "md", showText = true, className }: LogoProps) {
   return (
     <div className={cn("flex items-center gap-3", className)}>
       <div className={cn(
-        "relative flex items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-glow shadow-glow-primary",
+        "relative flex items-center justify-center rounded-2xl",
+        "bg-gradient-to-br from-primary to-primary-glow",
         sizeClasses[size]
-      )}>
-        <Heart className={cn(
-          "text-primary-foreground fill-primary-foreground/20",
-          size === "sm" ? "h-4 w-4" : size === "md" ? "h-6 w-6" : "h-8 w-8"
-        )} />
+      )}
+      style={{
+        boxShadow: "0 0 32px hsla(12, 100%, 64%, 0.4)"
+      }}
+      >
+        <Link className={cn(
+          "text-primary-foreground",
+          iconSizes[size]
+        )} strokeWidth={2.5} />
       </div>
       {showText && (
         <span className={cn(
           "font-display font-bold text-foreground tracking-tight",
           textSizes[size]
         )}>
-          Naija<span className="text-gradient-primary">Connect</span>
+          Link<span className="text-gradient-primary">Up</span>
         </span>
       )}
     </div>

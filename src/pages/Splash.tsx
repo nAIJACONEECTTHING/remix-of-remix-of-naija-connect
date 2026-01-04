@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Heart } from "lucide-react";
+import { Link, Globe } from "lucide-react";
 
 const Splash = () => {
   const navigate = useNavigate();
@@ -15,53 +15,60 @@ const Splash = () => {
   }, [navigate]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background naija-pattern relative overflow-hidden">
-      {/* Animated background circles */}
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background relative overflow-hidden">
+      {/* Animated Background Gradients */}
       <motion.div
         initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 0.1 }}
+        animate={{ scale: 1, opacity: 0.15 }}
         transition={{ duration: 1.5, ease: "easeOut" }}
-        className="absolute w-[600px] h-[600px] rounded-full bg-primary"
+        className="absolute w-[600px] h-[600px] rounded-full"
+        style={{ background: "var(--gradient-primary)" }}
       />
       <motion.div
         initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 0.05 }}
+        animate={{ scale: 1, opacity: 0.08 }}
         transition={{ duration: 1.5, ease: "easeOut", delay: 0.2 }}
-        className="absolute w-[800px] h-[800px] rounded-full bg-secondary"
+        className="absolute w-[800px] h-[800px] rounded-full"
+        style={{ background: "var(--gradient-secondary)" }}
       />
 
-      {/* Logo */}
+      {/* Logo Animation */}
       <motion.div
         initial={{ scale: 0.5, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
         className="relative z-10 flex flex-col items-center"
       >
-        {/* Logo icon */}
+        {/* Icon */}
         <motion.div
           initial={{ rotate: -180, scale: 0 }}
           animate={{ rotate: 0, scale: 1 }}
           transition={{ duration: 0.8, type: "spring", bounce: 0.4 }}
-          className="relative w-24 h-24 rounded-3xl bg-gradient-to-br from-primary to-primary-glow shadow-glow-primary flex items-center justify-center mb-6"
+          className="relative w-28 h-28 rounded-3xl flex items-center justify-center mb-8"
+          style={{ 
+            background: "var(--gradient-primary)",
+            boxShadow: "0 0 60px hsla(12, 100%, 64%, 0.5)"
+          }}
         >
-          <Heart className="w-12 h-12 text-primary-foreground fill-primary-foreground/30" />
+          <Link className="w-14 h-14 text-white" strokeWidth={2.5} />
           
-          {/* Pulse rings */}
+          {/* Pulse Ring */}
           <motion.div
             animate={{ scale: [1, 1.5], opacity: [0.5, 0] }}
             transition={{ duration: 1.5, repeat: Infinity }}
-            className="absolute inset-0 rounded-3xl bg-primary"
+            className="absolute inset-0 rounded-3xl"
+            style={{ background: "var(--gradient-primary)" }}
           />
         </motion.div>
 
-        {/* Brand name */}
+        {/* Brand Name */}
         <motion.h1
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.4, duration: 0.5 }}
-          className="font-display text-4xl font-bold text-foreground tracking-tight"
+          className="font-display text-5xl font-bold text-foreground tracking-tight"
         >
-          Naija<span className="text-gradient-primary">Connect</span>
+          Link<span className="text-gradient-primary">Up</span>
         </motion.h1>
 
         {/* Tagline */}
@@ -69,18 +76,19 @@ const Splash = () => {
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.6, duration: 0.5 }}
-          className="mt-3 text-muted-foreground text-lg"
+          className="mt-3 text-muted-foreground text-lg flex items-center gap-2"
         >
-          Naija Love Starts Here
+          <Globe className="h-4 w-4" />
+          Connect Worldwide
         </motion.p>
       </motion.div>
 
-      {/* Loading indicator */}
+      {/* Loading Dots */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1, duration: 0.5 }}
-        className="absolute bottom-20 flex gap-2"
+        className="absolute bottom-24 flex gap-2"
       >
         {[0, 1, 2].map((i) => (
           <motion.div
@@ -92,11 +100,15 @@ const Splash = () => {
         ))}
       </motion.div>
 
-      {/* Nigerian flag colors accent */}
-      <div className="absolute bottom-0 left-0 right-0 h-1 flex">
-        <div className="flex-1 bg-primary" />
-        <div className="flex-1 bg-foreground" />
-        <div className="flex-1 bg-primary" />
+      {/* Gradient Accent Line */}
+      <div className="absolute bottom-0 left-0 right-0 h-1 flex overflow-hidden">
+        <motion.div
+          initial={{ x: "-100%" }}
+          animate={{ x: "100%" }}
+          transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
+          className="w-1/2 h-full"
+          style={{ background: "var(--gradient-primary)" }}
+        />
       </div>
     </div>
   );
