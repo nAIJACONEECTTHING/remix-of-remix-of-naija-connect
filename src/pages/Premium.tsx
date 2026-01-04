@@ -111,13 +111,13 @@ const Premium = () => {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring", bounce: 0.4 }}
-            className="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-secondary to-secondary-glow shadow-glow-secondary mb-6"
+            className="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-gold to-gold-glow shadow-glow-gold mb-6"
           >
-            <Crown className="h-10 w-10 text-secondary-foreground" />
+            <Crown className="h-10 w-10 text-gold-foreground" />
           </motion.div>
           
           <h1 className="font-display text-3xl font-bold text-foreground mb-3">
-            Unlock <span className="text-gradient-secondary">Premium</span>
+            Unlock <span className="text-gradient-gold">Premium</span>
           </h1>
           <p className="text-muted-foreground max-w-xs mx-auto">
             Get more matches, see who likes you, and find your perfect match faster

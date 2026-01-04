@@ -87,7 +87,7 @@ const Likes = () => {
             {count > 0 ? `${count} ${count === 1 ? "person likes" : "people like"} you!` : "See who likes you"}
           </h2>
           <p className="text-muted-foreground max-w-xs mb-8">
-            Upgrade to NaijaConnect Gold to see who liked you and match instantly.
+            Upgrade to LinkUp Gold to see who liked you and match instantly.
           </p>
 
           <Button variant="hero" size="xl" className="gap-2" onClick={() => navigate("/premium")}>
