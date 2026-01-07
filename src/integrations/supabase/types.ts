@@ -35,6 +35,273 @@ export type Database = {
         }
         Relationships: []
       }
+      call_logs: {
+        Row: {
+          answered_at: string | null
+          call_type: string
+          caller_id: string
+          duration_seconds: number | null
+          ended_at: string | null
+          id: string
+          match_id: string | null
+          receiver_id: string
+          started_at: string | null
+          status: string
+        }
+        Insert: {
+          answered_at?: string | null
+          call_type: string
+          caller_id: string
+          duration_seconds?: number | null
+          ended_at?: string | null
+          id?: string
+          match_id?: string | null
+          receiver_id: string
+          started_at?: string | null
+          status: string
+        }
+        Update: {
+          answered_at?: string | null
+          call_type?: string
+          caller_id?: string
+          duration_seconds?: number | null
+          ended_at?: string | null
+          id?: string
+          match_id?: string | null
+          receiver_id?: string
+          started_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "call_logs_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      credit_transactions: {
+        Row: {
+          amount: number
+          created_at: string | null
+          description: string | null
+          id: string
+          reference_id: string | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          reference_id?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          reference_id?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      credits: {
+        Row: {
+          balance: number | null
+          created_at: string | null
+          id: string
+          lifetime_earned: number | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          balance?: number | null
+          created_at?: string | null
+          id?: string
+          lifetime_earned?: number | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          balance?: number | null
+          created_at?: string | null
+          id?: string
+          lifetime_earned?: number | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      double_dates: {
+        Row: {
+          created_at: string | null
+          creator_id: string
+          id: string
+          partner_id: string | null
+          status: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          creator_id: string
+          id?: string
+          partner_id?: string | null
+          status?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          creator_id?: string
+          id?: string
+          partner_id?: string | null
+          status?: string | null
+        }
+        Relationships: []
+      }
+      earnings: {
+        Row: {
+          amount_cents: number
+          created_at: string | null
+          currency: string | null
+          id: string
+          reference_id: string | null
+          source: string
+          status: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string | null
+          currency?: string | null
+          id?: string
+          reference_id?: string | null
+          source: string
+          status?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string | null
+          currency?: string | null
+          id?: string
+          reference_id?: string | null
+          source?: string
+          status?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      group_chats: {
+        Row: {
+          created_at: string | null
+          created_by: string
+          description: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+          photo_url: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          created_by: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          photo_url?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          photo_url?: string | null
+        }
+        Relationships: []
+      }
+      group_members: {
+        Row: {
+          group_id: string
+          id: string
+          joined_at: string | null
+          role: string | null
+          user_id: string
+        }
+        Insert: {
+          group_id: string
+          id?: string
+          joined_at?: string | null
+          role?: string | null
+          user_id: string
+        }
+        Update: {
+          group_id?: string
+          id?: string
+          joined_at?: string | null
+          role?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "group_chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_messages: {
+        Row: {
+          content: string | null
+          content_type: string | null
+          created_at: string | null
+          group_id: string
+          id: string
+          is_one_time_view: boolean | null
+          media_url: string | null
+          sender_id: string
+          viewed_by: string[] | null
+        }
+        Insert: {
+          content?: string | null
+          content_type?: string | null
+          created_at?: string | null
+          group_id: string
+          id?: string
+          is_one_time_view?: boolean | null
+          media_url?: string | null
+          sender_id: string
+          viewed_by?: string[] | null
+        }
+        Update: {
+          content?: string | null
+          content_type?: string | null
+          created_at?: string | null
+          group_id?: string
+          id?: string
+          is_one_time_view?: boolean | null
+          media_url?: string | null
+          sender_id?: string
+          viewed_by?: string[] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_messages_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "group_chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       interests: {
         Row: {
           category: string
@@ -56,6 +323,45 @@ export type Database = {
           icon?: string | null
           id?: string
           name?: string
+        }
+        Relationships: []
+      }
+      live_streams: {
+        Row: {
+          created_at: string | null
+          ended_at: string | null
+          host_id: string
+          id: string
+          started_at: string | null
+          status: string | null
+          stream_key: string | null
+          title: string | null
+          total_gifts_received: number | null
+          viewer_count: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          ended_at?: string | null
+          host_id: string
+          id?: string
+          started_at?: string | null
+          status?: string | null
+          stream_key?: string | null
+          title?: string | null
+          total_gifts_received?: number | null
+          viewer_count?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          ended_at?: string | null
+          host_id?: string
+          id?: string
+          started_at?: string | null
+          status?: string | null
+          stream_key?: string | null
+          title?: string | null
+          total_gifts_received?: number | null
+          viewer_count?: number | null
         }
         Relationships: []
       }
@@ -89,30 +395,45 @@ export type Database = {
       messages: {
         Row: {
           content: string
+          content_type: string | null
           created_at: string
           id: string
+          is_one_time_view: boolean | null
           is_read: boolean | null
           match_id: string
+          media_url: string | null
+          one_time_viewed: boolean | null
           read_at: string | null
           sender_id: string
+          voice_duration_seconds: number | null
         }
         Insert: {
           content: string
+          content_type?: string | null
           created_at?: string
           id?: string
+          is_one_time_view?: boolean | null
           is_read?: boolean | null
           match_id: string
+          media_url?: string | null
+          one_time_viewed?: boolean | null
           read_at?: string | null
           sender_id: string
+          voice_duration_seconds?: number | null
         }
         Update: {
           content?: string
+          content_type?: string | null
           created_at?: string
           id?: string
+          is_one_time_view?: boolean | null
           is_read?: boolean | null
           match_id?: string
+          media_url?: string | null
+          one_time_viewed?: boolean | null
           read_at?: string | null
           sender_id?: string
+          voice_duration_seconds?: number | null
         }
         Relationships: [
           {
@@ -145,6 +466,27 @@ export type Database = {
           id?: string
           started_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      profile_views: {
+        Row: {
+          id: string
+          profile_id: string
+          viewed_at: string | null
+          viewer_id: string
+        }
+        Insert: {
+          id?: string
+          profile_id: string
+          viewed_at?: string | null
+          viewer_id: string
+        }
+        Update: {
+          id?: string
+          profile_id?: string
+          viewed_at?: string | null
+          viewer_id?: string
         }
         Relationships: []
       }
@@ -260,6 +602,149 @@ export type Database = {
         }
         Relationships: []
       }
+      shared_locations: {
+        Row: {
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          is_live: boolean | null
+          latitude: number
+          longitude: number
+          match_id: string | null
+          recipient_id: string
+          sender_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_live?: boolean | null
+          latitude: number
+          longitude: number
+          match_id?: string | null
+          recipient_id: string
+          sender_id: string
+        }
+        Update: {
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_live?: boolean | null
+          latitude?: number
+          longitude?: number
+          match_id?: string | null
+          recipient_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shared_locations_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      status_views: {
+        Row: {
+          id: string
+          status_id: string
+          viewed_at: string | null
+          viewer_id: string
+        }
+        Insert: {
+          id?: string
+          status_id: string
+          viewed_at?: string | null
+          viewer_id: string
+        }
+        Update: {
+          id?: string
+          status_id?: string
+          viewed_at?: string | null
+          viewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "status_views_status_id_fkey"
+            columns: ["status_id"]
+            isOneToOne: false
+            referencedRelation: "user_statuses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stream_gifts: {
+        Row: {
+          created_at: string | null
+          credit_value: number
+          gift_type: string
+          id: string
+          message: string | null
+          sender_id: string
+          stream_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          credit_value: number
+          gift_type: string
+          id?: string
+          message?: string | null
+          sender_id: string
+          stream_id: string
+        }
+        Update: {
+          created_at?: string | null
+          credit_value?: number
+          gift_type?: string
+          id?: string
+          message?: string | null
+          sender_id?: string
+          stream_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stream_gifts_stream_id_fkey"
+            columns: ["stream_id"]
+            isOneToOne: false
+            referencedRelation: "live_streams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stream_viewers: {
+        Row: {
+          id: string
+          joined_at: string | null
+          left_at: string | null
+          stream_id: string
+          viewer_id: string
+        }
+        Insert: {
+          id?: string
+          joined_at?: string | null
+          left_at?: string | null
+          stream_id: string
+          viewer_id: string
+        }
+        Update: {
+          id?: string
+          joined_at?: string | null
+          left_at?: string | null
+          stream_id?: string
+          viewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stream_viewers_stream_id_fkey"
+            columns: ["stream_id"]
+            isOneToOne: false
+            referencedRelation: "live_streams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       swipes: {
         Row: {
           action: Database["public"]["Enums"]["swipe_action"]
@@ -281,6 +766,33 @@ export type Database = {
           id?: string
           swiped_id?: string
           swiper_id?: string
+        }
+        Relationships: []
+      }
+      top_picks: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_viewed: boolean | null
+          pick_date: string | null
+          picked_user_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_viewed?: boolean | null
+          pick_date?: string | null
+          picked_user_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_viewed?: boolean | null
+          pick_date?: string | null
+          picked_user_id?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -400,6 +912,42 @@ export type Database = {
         }
         Relationships: []
       }
+      user_statuses: {
+        Row: {
+          background_color: string | null
+          content_type: string
+          content_url: string | null
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          text_content: string | null
+          user_id: string
+          view_count: number | null
+        }
+        Insert: {
+          background_color?: string | null
+          content_type: string
+          content_url?: string | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          text_content?: string | null
+          user_id: string
+          view_count?: number | null
+        }
+        Update: {
+          background_color?: string | null
+          content_type?: string
+          content_url?: string | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          text_content?: string | null
+          user_id?: string
+          view_count?: number | null
+        }
+        Relationships: []
+      }
       verification_requests: {
         Row: {
           created_at: string
@@ -466,11 +1014,57 @@ export type Database = {
         }
         Relationships: []
       }
+      withdrawal_requests: {
+        Row: {
+          amount_cents: number
+          created_at: string | null
+          currency: string | null
+          id: string
+          payment_details: Json | null
+          payment_method: string
+          processed_at: string | null
+          status: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string | null
+          currency?: string | null
+          id?: string
+          payment_details?: Json | null
+          payment_method: string
+          processed_at?: string | null
+          status?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string | null
+          currency?: string | null
+          id?: string
+          payment_details?: Json | null
+          payment_method?: string
+          processed_at?: string | null
+          status?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      add_credits: {
+        Args: {
+          _amount: number
+          _description?: string
+          _reference_id?: string
+          _type: string
+          _user_id: string
+        }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -479,6 +1073,15 @@ export type Database = {
         Returns: boolean
       }
       reset_daily_swipes: { Args: { _user_id: string }; Returns: undefined }
+      spend_credits: {
+        Args: {
+          _amount: number
+          _description: string
+          _reference_id?: string
+          _user_id: string
+        }
+        Returns: boolean
+      }
       use_swipe: {
         Args: { _is_super_like?: boolean; _user_id: string }
         Returns: boolean

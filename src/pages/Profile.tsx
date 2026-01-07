@@ -3,26 +3,19 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
   Settings, 
-  CheckCircle2, 
-  MapPin, 
-  Briefcase, 
-  GraduationCap, 
-  ChevronRight,
-  LogOut,
   Shield,
   Crown,
   Loader2,
-  Eye,
-  Heart,
+  Star,
   Zap,
-  Camera,
-  Edit3
+  ChevronRight,
+  Users,
+  LogOut
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile, useUserPhotos, useUserInterests, useInterests } from "@/hooks/useProfile";
-import PhotoUploader from "@/components/PhotoUploader";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -66,6 +59,22 @@ const Profile = () => {
     return age;
   };
 
+  // Calculate profile completion percentage
+  const calculateCompletion = () => {
+    if (!profile) return 0;
+    let score = 0;
+    const total = 8;
+    if (profile.display_name) score++;
+    if (profile.bio) score++;
+    if (profile.occupation) score++;
+    if (profile.education) score++;
+    if (profile.location_city) score++;
+    if (photos && photos.length > 0) score++;
+    if (userInterests && userInterests.length > 0) score++;
+    if (profile.is_verified) score++;
+    return Math.round((score / total) * 100);
+  };
+
   if (profileLoading) {
     return (
       <div className="page-container items-center justify-center">
@@ -88,186 +97,189 @@ const Profile = () => {
 
   const primaryPhoto = photos?.find(p => p.is_primary) || photos?.[0];
   const age = calculateAge(profile.date_of_birth);
+  const completionPercent = calculateCompletion();
 
   return (
     <div className="page-container bg-background">
       <div className="flex-1 overflow-y-auto">
-        {/* Header */}
-        <header className="flex items-center justify-between px-4 py-4">
-          <span className="text-muted-foreground" />
-          <h1 className="font-display text-lg font-bold text-foreground">Profile</h1>
-          <Button variant="ghost" size="icon" onClick={() => navigate("/settings")}>
-            <Settings className="h-5 w-5" />
-          </Button>
+        {/* Header - Tinder Style */}
+        <header className="flex items-center justify-between px-4 py-3">
+          <div className="w-10" />
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center">
+              <span className="text-white text-sm font-bold">L</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="text-muted-foreground">
+              <Shield className="h-5 w-5" />
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => navigate("/settings")}>
+              <Settings className="h-5 w-5" />
+            </Button>
+          </div>
         </header>
 
-        {/* Profile Header */}
-        <section className="flex flex-col items-center px-4 pb-6">
-          <div className="relative mb-4">
-            <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-card shadow-lg">
-              <img
-                src={primaryPhoto?.photo_url || "/placeholder.svg"}
-                alt={profile.display_name}
-                className="w-full h-full object-cover"
-              />
+        {/* Profile Photo with Completion Badge */}
+        <section className="flex flex-col items-center px-4 pb-4">
+          <div className="relative mb-3">
+            {/* Completion Ring */}
+            <div className="relative">
+              <svg className="w-32 h-32 -rotate-90" viewBox="0 0 100 100">
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="46"
+                  stroke="hsl(var(--muted))"
+                  strokeWidth="4"
+                  fill="none"
+                />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="46"
+                  stroke="url(#gradient)"
+                  strokeWidth="4"
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeDasharray={`${completionPercent * 2.89} 289`}
+                />
+                <defs>
+                  <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="hsl(var(--primary))" />
+                    <stop offset="100%" stopColor="hsl(var(--secondary))" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="w-28 h-28 rounded-full overflow-hidden border-2 border-card">
+                  <img
+                    src={primaryPhoto?.photo_url || "/placeholder.svg"}
+                    alt={profile.display_name}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
             </div>
-            <button 
-              className="absolute bottom-0 right-0 w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center shadow-lg haptic"
-              onClick={() => {}}
-            >
-              <Camera className="h-5 w-5" />
-            </button>
+            {/* Completion Percentage Badge */}
+            <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gradient-to-r from-primary to-secondary text-white text-xs font-bold">
+              {completionPercent}% COMPLETE
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex items-center gap-2 mt-4 mb-1">
             <h2 className="font-display text-2xl font-bold text-foreground">
               {profile.display_name}, {age}
             </h2>
             {profile.is_verified && (
               <div className="verified-badge">
-                <CheckCircle2 className="h-3 w-3" />
+                <Shield className="h-3 w-3" />
               </div>
             )}
           </div>
-          <div className="flex items-center gap-1 text-muted-foreground mb-4">
-            <MapPin className="h-4 w-4" />
-            <span className="text-sm">{profile.location_city || "Location not set"}</span>
-          </div>
 
-          {/* Stats Row */}
-          <div className="stats-row w-full max-w-sm">
-            <div className="text-center">
-              <p className="text-2xl font-bold text-foreground">72%</p>
-              <p className="text-xs text-muted-foreground">Complete</p>
-            </div>
-            <div className="text-center">
-              <p className="text-2xl font-bold text-foreground">124</p>
-              <p className="text-xs text-muted-foreground">Views</p>
-            </div>
-            <div className="text-center">
-              <p className="text-2xl font-bold text-foreground">{profile.daily_swipes_remaining}</p>
-              <p className="text-xs text-muted-foreground">Likes left</p>
-            </div>
-          </div>
+          {/* Edit Profile Button */}
+          <Button 
+            variant="outline" 
+            className="mt-3 rounded-full px-6"
+            onClick={() => navigate("/onboarding")}
+          >
+            Edit profile
+          </Button>
         </section>
 
-        {/* Action Cards */}
-        <section className="px-4 mb-6 space-y-3">
-          {/* Boost Card */}
+        {/* Try Double Date Card */}
+        <section className="px-4 mb-4">
           <motion.button
             whileTap={{ scale: 0.98 }}
-            onClick={() => navigate("/premium")}
-            className="w-full p-4 rounded-2xl bg-gradient-to-r from-secondary/10 to-primary/10 border border-secondary/20 flex items-center gap-4 text-left"
+            className="w-full p-4 rounded-2xl bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-100 flex items-center gap-4 text-left"
           >
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-r from-secondary to-primary flex items-center justify-center">
-              <Zap className="h-6 w-6 text-white" />
+            <div className="w-12 h-12 rounded-full bg-gradient-to-r from-purple-400 to-pink-400 flex items-center justify-center">
+              <Users className="h-6 w-6 text-white" />
             </div>
             <div className="flex-1">
-              <h3 className="font-semibold text-foreground">Boost your profile</h3>
-              <p className="text-sm text-muted-foreground">Get 10x more views</p>
+              <h3 className="font-semibold text-foreground">Try Double Date</h3>
+              <p className="text-sm text-muted-foreground">Match together with a friend</p>
             </div>
             <ChevronRight className="h-5 w-5 text-muted-foreground" />
           </motion.button>
+        </section>
 
-          {/* Verification Card */}
-          {!profile.is_verified && (
+        {/* Action Cards - 3 Column Grid */}
+        <section className="px-4 mb-6">
+          <div className="grid grid-cols-3 gap-3">
+            {/* Super Likes */}
             <motion.button
-              whileTap={{ scale: 0.98 }}
-              onClick={() => navigate("/verification")}
-              className="w-full p-4 rounded-2xl bg-muted/50 border border-border flex items-center gap-4 text-left"
+              whileTap={{ scale: 0.95 }}
+              onClick={() => navigate("/premium")}
+              className="flex flex-col items-center p-4 rounded-2xl bg-card border border-border"
             >
-              <div className="w-12 h-12 rounded-2xl bg-tertiary/20 flex items-center justify-center">
-                <Shield className="h-6 w-6 text-tertiary" />
+              <div className="w-12 h-12 rounded-full bg-tertiary/10 flex items-center justify-center mb-2">
+                <Star className="h-6 w-6 text-tertiary fill-tertiary" />
               </div>
-              <div className="flex-1">
-                <h3 className="font-semibold text-foreground">Get verified</h3>
-                <p className="text-sm text-muted-foreground">Increase matches by 30%</p>
-              </div>
-              <ChevronRight className="h-5 w-5 text-muted-foreground" />
+              <span className="text-lg font-bold text-foreground">{profile.daily_super_likes_remaining || 0}</span>
+              <span className="text-xs text-primary font-medium">GET MORE</span>
             </motion.button>
-          )}
 
-          {/* Premium Status */}
-          {profile.subscription_tier !== "free" && (
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-gold/10 to-gold/5 border border-gold/20 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-r from-gold to-gold-glow flex items-center justify-center">
-                <Crown className="h-6 w-6 text-gold-foreground" />
+            {/* My Boosts */}
+            <motion.button
+              whileTap={{ scale: 0.95 }}
+              onClick={() => navigate("/premium")}
+              className="flex flex-col items-center p-4 rounded-2xl bg-card border border-border"
+            >
+              <div className="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center mb-2">
+                <Zap className="h-6 w-6 text-secondary fill-secondary" />
               </div>
-              <div className="flex-1">
-                <h3 className="font-semibold text-foreground capitalize">{profile.subscription_tier} Member</h3>
-                <p className="text-sm text-muted-foreground">All premium features unlocked</p>
+              <span className="text-lg font-bold text-foreground">0</span>
+              <span className="text-xs text-primary font-medium">GET MORE</span>
+            </motion.button>
+
+            {/* Subscriptions */}
+            <motion.button
+              whileTap={{ scale: 0.95 }}
+              onClick={() => navigate("/premium")}
+              className="flex flex-col items-center p-4 rounded-2xl bg-card border border-border"
+            >
+              <div className="w-12 h-12 rounded-full bg-gradient-to-r from-gold/20 to-gold-glow/20 flex items-center justify-center mb-2">
+                <Crown className="h-6 w-6 text-gold" />
               </div>
-            </div>
-          )}
-        </section>
-
-        {/* Photos Section */}
-        <section className="px-4 mb-6">
-          <div className="section-header">
-            <h2 className="section-title">My Photos</h2>
-            <Button variant="ghost" size="sm" className="text-primary">
-              <Edit3 className="h-4 w-4 mr-1" />
-              Edit
-            </Button>
-          </div>
-          <PhotoUploader photos={photos || []} maxPhotos={6} />
-        </section>
-
-        {/* About Me */}
-        <section className="px-4 mb-6">
-          <div className="section-header">
-            <h2 className="section-title">About Me</h2>
-            <Button variant="ghost" size="sm" className="text-primary">
-              <Edit3 className="h-4 w-4 mr-1" />
-              Edit
-            </Button>
-          </div>
-          <div className="p-4 rounded-2xl bg-muted/50 border border-border">
-            <p className="text-foreground">
-              {profile.bio || "Tell people about yourself..."}
-            </p>
-          </div>
-        </section>
-
-        {/* Basics */}
-        <section className="px-4 mb-6">
-          <h2 className="section-title mb-4">My Basics</h2>
-          <div className="space-y-3">
-            {profile.occupation && (
-              <div className="flex items-center gap-3 p-4 rounded-2xl bg-muted/50 border border-border">
-                <Briefcase className="h-5 w-5 text-muted-foreground" />
-                <span className="text-foreground">{profile.occupation}</span>
-              </div>
-            )}
-            {profile.education && (
-              <div className="flex items-center gap-3 p-4 rounded-2xl bg-muted/50 border border-border">
-                <GraduationCap className="h-5 w-5 text-muted-foreground" />
-                <span className="text-foreground">{profile.education}</span>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* Interests */}
-        <section className="px-4 mb-6">
-          <div className="section-header">
-            <h2 className="section-title">My Interests</h2>
-            <Button variant="ghost" size="sm" className="text-primary">
-              + Add
-            </Button>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {userInterestNames.map((interest: any) => (
-              <span key={interest.id} className="interest-tag">
-                {interest.icon && <span className="mr-1">{interest.icon}</span>}
-                {interest.name}
+              <span className="text-sm font-bold text-foreground capitalize">
+                {profile.subscription_tier === "free" ? "Free" : profile.subscription_tier}
               </span>
-            ))}
-            {userInterestNames.length === 0 && (
-              <p className="text-sm text-muted-foreground">Add interests to help find better matches</p>
-            )}
+              <span className="text-xs text-primary font-medium">UPGRADE</span>
+            </motion.button>
           </div>
         </section>
+
+        {/* Premium Banner */}
+        {profile.subscription_tier === "free" && (
+          <section className="px-4 mb-6">
+            <motion.div
+              whileTap={{ scale: 0.98 }}
+              onClick={() => navigate("/premium")}
+              className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary via-secondary to-primary p-4 cursor-pointer"
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/90 to-secondary/90" />
+              <div className="relative flex items-center justify-between">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-white/80 text-sm line-through">₦7,500</span>
+                    <span className="px-2 py-0.5 rounded bg-white/20 text-white text-xs font-bold">50% OFF</span>
+                  </div>
+                  <h3 className="text-white font-bold text-lg">LINKUP PLATINUM</h3>
+                  <p className="text-white/70 text-sm">See who likes you & more</p>
+                </div>
+                <Button size="sm" className="bg-white text-primary hover:bg-white/90 rounded-full px-4">
+                  UPGRADE
+                </Button>
+              </div>
+              <div className="relative mt-3 flex items-center gap-4 text-white/60 text-xs">
+                <span>Ends in 23:59:59</span>
+                <button className="text-white/80 underline">See all features</button>
+              </div>
+            </motion.div>
+          </section>
+        )}
 
         {/* Sign Out */}
         <section className="px-4 pb-8">
