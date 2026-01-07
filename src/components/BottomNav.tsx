@@ -1,12 +1,12 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Flame, Compass, MessageCircle, User, Radio } from "lucide-react";
+import { Flame, Zap, Heart, MessageCircle, User } from "lucide-react";
 
 const navItems = [
   { path: "/discover", icon: Flame, label: "Discover" },
-  { path: "/explore", icon: Compass, label: "Explore" },
-  { path: "/live", icon: Radio, label: "Live" },
-  { path: "/messages", icon: MessageCircle, label: "Messages", badge: 3 },
+  { path: "/encounters", icon: Zap, label: "Encounters" },
+  { path: "/likes", icon: Heart, label: "Likes" },
+  { path: "/messages", icon: MessageCircle, label: "Chats" },
   { path: "/profile", icon: User, label: "Profile" },
 ];
 
@@ -26,45 +26,49 @@ export function BottomNav() {
         {navItems.map((item) => {
           const isActive = location.pathname === item.path;
           const Icon = item.icon;
-          const isLive = item.path === "/live";
+          const isLikes = item.path === "/likes";
+          const isEncounters = item.path === "/encounters";
 
           return (
             <button
               key={item.path}
               onClick={() => navigate(item.path)}
-              className="relative flex flex-col items-center justify-center w-14 h-full group haptic"
+              className="relative flex flex-col items-center justify-center w-16 h-full group haptic"
             >
               <div className="relative">
                 {isActive && (
                   <motion.div
                     layoutId="nav-indicator"
-                    className="absolute -inset-2 rounded-2xl"
+                    className="absolute -inset-2.5 rounded-2xl"
                     style={{ 
-                      background: isLive 
-                        ? "hsla(0, 90%, 55%, 0.15)" 
-                        : "hsla(12, 100%, 64%, 0.15)" 
+                      background: isEncounters 
+                        ? "hsla(45, 100%, 55%, 0.15)" 
+                        : isLikes 
+                        ? "hsla(338, 85%, 55%, 0.15)"
+                        : "hsla(338, 85%, 55%, 0.15)" 
                     }}
                     transition={{ type: "spring", bounce: 0.2, duration: 0.4 }}
                   />
                 )}
                 <Icon
-                  className={`relative z-10 h-5 w-5 transition-colors duration-200 ${
+                  className={`relative z-10 h-6 w-6 transition-colors duration-200 ${
                     isActive 
-                      ? isLive ? "text-[hsl(0,90%,55%)]" : "text-primary" 
+                      ? isEncounters 
+                        ? "text-[hsl(45,100%,45%)]" 
+                        : isLikes 
+                        ? "text-primary fill-primary"
+                        : "text-primary" 
                       : "text-muted-foreground group-hover:text-foreground"
                   }`}
+                  fill={isActive && isLikes ? "currentColor" : "none"}
                 />
-                {item.badge && (
-                  <span className="match-badge">{item.badge}</span>
-                )}
-                {isLive && isActive && (
-                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[hsl(0,90%,55%)] animate-pulse" />
-                )}
               </div>
               <span
                 className={`mt-1 text-[10px] transition-colors duration-200 ${
                   isActive 
-                    ? isLive ? "text-[hsl(0,90%,55%)] font-medium" : "text-primary font-medium" 
+                    ? isEncounters 
+                      ? "text-[hsl(45,100%,45%)] font-medium" 
+                      : "text-primary font-medium" 
                     : "text-muted-foreground"
                 }`}
               >

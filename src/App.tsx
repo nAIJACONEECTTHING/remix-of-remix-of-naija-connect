@@ -14,9 +14,9 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Onboarding from "./pages/Onboarding";
 import Discover from "./pages/Discover";
+import Encounters from "./pages/Encounters";
 import Messages from "./pages/Messages";
 import Likes from "./pages/Likes";
-import Live from "./pages/Live";
 import Explore from "./pages/Explore";
 import Profile from "./pages/Profile";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -48,10 +48,10 @@ const App = () => (
               <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
               <Route path="/verification" element={<ProtectedRoute><Verification /></ProtectedRoute>} />
               <Route path="/discover" element={<ProtectedRoute><Discover /></ProtectedRoute>} />
+              <Route path="/encounters" element={<ProtectedRoute><Encounters /></ProtectedRoute>} />
               <Route path="/discovery-settings" element={<ProtectedRoute><DiscoverySettings /></ProtectedRoute>} />
               <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
               <Route path="/likes" element={<ProtectedRoute><Likes /></ProtectedRoute>} />
-              <Route path="/live" element={<ProtectedRoute><Live /></ProtectedRoute>} />
               <Route path="/explore" element={<ProtectedRoute><Explore /></ProtectedRoute>} />
               <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
               <Route path="/premium" element={<ProtectedRoute><Premium /></ProtectedRoute>} />
