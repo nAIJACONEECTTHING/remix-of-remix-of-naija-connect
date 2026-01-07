@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Heart, Star, Zap, RotateCcw, Loader2 } from "lucide-react";
+import { X, Heart, Star, Zap, RotateCcw, Loader2, SlidersHorizontal, Send, ChevronUp, Wine, Cat, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProfileCard } from "@/components/ProfileCard";
 import { useToast } from "@/hooks/use-toast";
@@ -17,10 +17,15 @@ const Encounters = () => {
   
   const [swipedIds, setSwipedIds] = useState<string[]>([]);
   const [lastSwipedId, setLastSwipedId] = useState<string | null>(null);
+  const [activeMode, setActiveMode] = useState<"forYou" | "doubleDate">("forYou");
+  const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
 
   const remainingProfiles = useMemo(() => {
     return (profiles || []).filter((p) => !swipedIds.includes(p.user_id));
   }, [profiles, swipedIds]);
+
+  const currentProfile = remainingProfiles[0];
+  const photoCount = currentProfile?.photos?.length || 1;
 
   const handleSwipe = async (direction: "left" | "right" | "up") => {
     const profile = remainingProfiles[0];
@@ -28,6 +33,7 @@ const Encounters = () => {
 
     setSwipedIds((prev) => [...prev, profile.user_id]);
     setLastSwipedId(profile.user_id);
+    setCurrentPhotoIndex(0);
 
     const action = direction === "right" ? "like" : direction === "up" ? "super_like" : "pass";
 
@@ -63,13 +69,21 @@ const Encounters = () => {
     }
   };
 
-  const handleAction = async (action: "undo" | "dislike" | "superlike" | "like" | "boost") => {
+  const handleAction = async (action: "undo" | "dislike" | "superlike" | "like" | "boost" | "message") => {
     if (action === "undo" && lastSwipedId) {
       setSwipedIds((prev) => prev.filter(id => id !== lastSwipedId));
       setLastSwipedId(null);
       toast({
         title: "Undo successful",
         description: "Profile restored",
+      });
+      return;
+    }
+
+    if (action === "message") {
+      toast({
+        title: "Send a message",
+        description: "Upgrade to Platinum to message before matching",
       });
       return;
     }
@@ -95,6 +109,17 @@ const Encounters = () => {
     }
   };
 
+  const calculateAge = (dob: string) => {
+    const birthDate = new Date(dob);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+    return age;
+  };
+
   if (isLoading) {
     return (
       <div className="page-container items-center justify-center">
@@ -106,21 +131,44 @@ const Encounters = () => {
 
   return (
     <div className="page-container bg-background">
-      {/* Header */}
-      <header className="flex items-center justify-center px-4 py-4">
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-r from-[hsl(45,100%,55%)] to-[hsl(35,100%,60%)] flex items-center justify-center">
-            <Zap className="h-5 w-5 text-white" />
-          </div>
-          <h1 className="font-display text-xl font-bold text-foreground">
-            Encounters
-          </h1>
+      {/* Header - Tinder Style */}
+      <header className="flex items-center justify-between px-4 py-3">
+        <Button variant="ghost" size="icon" onClick={() => navigate("/discovery-settings")}>
+          <SlidersHorizontal className="h-5 w-5 text-muted-foreground" />
+        </Button>
+
+        {/* Mode Toggle */}
+        <div className="flex items-center gap-1 bg-muted rounded-full p-1">
+          <button
+            onClick={() => setActiveMode("forYou")}
+            className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
+              activeMode === "forYou" 
+                ? "bg-card text-foreground shadow-sm" 
+                : "text-muted-foreground"
+            }`}
+          >
+            For you
+          </button>
+          <button
+            onClick={() => setActiveMode("doubleDate")}
+            className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
+              activeMode === "doubleDate" 
+                ? "bg-card text-foreground shadow-sm" 
+                : "text-muted-foreground"
+            }`}
+          >
+            Double Date
+          </button>
         </div>
+
+        <Button variant="ghost" size="icon" onClick={() => handleAction("boost")}>
+          <Zap className="h-5 w-5 text-secondary" />
+        </Button>
       </header>
 
       {/* Card Stack */}
       <div className="flex-1 relative px-4">
-        <div className="relative h-[calc(100vh-280px)] max-h-[580px] w-full max-w-md mx-auto">
+        <div className="relative h-[calc(100vh-260px)] max-h-[600px] w-full max-w-md mx-auto">
           <AnimatePresence>
             {remainingProfiles.length === 0 ? (
               <motion.div
@@ -145,70 +193,156 @@ const Encounters = () => {
                 </Button>
               </motion.div>
             ) : (
-              remainingProfiles.slice(0, 3).map((profile, index) => (
-                <ProfileCard
-                  key={profile.user_id}
-                  profile={profile}
-                  onSwipe={handleSwipe}
-                  isTop={index === 0}
-                />
-              ))
+              <>
+                {/* Background cards */}
+                {remainingProfiles.slice(1, 3).map((profile, index) => (
+                  <motion.div
+                    key={profile.user_id}
+                    className="absolute inset-0 rounded-3xl bg-card overflow-hidden"
+                    style={{ 
+                      zIndex: 3 - index,
+                      transform: `scale(${1 - (index + 1) * 0.05}) translateY(${(index + 1) * 8}px)`,
+                      opacity: 1 - (index + 1) * 0.2
+                    }}
+                  >
+                    <img
+                      src={profile.photos?.[0]?.photo_url || "/placeholder.svg"}
+                      alt=""
+                      className="w-full h-full object-cover"
+                    />
+                  </motion.div>
+                ))}
+
+                {/* Main card */}
+                <div className="absolute inset-0 z-10">
+                  <ProfileCard
+                    profile={currentProfile}
+                    onSwipe={handleSwipe}
+                    isTop={true}
+                  />
+                  
+                  {/* Photo indicators */}
+                  {photoCount > 1 && (
+                    <div className="absolute top-4 left-4 right-4 flex gap-1 z-20">
+                      {Array.from({ length: photoCount }).map((_, i) => (
+                        <div
+                          key={i}
+                          className={`h-1 flex-1 rounded-full transition-colors ${
+                            i === currentPhotoIndex ? "bg-white" : "bg-white/40"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Custom card content overlay */}
+                  <div className="absolute bottom-0 left-0 right-0 p-5 z-20 pointer-events-none">
+                    {/* Name and Age */}
+                    <div className="mb-3">
+                      <h2 className="text-white text-3xl font-bold uppercase tracking-wide">
+                        {currentProfile?.display_name}
+                      </h2>
+                      <span className="text-white/90 text-2xl font-light ml-2">
+                        {currentProfile ? calculateAge(currentProfile.date_of_birth) : ""}
+                      </span>
+                    </div>
+
+                    {/* Basics & Lifestyle Section */}
+                    <div className="mb-3">
+                      <button className="flex items-center gap-2 text-white/70 text-sm pointer-events-auto">
+                        <span>Basics & lifestyle</span>
+                        <ChevronUp className="h-4 w-4" />
+                      </button>
+                    </div>
+
+                    {/* Interest Tags - Tinder Style */}
+                    <div className="flex flex-wrap gap-2">
+                      {currentProfile?.interests?.slice(0, 4).map((interest) => (
+                        <span 
+                          key={interest.id}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-sm"
+                        >
+                          {interest.icon && <span>{interest.icon}</span>}
+                          {interest.name}
+                        </span>
+                      ))}
+                      {!currentProfile?.interests?.length && (
+                        <>
+                          <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-sm">
+                            <Wine className="h-4 w-4" />
+                            Sometimes
+                          </span>
+                          <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-sm">
+                            <Cat className="h-4 w-4" />
+                            Cat lover
+                          </span>
+                          <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-sm">
+                            <Sparkles className="h-4 w-4" />
+                            Spontaneous
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </>
             )}
           </AnimatePresence>
         </div>
       </div>
 
-      {/* Action Buttons */}
-      <div className="px-4 py-6">
-        <div className="action-buttons max-w-sm mx-auto">
-          <Button
-            variant="outline"
-            size="icon"
-            className="w-12 h-12 rounded-full border-2"
+      {/* Action Buttons - Tinder 5-Button Style */}
+      <div className="px-4 py-4">
+        <div className="flex items-center justify-center gap-3 max-w-sm mx-auto">
+          {/* Undo */}
+          <motion.button
+            whileTap={{ scale: 0.9 }}
             onClick={() => handleAction("undo")}
             disabled={!lastSwipedId || swipeMutation.isPending}
+            className="w-12 h-12 rounded-full border-2 border-gold/50 flex items-center justify-center disabled:opacity-40"
           >
-            <RotateCcw className="h-5 w-5 text-[hsl(45,100%,50%)]" />
-          </Button>
+            <RotateCcw className="h-5 w-5 text-gold" />
+          </motion.button>
 
-          <Button
-            variant="outline"
-            size="icon"
-            className="w-16 h-16 rounded-full border-2 border-destructive/30"
+          {/* Dislike */}
+          <motion.button
+            whileTap={{ scale: 0.9 }}
             onClick={() => handleAction("dislike")}
             disabled={remainingProfiles.length === 0 || swipeMutation.isPending}
+            className="w-16 h-16 rounded-full border-2 border-destructive/50 flex items-center justify-center disabled:opacity-40"
           >
             <X className="h-8 w-8 text-destructive" />
-          </Button>
+          </motion.button>
 
-          <Button
-            variant="outline"
-            size="icon"
-            className="w-12 h-12 rounded-full border-2 border-tertiary/30"
+          {/* Super Like */}
+          <motion.button
+            whileTap={{ scale: 0.9 }}
             onClick={() => handleAction("superlike")}
             disabled={remainingProfiles.length === 0 || swipeMutation.isPending || (myProfile?.daily_super_likes_remaining || 0) <= 0}
+            className="w-12 h-12 rounded-full border-2 border-tertiary/50 flex items-center justify-center disabled:opacity-40"
           >
             <Star className="h-5 w-5 text-tertiary fill-tertiary" />
-          </Button>
+          </motion.button>
 
-          <Button
-            variant="outline"
-            size="icon"
-            className="w-16 h-16 rounded-full border-2 border-success/30"
+          {/* Like */}
+          <motion.button
+            whileTap={{ scale: 0.9 }}
             onClick={() => handleAction("like")}
             disabled={remainingProfiles.length === 0 || swipeMutation.isPending || (myProfile?.daily_swipes_remaining || 0) <= 0}
+            className="w-16 h-16 rounded-full border-2 border-success/50 flex items-center justify-center disabled:opacity-40"
           >
             <Heart className="h-8 w-8 text-success fill-success" />
-          </Button>
+          </motion.button>
 
-          <Button
-            variant="outline"
-            size="icon"
-            className="w-12 h-12 rounded-full border-2 border-secondary/30"
-            onClick={() => handleAction("boost")}
+          {/* Send Message */}
+          <motion.button
+            whileTap={{ scale: 0.9 }}
+            onClick={() => handleAction("message")}
+            disabled={remainingProfiles.length === 0}
+            className="w-12 h-12 rounded-full border-2 border-tertiary/50 flex items-center justify-center disabled:opacity-40"
           >
-            <Zap className="h-5 w-5 text-secondary fill-secondary" />
-          </Button>
+            <Send className="h-5 w-5 text-tertiary" />
+          </motion.button>
         </div>
       </div>
     </div>
