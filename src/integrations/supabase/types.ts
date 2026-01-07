@@ -1065,12 +1065,20 @@ export type Database = {
         }
         Returns: number
       }
+      decrement_viewer_count: {
+        Args: { stream_uuid: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      increment_viewer_count: {
+        Args: { stream_uuid: string }
+        Returns: undefined
       }
       reset_daily_swipes: { Args: { _user_id: string }; Returns: undefined }
       spend_credits: {
