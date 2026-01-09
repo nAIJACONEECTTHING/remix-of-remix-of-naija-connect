@@ -153,8 +153,10 @@
 @layer components {
   /* Page Container with safe areas */
   .page-container {
-    @apply min-h-screen flex flex-col pb-24;
+    @apply flex flex-col;
+    min-height: 100dvh;
     padding-top: max(1rem, env(safe-area-inset-top));
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
   }
 
   /* Modern Card */

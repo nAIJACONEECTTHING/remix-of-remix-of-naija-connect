@@ -36,7 +36,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <div className="min-h-screen bg-background">
+          <div className="bg-background" style={{ minHeight: "100dvh" }}>
             <Routes>
               {/* Public routes */}
               <Route path="/splash" element={<Splash />} />
