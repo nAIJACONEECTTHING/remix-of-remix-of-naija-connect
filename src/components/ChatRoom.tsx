@@ -66,7 +66,7 @@ export function ChatRoom({ matchId, otherUser, onBack }: ChatRoomProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-background z-50 flex flex-col">
+    <div className="fixed inset-0 bg-background z-50 flex flex-col" style={{ height: "100dvh" }}>
       {/* Header */}
       <header className="flex items-center gap-3 px-4 py-3 border-b border-border bg-background/95 backdrop-blur">
         <Button variant="ghost" size="icon" onClick={onBack}>
@@ -172,7 +172,10 @@ export function ChatRoom({ matchId, otherUser, onBack }: ChatRoomProps) {
       </div>
 
       {/* Input Area */}
-      <div className="px-4 py-3 border-t border-border bg-background/95 backdrop-blur pb-safe">
+      <div 
+        className="px-4 py-3 border-t border-border bg-background/95 backdrop-blur"
+        style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      >
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" className="shrink-0">
             <Image className="h-5 w-5 text-muted-foreground" />
