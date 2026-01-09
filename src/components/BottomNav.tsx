@@ -1,10 +1,10 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Flame, Zap, Heart, MessageCircle, User } from "lucide-react";
+import { Flame, Radio, Heart, MessageCircle, User } from "lucide-react";
 
 const navItems = [
   { path: "/discover", icon: Flame, label: "Discover" },
-  { path: "/encounters", icon: Zap, label: "Encounters" },
+  { path: "/live", icon: Radio, label: "Live" },
   { path: "/likes", icon: Heart, label: "Likes" },
   { path: "/messages", icon: MessageCircle, label: "Chats" },
   { path: "/profile", icon: User, label: "Profile" },
@@ -29,6 +29,8 @@ export function BottomNav() {
           const isLikes = item.path === "/likes";
           const isEncounters = item.path === "/encounters";
 
+          const isLive = item.path === "/live";
+
           return (
             <button
               key={item.path}
@@ -41,8 +43,8 @@ export function BottomNav() {
                     layoutId="nav-indicator"
                     className="absolute -inset-2.5 rounded-2xl"
                     style={{ 
-                      background: isEncounters 
-                        ? "hsla(45, 100%, 55%, 0.15)" 
+                      background: isLive 
+                        ? "hsla(0, 85%, 55%, 0.15)" 
                         : isLikes 
                         ? "hsla(338, 85%, 55%, 0.15)"
                         : "hsla(338, 85%, 55%, 0.15)" 
@@ -53,8 +55,8 @@ export function BottomNav() {
                 <Icon
                   className={`relative z-10 h-6 w-6 transition-colors duration-200 ${
                     isActive 
-                      ? isEncounters 
-                        ? "text-[hsl(45,100%,45%)]" 
+                      ? isLive 
+                        ? "text-red-500" 
                         : isLikes 
                         ? "text-primary fill-primary"
                         : "text-primary" 
@@ -62,12 +64,15 @@ export function BottomNav() {
                   }`}
                   fill={isActive && isLikes ? "currentColor" : "none"}
                 />
+                {isLive && !isActive && (
+                  <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+                )}
               </div>
               <span
                 className={`mt-1 text-[10px] transition-colors duration-200 ${
                   isActive 
-                    ? isEncounters 
-                      ? "text-[hsl(45,100%,45%)] font-medium" 
+                    ? isLive 
+                      ? "text-red-500 font-medium" 
                       : "text-primary font-medium" 
                     : "text-muted-foreground"
                 }`}
