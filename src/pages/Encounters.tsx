@@ -1,11 +1,14 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, Heart, Star, Zap, RotateCcw, Loader2, SlidersHorizontal, Send, ChevronUp, CheckCircle2 } from "lucide-react";
+import { motion, AnimatePresence, useMotionValue, useTransform, PanInfo } from "framer-motion";
+import { X, Heart, Star, Zap, RotateCcw, Loader2, SlidersHorizontal, Send, BadgeCheck, Flame } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useDiscoveryProfiles, useSwipe, DiscoveryProfile } from "@/hooks/useDiscovery";
 import { useProfile } from "@/hooks/useProfile";
+
+const SWIPE_THRESHOLD = 100;
+const ROTATION_MULTIPLIER = 0.1;
 
 const Encounters = () => {
   const navigate = useNavigate();
@@ -16,7 +19,6 @@ const Encounters = () => {
   
   const [swipedIds, setSwipedIds] = useState<string[]>([]);
   const [lastSwipedId, setLastSwipedId] = useState<string | null>(null);
-  const [activeMode, setActiveMode] = useState<"forYou" | "doubleDate">("forYou");
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
 
   const remainingProfiles = useMemo(() => {
@@ -24,9 +26,8 @@ const Encounters = () => {
   }, [profiles, swipedIds]);
 
   const currentProfile = remainingProfiles[0];
-  const photoCount = currentProfile?.photos?.length || 1;
 
-  const handleSwipe = async (direction: "left" | "right" | "up") => {
+  const handleSwipe = useCallback(async (direction: "left" | "right" | "up") => {
     const profile = remainingProfiles[0];
     if (!profile) return;
 
@@ -47,16 +48,6 @@ const Encounters = () => {
           title: "It's a Match! 🎉",
           description: `You and ${profile.display_name} liked each other!`,
         });
-      } else if (direction === "right") {
-        toast({
-          title: "Liked! 💚",
-          description: `You liked ${profile.display_name}`,
-        });
-      } else if (direction === "up") {
-        toast({
-          title: "Super Like! ⭐",
-          description: `${profile.display_name} will see you liked them first!`,
-        });
       }
     } catch (error: any) {
       setSwipedIds((prev) => prev.filter(id => id !== profile.user_id));
@@ -66,16 +57,12 @@ const Encounters = () => {
         variant: "destructive",
       });
     }
-  };
+  }, [remainingProfiles, swipeMutation, toast]);
 
-  const handleAction = async (action: "undo" | "dislike" | "superlike" | "like" | "boost" | "message") => {
+  const handleAction = useCallback(async (action: "undo" | "dislike" | "superlike" | "like" | "boost" | "message") => {
     if (action === "undo" && lastSwipedId) {
       setSwipedIds((prev) => prev.filter(id => id !== lastSwipedId));
       setLastSwipedId(null);
-      toast({
-        title: "Undo successful",
-        description: "Profile restored",
-      });
       return;
     }
 
@@ -106,9 +93,9 @@ const Encounters = () => {
         });
         break;
     }
-  };
+  }, [lastSwipedId, remainingProfiles.length, handleSwipe, toast]);
 
-  const calculateAge = (dob: string) => {
+  const calculateAge = useCallback((dob: string) => {
     const birthDate = new Date(dob);
     const today = new Date();
     let age = today.getFullYear() - birthDate.getFullYear();
@@ -117,91 +104,94 @@ const Encounters = () => {
       age--;
     }
     return age;
-  };
+  }, []);
 
   if (isLoading) {
     return (
       <div className="page-container items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        <p className="mt-4 text-muted-foreground">Loading encounters...</p>
+        <p className="mt-4 text-muted-foreground">Finding people near you...</p>
       </div>
     );
   }
 
   return (
     <div className="page-container bg-background">
-      {/* Header - Tinder Style */}
-      <header className="flex items-center justify-between px-4 py-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/discovery-settings")}>
-          <SlidersHorizontal className="h-5 w-5 text-muted-foreground" />
+      {/* Header */}
+      <header className="flex items-center justify-between px-4 py-3 relative z-20">
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={() => navigate("/discovery-settings")}
+          className="text-muted-foreground hover:text-foreground"
+        >
+          <SlidersHorizontal className="h-5 w-5" />
         </Button>
 
-        {/* Mode Toggle */}
-        <div className="flex items-center gap-1 bg-muted rounded-full p-1">
-          <button
-            onClick={() => setActiveMode("forYou")}
-            className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
-              activeMode === "forYou" 
-                ? "bg-card text-foreground shadow-sm" 
-                : "text-muted-foreground"
-            }`}
+        {/* Logo / Title */}
+        <div className="flex items-center gap-2">
+          <div 
+            className="w-9 h-9 rounded-xl flex items-center justify-center"
+            style={{ background: "linear-gradient(135deg, hsl(12 100% 60%) 0%, hsl(340 90% 55%) 100%)" }}
           >
-            For you
-          </button>
-          <button
-            onClick={() => setActiveMode("doubleDate")}
-            className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
-              activeMode === "doubleDate" 
-                ? "bg-card text-foreground shadow-sm" 
-                : "text-muted-foreground"
-            }`}
-          >
-            Double Date
-          </button>
+            <Flame className="h-5 w-5 text-white" />
+          </div>
         </div>
 
-        <Button variant="ghost" size="icon" onClick={() => handleAction("boost")}>
-          <Zap className="h-5 w-5 text-secondary" />
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={() => handleAction("boost")}
+          className="text-secondary hover:text-secondary"
+        >
+          <Zap className="h-5 w-5" />
         </Button>
       </header>
 
-      {/* Card Stack */}
-      <div className="flex-1 relative px-2">
-        <div className="relative w-full mx-auto" style={{ height: "calc(100dvh - 200px)", maxHeight: "700px" }}>
-          <AnimatePresence>
+      {/* Card Stack Container */}
+      <div className="flex-1 relative px-2 overflow-hidden">
+        <div 
+          className="relative w-full max-w-[420px] mx-auto" 
+          style={{ height: "calc(100dvh - 200px)", maxHeight: "720px" }}
+        >
+          <AnimatePresence mode="popLayout">
             {remainingProfiles.length === 0 ? (
               <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="absolute inset-0 flex flex-col items-center justify-center text-center"
+                className="absolute inset-0 flex flex-col items-center justify-center text-center px-8"
               >
                 <div className="empty-state-icon">
                   <Heart className="h-10 w-10 text-muted-foreground" />
                 </div>
-                <h3 className="font-display text-xl font-bold text-foreground mb-2">
-                  {profiles?.length === 0 ? "No profiles yet" : "That's everyone!"}
+                <h3 className="text-xl font-semibold text-foreground mb-2">
+                  {profiles?.length === 0 ? "No one here yet" : "You've seen everyone!"}
                 </h3>
-                <p className="text-muted-foreground text-sm max-w-xs mb-4">
+                <p className="text-muted-foreground text-sm max-w-xs mb-6">
                   {profiles?.length === 0 
                     ? "Be the first to join and start matching!"
-                    : "Check back later or expand your preferences."
+                    : "Come back later or expand your preferences."
                   }
                 </p>
-                <Button variant="outline" onClick={() => refetch()}>
+                <Button 
+                  variant="outline" 
+                  onClick={() => refetch()}
+                  className="rounded-full"
+                >
                   Refresh
                 </Button>
               </motion.div>
             ) : (
               <>
-                {/* Background cards */}
+                {/* Background cards (stack effect) */}
                 {remainingProfiles.slice(1, 3).map((profile, index) => (
-                  <motion.div
+                  <div
                     key={profile.user_id}
-                    className="absolute inset-2 rounded-2xl bg-card overflow-hidden"
+                    className="swipe-card inset-2"
                     style={{ 
                       zIndex: 3 - index,
-                      transform: `scale(${1 - (index + 1) * 0.03}) translateY(${(index + 1) * 6}px)`,
-                      opacity: 1 - (index + 1) * 0.15
+                      transform: `scale(${1 - (index + 1) * 0.03}) translateY(${(index + 1) * 8}px)`,
+                      opacity: 1 - (index + 1) * 0.2
                     }}
                   >
                     <img
@@ -209,14 +199,14 @@ const Encounters = () => {
                       alt=""
                       className="w-full h-full object-cover"
                     />
-                  </motion.div>
+                  </div>
                 ))}
 
-                {/* Main swipeable card */}
+                {/* Main Swipe Card */}
                 <SwipeCard
+                  key={currentProfile.user_id}
                   profile={currentProfile}
                   onSwipe={handleSwipe}
-                  photoCount={photoCount}
                   currentPhotoIndex={currentPhotoIndex}
                   onPhotoChange={setCurrentPhotoIndex}
                   calculateAge={calculateAge}
@@ -227,57 +217,57 @@ const Encounters = () => {
         </div>
       </div>
 
-      {/* Action Buttons - Tinder 5-Button Style */}
-      <div className="px-4 py-4">
-        <div className="flex items-center justify-center gap-3 max-w-sm mx-auto">
+      {/* Action Buttons - Tinder 5-Button Layout */}
+      <div className="px-4 py-4 relative z-20">
+        <div className="flex items-center justify-center gap-4 max-w-xs mx-auto">
           {/* Undo */}
           <motion.button
-            whileTap={{ scale: 0.9 }}
+            whileTap={{ scale: 0.85 }}
             onClick={() => handleAction("undo")}
             disabled={!lastSwipedId || swipeMutation.isPending}
-            className="w-12 h-12 rounded-full bg-card border border-border flex items-center justify-center disabled:opacity-40 shadow-md"
+            className="fab fab-sm"
           >
             <RotateCcw className="h-5 w-5 text-gold" />
           </motion.button>
 
-          {/* Dislike */}
+          {/* Nope */}
           <motion.button
-            whileTap={{ scale: 0.9 }}
+            whileTap={{ scale: 0.85 }}
             onClick={() => handleAction("dislike")}
             disabled={remainingProfiles.length === 0 || swipeMutation.isPending}
-            className="w-16 h-16 rounded-full bg-card border border-border flex items-center justify-center disabled:opacity-40 shadow-md"
+            className="fab fab-lg border-destructive/30"
           >
-            <X className="h-8 w-8 text-destructive" />
+            <X className="h-8 w-8 text-destructive" strokeWidth={3} />
           </motion.button>
 
           {/* Super Like */}
           <motion.button
-            whileTap={{ scale: 0.9 }}
+            whileTap={{ scale: 0.85 }}
             onClick={() => handleAction("superlike")}
             disabled={remainingProfiles.length === 0 || swipeMutation.isPending || (myProfile?.daily_super_likes_remaining || 0) <= 0}
-            className="w-12 h-12 rounded-full bg-card border border-border flex items-center justify-center disabled:opacity-40 shadow-md"
+            className="fab fab-sm"
           >
             <Star className="h-5 w-5 text-tertiary fill-tertiary" />
           </motion.button>
 
           {/* Like */}
           <motion.button
-            whileTap={{ scale: 0.9 }}
+            whileTap={{ scale: 0.85 }}
             onClick={() => handleAction("like")}
             disabled={remainingProfiles.length === 0 || swipeMutation.isPending || (myProfile?.daily_swipes_remaining || 0) <= 0}
-            className="w-16 h-16 rounded-full bg-card border border-border flex items-center justify-center disabled:opacity-40 shadow-md"
+            className="fab fab-lg border-success/30"
           >
             <Heart className="h-8 w-8 text-success fill-success" />
           </motion.button>
 
           {/* Send Message */}
           <motion.button
-            whileTap={{ scale: 0.9 }}
+            whileTap={{ scale: 0.85 }}
             onClick={() => handleAction("message")}
             disabled={remainingProfiles.length === 0}
-            className="w-12 h-12 rounded-full bg-card border border-border flex items-center justify-center disabled:opacity-40 shadow-md"
+            className="fab fab-sm"
           >
-            <Send className="h-5 w-5 text-tertiary" />
+            <Send className="h-5 w-5 text-secondary" />
           </motion.button>
         </div>
       </div>
@@ -289,61 +279,62 @@ const Encounters = () => {
 interface SwipeCardProps {
   profile: DiscoveryProfile;
   onSwipe: (direction: "left" | "right" | "up") => void;
-  photoCount: number;
   currentPhotoIndex: number;
   onPhotoChange: (index: number) => void;
   calculateAge: (dob: string) => number;
 }
 
-function SwipeCard({ profile, onSwipe, photoCount, currentPhotoIndex, onPhotoChange, calculateAge }: SwipeCardProps) {
-  const [dragPosition, setDragPosition] = useState({ x: 0, y: 0 });
+function SwipeCard({ profile, onSwipe, currentPhotoIndex, onPhotoChange, calculateAge }: SwipeCardProps) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  
+  const rotate = useTransform(x, [-300, 0, 300], [-15, 0, 15]);
+  const likeOpacity = useTransform(x, [0, SWIPE_THRESHOLD], [0, 1]);
+  const nopeOpacity = useTransform(x, [-SWIPE_THRESHOLD, 0], [1, 0]);
+  const superlikeOpacity = useTransform(y, [-SWIPE_THRESHOLD, 0], [1, 0]);
 
-  const handleDragEnd = (event: any, info: any) => {
-    const threshold = 100;
+  const photoCount = profile.photos?.length || 1;
+  const currentPhoto = profile.photos?.[currentPhotoIndex] || profile.photos?.[0];
+  const photoUrl = currentPhoto?.photo_url || "/placeholder.svg";
+
+  const handleDragEnd = (_: any, info: PanInfo) => {
+    const { offset, velocity } = info;
     
-    if (info.offset.x > threshold) {
+    if (offset.x > SWIPE_THRESHOLD || velocity.x > 500) {
       onSwipe("right");
-    } else if (info.offset.x < -threshold) {
+    } else if (offset.x < -SWIPE_THRESHOLD || velocity.x < -500) {
       onSwipe("left");
-    } else if (info.offset.y < -threshold) {
+    } else if (offset.y < -SWIPE_THRESHOLD || velocity.y < -500) {
       onSwipe("up");
     }
-    setDragPosition({ x: 0, y: 0 });
   };
 
   const handleTap = (e: React.MouseEvent) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
+    const tapX = e.clientX - rect.left;
     const width = rect.width;
     
-    if (x < width / 2 && currentPhotoIndex > 0) {
+    if (tapX < width * 0.33 && currentPhotoIndex > 0) {
       onPhotoChange(currentPhotoIndex - 1);
-    } else if (x > width / 2 && currentPhotoIndex < photoCount - 1) {
+    } else if (tapX > width * 0.66 && currentPhotoIndex < photoCount - 1) {
       onPhotoChange(currentPhotoIndex + 1);
     }
   };
 
-  const likeOpacity = Math.min(Math.max(dragPosition.x / 100, 0), 1);
-  const nopeOpacity = Math.min(Math.max(-dragPosition.x / 100, 0), 1);
-  const superlikeOpacity = Math.min(Math.max(-dragPosition.y / 100, 0), 1);
-
-  const currentPhoto = profile.photos?.[currentPhotoIndex] || profile.photos?.[0];
-  const photoUrl = currentPhoto?.photo_url || "/placeholder.svg";
-
   return (
     <motion.div
-      className="absolute inset-2 rounded-2xl overflow-hidden cursor-grab active:cursor-grabbing shadow-xl"
-      style={{ zIndex: 10 }}
+      className="swipe-card inset-2 cursor-grab active:cursor-grabbing"
+      style={{ x, y, rotate, zIndex: 10 }}
       drag
       dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
       dragElastic={0.9}
-      onDrag={(e, info) => setDragPosition({ x: info.offset.x, y: info.offset.y })}
       onDragEnd={handleDragEnd}
-      whileTap={{ scale: 1.01 }}
-      animate={{ 
-        x: 0, 
-        y: 0,
-        rotate: dragPosition.x * 0.1
+      whileTap={{ scale: 1.02 }}
+      exit={{ 
+        x: x.get() > 0 ? 500 : x.get() < 0 ? -500 : 0,
+        y: y.get() < -50 ? -500 : 0,
+        opacity: 0,
+        transition: { duration: 0.3 }
       }}
       onClick={handleTap}
     >
@@ -355,76 +346,76 @@ function SwipeCard({ profile, onSwipe, photoCount, currentPhotoIndex, onPhotoCha
         draggable={false}
       />
 
-      {/* Photo indicators */}
+      {/* Photo Progress Indicators */}
       {photoCount > 1 && (
         <div className="absolute top-3 left-3 right-3 flex gap-1 z-20">
           {Array.from({ length: photoCount }).map((_, i) => (
             <div
               key={i}
-              className={`h-1 flex-1 rounded-full transition-colors ${
-                i === currentPhotoIndex ? "bg-white" : "bg-white/40"
-              }`}
+              className={`photo-indicator ${i === currentPhotoIndex ? "photo-indicator-active" : ""}`}
             />
           ))}
         </div>
       )}
 
-      {/* Swipe Indicators */}
+      {/* Swipe Feedback Overlays */}
       <motion.div
-        className="absolute top-20 right-8 px-4 py-2 rounded-lg border-4 border-success bg-success/20 rotate-12"
+        className="absolute inset-0 swipe-overlay-like z-10 pointer-events-none"
         style={{ opacity: likeOpacity }}
-      >
-        <span className="text-2xl font-bold text-success uppercase">Like</span>
-      </motion.div>
-
+      />
       <motion.div
-        className="absolute top-20 left-8 px-4 py-2 rounded-lg border-4 border-destructive bg-destructive/20 -rotate-12"
+        className="absolute inset-0 swipe-overlay-nope z-10 pointer-events-none"
         style={{ opacity: nopeOpacity }}
-      >
-        <span className="text-2xl font-bold text-destructive uppercase">Nope</span>
-      </motion.div>
-
+      />
       <motion.div
-        className="absolute top-20 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg border-4 border-tertiary bg-tertiary/20"
+        className="absolute inset-0 swipe-overlay-superlike z-10 pointer-events-none"
         style={{ opacity: superlikeOpacity }}
-      >
-        <span className="text-2xl font-bold text-tertiary uppercase">Super Like</span>
+      />
+
+      {/* Swipe Stamps */}
+      <motion.div className="swipe-stamp swipe-stamp-like" style={{ opacity: likeOpacity }}>
+        LIKE
+      </motion.div>
+      <motion.div className="swipe-stamp swipe-stamp-nope" style={{ opacity: nopeOpacity }}>
+        NOPE
+      </motion.div>
+      <motion.div className="swipe-stamp swipe-stamp-superlike" style={{ opacity: superlikeOpacity }}>
+        SUPER LIKE
       </motion.div>
 
-      {/* Profile Info Overlay - Tinder Style */}
-      <div className="absolute bottom-0 left-0 right-0 p-5 z-20 pointer-events-none bg-gradient-to-t from-black/80 via-black/40 to-transparent">
+      {/* Profile Info Overlay */}
+      <div className="absolute bottom-0 left-0 right-0 p-5 z-20 pointer-events-none">
         {/* Recently Active Badge */}
         <div className="mb-3">
-          <span className="inline-flex items-center px-3 py-1 rounded-full bg-success/20 text-success text-xs font-semibold border border-success/30">
-            Recently active
-          </span>
+          <span className="badge-active">Recently active</span>
         </div>
 
         {/* Name, Age, Verified */}
         <div className="flex items-center gap-2 mb-1">
-          <h2 className="text-white text-3xl font-bold">
+          <h2 className="text-white text-3xl font-bold drop-shadow-lg">
             {profile.display_name}
           </h2>
-          <span className="text-white text-2xl font-light">
+          <span className="text-white text-2xl font-light drop-shadow-lg">
             {calculateAge(profile.date_of_birth)}
           </span>
           {profile.is_verified && (
-            <CheckCircle2 className="h-6 w-6 text-tertiary fill-tertiary/20" />
+            <BadgeCheck className="h-6 w-6 text-tertiary fill-tertiary/30 drop-shadow" />
           )}
         </div>
 
-        {/* Bio */}
-        {profile.bio && (
-          <p className="text-white/90 text-sm mb-3 line-clamp-2">
-            {profile.bio}
+        {/* Location / Occupation */}
+        {(profile.occupation || profile.location_city) && (
+          <p className="text-white/80 text-sm mb-2 drop-shadow">
+            {[profile.occupation, profile.location_city].filter(Boolean).join(" • ")}
           </p>
         )}
 
-        {/* Basics & lifestyle expandable */}
-        <button className="flex items-center gap-2 text-white/70 text-sm mb-3 pointer-events-auto">
-          <span>Basics & lifestyle</span>
-          <ChevronUp className="h-4 w-4" />
-        </button>
+        {/* Bio */}
+        {profile.bio && (
+          <p className="text-white/90 text-sm mb-3 line-clamp-2 drop-shadow">
+            {profile.bio}
+          </p>
+        )}
 
         {/* Interest Tags */}
         {profile.interests && profile.interests.length > 0 && (
@@ -432,7 +423,7 @@ function SwipeCard({ profile, onSwipe, photoCount, currentPhotoIndex, onPhotoCha
             {profile.interests.slice(0, 4).map((interest) => (
               <span 
                 key={interest.id}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-sm"
+                className="tag"
               >
                 {interest.icon && <span>{interest.icon}</span>}
                 {interest.name}

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Search, SlidersHorizontal, Loader2, MessageCircle } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ChatRoom } from "@/components/ChatRoom";
 import { useConversations, Conversation } from "@/hooks/useMessages";
@@ -60,10 +59,10 @@ const Messages = () => {
   return (
     <div className="page-container bg-background">
       {/* Header */}
-      <header className="px-4 py-4">
+      <header className="px-4 pt-4 pb-3">
         <div className="flex items-center justify-between mb-4">
-          <h1 className="font-display text-2xl font-bold text-foreground">Chats</h1>
-          <Button variant="ghost" size="icon">
+          <h1 className="text-2xl font-bold text-foreground">Messages</h1>
+          <Button variant="ghost" size="icon" className="text-muted-foreground">
             <SlidersHorizontal className="h-5 w-5" />
           </Button>
         </div>
@@ -71,9 +70,10 @@ const Messages = () => {
         {/* Search */}
         <div className="relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-          <Input
-            placeholder="Search chats..."
-            className="pl-12 rounded-full bg-muted border-0"
+          <input
+            type="text"
+            placeholder="Search"
+            className="w-full pl-12 pr-4 py-3 rounded-full bg-muted border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -86,7 +86,7 @@ const Messages = () => {
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto">
-          {/* New Matches */}
+          {/* New Matches Carousel */}
           {newMatches.length > 0 && (
             <section className="mb-6">
               <div className="px-4 mb-3">
@@ -95,7 +95,7 @@ const Messages = () => {
                 </h2>
               </div>
 
-              <div className="scroll-horizontal">
+              <div className="scroll-x">
                 {newMatches.map((match, index) => (
                   <motion.button
                     key={match.id}
@@ -110,7 +110,7 @@ const Messages = () => {
                         photo_url: match.otherUser?.photo_url || null,
                       },
                     })}
-                    className="flex flex-col items-center gap-2 min-w-[72px] haptic"
+                    className="flex flex-col items-center gap-2 min-w-[72px]"
                   >
                     <div className="avatar-ring">
                       <img
@@ -128,7 +128,7 @@ const Messages = () => {
             </section>
           )}
 
-          {/* Conversations */}
+          {/* Conversations List */}
           <section className="px-4">
             <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
               Messages
@@ -161,21 +161,21 @@ const Messages = () => {
                     })}
                     className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-muted/50 transition-colors"
                   >
-                    <div className="relative">
+                    <div className="relative shrink-0">
                       <img
                         src={chat.other_user.photo_url || "/placeholder.svg"}
                         alt={chat.other_user.display_name}
                         className="w-14 h-14 rounded-full object-cover"
                       />
-                      {/* Online indicator placeholder */}
+                      <div className="online-dot" />
                     </div>
 
                     <div className="flex-1 text-left min-w-0">
                       <div className="flex items-center justify-between mb-1">
-                        <h3 className="font-semibold text-foreground">
+                        <h3 className="font-semibold text-foreground truncate">
                           {chat.other_user.display_name}
                         </h3>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-xs text-muted-foreground shrink-0 ml-2">
                           {chat.last_message ? formatTime(chat.last_message.created_at) : "New"}
                         </span>
                       </div>
@@ -186,7 +186,10 @@ const Messages = () => {
                           {chat.last_message?.content || "Say hello! 👋"}
                         </p>
                         {chat.unread_count > 0 && (
-                          <span className="flex-shrink-0 w-5 h-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-medium">
+                          <span 
+                            className="shrink-0 w-5 h-5 rounded-full text-xs flex items-center justify-center font-medium text-white"
+                            style={{ background: "linear-gradient(135deg, hsl(12 100% 60%) 0%, hsl(340 90% 55%) 100%)" }}
+                          >
                             {chat.unread_count}
                           </span>
                         )}
