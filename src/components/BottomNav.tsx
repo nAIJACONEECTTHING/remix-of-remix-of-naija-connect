@@ -4,7 +4,7 @@ import { Flame, Compass, MessageCircle, User } from "lucide-react";
 import { useLikes } from "@/hooks/useDiscovery";
 
 const navItems = [
-  { path: "/encounters", icon: Flame, label: "Discover" },
+  { path: "/discover", icon: Flame, label: "Discover" },
   { path: "/explore", icon: Compass, label: "Explore" },
   { path: "/messages", icon: MessageCircle, label: "Messages" },
   { path: "/profile", icon: User, label: "Profile" },
@@ -32,7 +32,7 @@ export function BottomNav() {
         {navItems.map((item) => {
           const isActive = location.pathname === item.path;
           const Icon = item.icon;
-          const isDiscover = item.path === "/encounters";
+          const isDiscover = item.path === "/discover";
           const isMessages = item.path === "/messages";
 
           return (
