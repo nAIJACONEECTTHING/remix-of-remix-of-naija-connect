@@ -1,11 +1,13 @@
 import { useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useMotionValue, useTransform, PanInfo } from "framer-motion";
-import { X, Heart, Star, Zap, RotateCcw, Loader2, SlidersHorizontal, Send, BadgeCheck, Flame } from "lucide-react";
+import { X, Heart, Star, Zap, RotateCcw, Loader2, SlidersHorizontal, Send, BadgeCheck, Flame, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useDiscoveryProfiles, useSwipe, DiscoveryProfile } from "@/hooks/useDiscovery";
 import { useProfile } from "@/hooks/useProfile";
+import { MatchModal } from "@/components/MatchModal";
+import { useAuth } from "@/hooks/useAuth";
 
 const SWIPE_THRESHOLD = 100;
 const ROTATION_MULTIPLIER = 0.1;
@@ -15,11 +17,16 @@ const Encounters = () => {
   const { toast } = useToast();
   const { data: profiles, isLoading, refetch } = useDiscoveryProfiles();
   const { data: myProfile } = useProfile();
+  const { user } = useAuth();
   const swipeMutation = useSwipe();
   
   const [swipedIds, setSwipedIds] = useState<string[]>([]);
   const [lastSwipedId, setLastSwipedId] = useState<string | null>(null);
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
+  
+  // Match modal state
+  const [showMatchModal, setShowMatchModal] = useState(false);
+  const [matchedProfile, setMatchedProfile] = useState<DiscoveryProfile | null>(null);
 
   const remainingProfiles = useMemo(() => {
     return (profiles || []).filter((p) => !swipedIds.includes(p.user_id));
@@ -44,10 +51,9 @@ const Encounters = () => {
       });
 
       if (result.isMatch) {
-        toast({
-          title: "It's a Match! 🎉",
-          description: `You and ${profile.display_name} liked each other!`,
-        });
+        // Show match modal instead of toast
+        setMatchedProfile(profile);
+        setShowMatchModal(true);
       }
     } catch (error: any) {
       setSwipedIds((prev) => prev.filter(id => id !== profile.user_id));
@@ -115,17 +121,33 @@ const Encounters = () => {
     );
   }
 
+  const myPhotoUrl = "/placeholder.svg"; // User's photo placeholder
+
   return (
     <div className="page-container bg-background">
+      {/* Match Modal */}
+      <MatchModal
+        isOpen={showMatchModal}
+        onClose={() => setShowMatchModal(false)}
+        onSendMessage={() => {
+          setShowMatchModal(false);
+          navigate("/messages");
+        }}
+        onKeepSwiping={() => setShowMatchModal(false)}
+        currentUserPhoto={myPhotoUrl}
+        matchedUserPhoto={matchedProfile?.photos?.[0]?.photo_url || "/placeholder.svg"}
+        matchedUserName={matchedProfile?.display_name || "Someone"}
+      />
+
       {/* Header */}
       <header className="flex items-center justify-between px-4 py-3 relative z-20">
         <Button 
           variant="ghost" 
           size="icon" 
-          onClick={() => navigate("/discovery-settings")}
+          onClick={() => navigate("/discover")}
           className="text-muted-foreground hover:text-foreground"
         >
-          <SlidersHorizontal className="h-5 w-5" />
+          <ChevronLeft className="h-5 w-5" />
         </Button>
 
         {/* Logo / Title */}
@@ -141,10 +163,10 @@ const Encounters = () => {
         <Button 
           variant="ghost" 
           size="icon" 
-          onClick={() => handleAction("boost")}
-          className="text-secondary hover:text-secondary"
+          onClick={() => navigate("/discovery-settings")}
+          className="text-muted-foreground hover:text-foreground"
         >
-          <Zap className="h-5 w-5" />
+          <SlidersHorizontal className="h-5 w-5" />
         </Button>
       </header>
 

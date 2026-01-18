@@ -13,7 +13,7 @@ import Welcome from "./pages/Welcome";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Onboarding from "./pages/Onboarding";
-import Discover from "./pages/Discover";
+import Discovery from "./pages/Discovery";
 import Encounters from "./pages/Encounters";
 import Messages from "./pages/Messages";
 import Likes from "./pages/Likes";
@@ -48,7 +48,7 @@ const App = () => (
               {/* Protected routes */}
               <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
               <Route path="/verification" element={<ProtectedRoute><Verification /></ProtectedRoute>} />
-              <Route path="/discover" element={<ProtectedRoute><Discover /></ProtectedRoute>} />
+              <Route path="/discover" element={<ProtectedRoute><Discovery /></ProtectedRoute>} />
               <Route path="/encounters" element={<ProtectedRoute><Encounters /></ProtectedRoute>} />
               <Route path="/discovery-settings" element={<ProtectedRoute><DiscoverySettings /></ProtectedRoute>} />
               <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
