@@ -1,30 +1,73 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Search, SlidersHorizontal, Loader2, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatRoom } from "@/components/ChatRoom";
 import { useConversations, Conversation } from "@/hooks/useMessages";
 import { useMatches } from "@/hooks/useDiscovery";
+import { useAuth } from "@/hooks/useAuth";
 import { formatDistanceToNow } from "date-fns";
+import { generateDemoConversations, DemoConversation } from "@/data/demoProfiles";
 
 const Messages = () => {
+  const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedChat, setSelectedChat] = useState<{
     matchId: string;
-    otherUser: Conversation["other_user"];
+    otherUser: {
+      user_id: string;
+      display_name: string;
+      photo_url: string | null;
+    };
+    isDemo?: boolean;
   } | null>(null);
 
   const { data: conversations, isLoading: conversationsLoading } = useConversations();
   const { data: matches, isLoading: matchesLoading } = useMatches();
 
-  const newMatches = matches?.filter(match => {
-    const hasConversation = conversations?.some(c => c.match_id === match.id);
-    return !hasConversation;
-  }) || [];
+  // Generate demo conversations when no real data
+  const demoConversations = useMemo(() => generateDemoConversations(12), []);
+  
+  // Determine if we should use demo mode
+  const useDemo = !user || (!conversationsLoading && !matchesLoading && 
+    (conversations?.length || 0) === 0 && (matches?.length || 0) === 0);
 
-  const filteredConversations = conversations?.filter(conv =>
+  // Convert demo conversations to the format expected by the UI
+  const formattedDemoConversations = useMemo(() => {
+    return demoConversations.map(conv => ({
+      match_id: conv.matchId,
+      other_user: {
+        user_id: conv.profile.user_id,
+        display_name: conv.profile.display_name,
+        photo_url: conv.profile.photos[0]?.photo_url || null,
+      },
+      last_message: conv.messages.length > 0 ? {
+        content: conv.messages[conv.messages.length - 1].content,
+        created_at: conv.messages[conv.messages.length - 1].timestamp.toISOString(),
+      } : null,
+      unread_count: Math.floor(Math.random() * 3),
+    }));
+  }, [demoConversations]);
+
+  const newMatches = useDemo 
+    ? demoConversations.slice(0, 5).map(conv => ({
+        id: conv.matchId,
+        otherUser: {
+          user_id: conv.profile.user_id,
+          display_name: conv.profile.display_name,
+          photo_url: conv.profile.photos[0]?.photo_url || null,
+        },
+      }))
+    : (matches?.filter(match => {
+        const hasConversation = conversations?.some(c => c.match_id === match.id);
+        return !hasConversation;
+      }) || []);
+
+  const activeConversations = useDemo ? formattedDemoConversations : (conversations || []);
+
+  const filteredConversations = activeConversations.filter(conv =>
     conv.other_user.display_name.toLowerCase().includes(searchQuery.toLowerCase())
-  ) || [];
+  );
 
   const formatTime = (timestamp: string | null) => {
     if (!timestamp) return "";

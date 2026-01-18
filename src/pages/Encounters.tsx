@@ -8,17 +8,27 @@ import { useDiscoveryProfiles, useSwipe, DiscoveryProfile } from "@/hooks/useDis
 import { useProfile } from "@/hooks/useProfile";
 import { MatchModal } from "@/components/MatchModal";
 import { useAuth } from "@/hooks/useAuth";
+import { useDemoMode } from "@/hooks/useDemoMode";
+import { DemoProfile } from "@/data/demoProfiles";
 
 const SWIPE_THRESHOLD = 100;
-const ROTATION_MULTIPLIER = 0.1;
+
+// Type that works for both real and demo profiles
+type SwipeProfile = DiscoveryProfile | DemoProfile;
 
 const Encounters = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { data: profiles, isLoading, refetch } = useDiscoveryProfiles();
+  const { data: realProfiles, isLoading, refetch } = useDiscoveryProfiles();
   const { data: myProfile } = useProfile();
   const { user } = useAuth();
   const swipeMutation = useSwipe();
+  
+  // Demo mode hook
+  const demoMode = useDemoMode();
+  
+  // Determine if we should use demo mode (no real profiles OR not logged in)
+  const useDemo = !user || (!isLoading && (realProfiles?.length || 0) === 0);
   
   const [swipedIds, setSwipedIds] = useState<string[]>([]);
   const [lastSwipedId, setLastSwipedId] = useState<string | null>(null);
@@ -26,11 +36,15 @@ const Encounters = () => {
   
   // Match modal state
   const [showMatchModal, setShowMatchModal] = useState(false);
-  const [matchedProfile, setMatchedProfile] = useState<DiscoveryProfile | null>(null);
+  const [matchedProfile, setMatchedProfile] = useState<SwipeProfile | null>(null);
 
+  // Use demo profiles or real profiles
   const remainingProfiles = useMemo(() => {
-    return (profiles || []).filter((p) => !swipedIds.includes(p.user_id));
-  }, [profiles, swipedIds]);
+    if (useDemo) {
+      return demoMode.profiles;
+    }
+    return (realProfiles || []).filter((p) => !swipedIds.includes(p.user_id));
+  }, [useDemo, demoMode.profiles, realProfiles, swipedIds]);
 
   const currentProfile = remainingProfiles[0];
 
@@ -38,9 +52,22 @@ const Encounters = () => {
     const profile = remainingProfiles[0];
     if (!profile) return;
 
+    setCurrentPhotoIndex(0);
+
+    if (useDemo) {
+      // Demo mode - use local state
+      const result = demoMode.swipe(direction);
+      
+      if (result.isMatch) {
+        setMatchedProfile(profile);
+        setShowMatchModal(true);
+      }
+      return;
+    }
+
+    // Real mode - use database
     setSwipedIds((prev) => [...prev, profile.user_id]);
     setLastSwipedId(profile.user_id);
-    setCurrentPhotoIndex(0);
 
     const action = direction === "right" ? "like" : direction === "up" ? "super_like" : "pass";
 
@@ -51,7 +78,6 @@ const Encounters = () => {
       });
 
       if (result.isMatch) {
-        // Show match modal instead of toast
         setMatchedProfile(profile);
         setShowMatchModal(true);
       }
@@ -63,12 +89,19 @@ const Encounters = () => {
         variant: "destructive",
       });
     }
-  }, [remainingProfiles, swipeMutation, toast]);
+  }, [remainingProfiles, useDemo, demoMode, swipeMutation, toast]);
 
   const handleAction = useCallback(async (action: "undo" | "dislike" | "superlike" | "like" | "boost" | "message") => {
-    if (action === "undo" && lastSwipedId) {
-      setSwipedIds((prev) => prev.filter(id => id !== lastSwipedId));
-      setLastSwipedId(null);
+    if (action === "undo") {
+      if (useDemo && demoMode.canUndo) {
+        demoMode.undo();
+        return;
+      }
+      if (lastSwipedId) {
+        setSwipedIds((prev) => prev.filter(id => id !== lastSwipedId));
+        setLastSwipedId(null);
+        return;
+      }
       return;
     }
 
@@ -99,7 +132,7 @@ const Encounters = () => {
         });
         break;
     }
-  }, [lastSwipedId, remainingProfiles.length, handleSwipe, toast]);
+  }, [useDemo, demoMode, lastSwipedId, remainingProfiles.length, handleSwipe, toast]);
 
   const calculateAge = useCallback((dob: string) => {
     const birthDate = new Date(dob);
@@ -112,7 +145,7 @@ const Encounters = () => {
     return age;
   }, []);
 
-  if (isLoading) {
+  if (isLoading && !useDemo) {
     return (
       <div className="page-container items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -121,7 +154,8 @@ const Encounters = () => {
     );
   }
 
-  const myPhotoUrl = "/placeholder.svg"; // User's photo placeholder
+  const myPhotoUrl = "/placeholder.svg";
+  const canUndo = useDemo ? demoMode.canUndo : !!lastSwipedId;
 
   return (
     <div className="page-container bg-background">
@@ -187,10 +221,10 @@ const Encounters = () => {
                   <Heart className="h-10 w-10 text-muted-foreground" />
                 </div>
                 <h3 className="text-xl font-semibold text-foreground mb-2">
-                  {profiles?.length === 0 ? "No one here yet" : "You've seen everyone!"}
+                  {remainingProfiles.length === 0 ? "No one here yet" : "You've seen everyone!"}
                 </h3>
                 <p className="text-muted-foreground text-sm max-w-xs mb-6">
-                  {profiles?.length === 0 
+                  {remainingProfiles.length === 0 
                     ? "Be the first to join and start matching!"
                     : "Come back later or expand your preferences."
                   }
@@ -299,7 +333,7 @@ const Encounters = () => {
 
 // Swipe Card Component with gesture handling
 interface SwipeCardProps {
-  profile: DiscoveryProfile;
+  profile: SwipeProfile;
   onSwipe: (direction: "left" | "right" | "up") => void;
   currentPhotoIndex: number;
   onPhotoChange: (index: number) => void;
