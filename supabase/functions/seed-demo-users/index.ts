@@ -145,6 +145,7 @@ serve(async (req) => {
         const errorMessage = err instanceof Error ? err.message : String(err);
         errors.push(`Error creating ${user.email}: ${errorMessage}`);
       }
+    }
 
     // Create some matches between users
     if (createdUsers.length >= 4) {
