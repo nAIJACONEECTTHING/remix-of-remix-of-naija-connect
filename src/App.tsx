@@ -25,6 +25,7 @@ import DiscoverySettings from "./pages/DiscoverySettings";
 import Premium from "./pages/Premium";
 import Settings from "./pages/Settings";
 import Live from "./pages/Live";
+import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -58,6 +59,7 @@ const App = () => (
               <Route path="/premium" element={<ProtectedRoute><Premium /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
               <Route path="/live" element={<ProtectedRoute><Live /></ProtectedRoute>} />
+              <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
               
               <Route path="*" element={<NotFound />} />
             </Routes>
