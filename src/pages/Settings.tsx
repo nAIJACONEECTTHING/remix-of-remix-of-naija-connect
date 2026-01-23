@@ -240,6 +240,12 @@ const Settings = () => {
           <h2 className="text-sm font-medium text-muted-foreground mb-2 px-4">Support</h2>
           <div className="space-y-1">
             <SettingItem
+              icon={Shield}
+              label="Safety Center"
+              description="Tips, emergency contacts, quick exit"
+              onClick={() => navigate("/safety")}
+            />
+            <SettingItem
               icon={HelpCircle}
               label="Help Center"
               onClick={() => {}}
