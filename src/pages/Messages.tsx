@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Search, SlidersHorizontal, Loader2, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ChatRoom } from "@/components/ChatRoom";
+import { WhatsAppChatRoom } from "@/components/WhatsAppChatRoom";
 import { DemoChatRoom } from "@/components/DemoChatRoom";
 import { useConversations, Conversation } from "@/hooks/useMessages";
 import { useMatches } from "@/hooks/useDiscovery";
@@ -101,10 +101,10 @@ const Messages = () => {
     );
   }
 
-  // Handle real chat room
+  // Handle real chat room with WhatsApp-style interface
   if (selectedChat && !selectedChat.isDemo) {
     return (
-      <ChatRoom
+      <WhatsAppChatRoom
         matchId={selectedChat.matchId}
         otherUser={selectedChat.otherUser}
         onBack={() => setSelectedChat(null)}

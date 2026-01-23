@@ -29,6 +29,7 @@ import Admin from "./pages/Admin";
 import Nearby from "./pages/Nearby";
 import SafetyCenter from "./pages/SafetyCenter";
 import QuickMatch from "./pages/QuickMatch";
+import Earnings from "./pages/Earnings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -66,6 +67,7 @@ const App = () => (
               <Route path="/safety" element={<ProtectedRoute><SafetyCenter /></ProtectedRoute>} />
               <Route path="/live" element={<ProtectedRoute><Live /></ProtectedRoute>} />
               <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
+              <Route path="/earnings" element={<ProtectedRoute><Earnings /></ProtectedRoute>} />
               
               <Route path="*" element={<NotFound />} />
             </Routes>

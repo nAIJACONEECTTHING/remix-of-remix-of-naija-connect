@@ -20,6 +20,79 @@ interface IcebreakerRequest {
   count?: number;
 }
 
+// Call Gemini API directly
+async function callGemini(prompt: string): Promise<string | null> {
+  const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
+  if (!GEMINI_API_KEY) {
+    console.log("GEMINI_API_KEY not configured");
+    return null;
+  }
+
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.9,
+            maxOutputTokens: 1024,
+          },
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      console.error("Gemini API error:", response.status, await response.text());
+      return null;
+    }
+
+    const data = await response.json();
+    return data.candidates?.[0]?.content?.parts?.[0]?.text || null;
+  } catch (error) {
+    console.error("Gemini call failed:", error);
+    return null;
+  }
+}
+
+// Call Claude API as fallback
+async function callClaude(prompt: string): Promise<string | null> {
+  const CLAUDE_API_KEY = Deno.env.get("CLAUDE_API_KEY");
+  if (!CLAUDE_API_KEY) {
+    console.log("CLAUDE_API_KEY not configured");
+    return null;
+  }
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": CLAUDE_API_KEY,
+        "anthropic-version": "2023-06-01",
+      },
+      body: JSON.stringify({
+        model: "claude-3-haiku-20240307",
+        max_tokens: 1024,
+        messages: [{ role: "user", content: prompt }],
+      }),
+    });
+
+    if (!response.ok) {
+      console.error("Claude API error:", response.status, await response.text());
+      return null;
+    }
+
+    const data = await response.json();
+    return data.content?.[0]?.text || null;
+  } catch (error) {
+    console.error("Claude call failed:", error);
+    return null;
+  }
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -27,107 +100,83 @@ serve(async (req) => {
 
   try {
     const { myProfile, theirProfile, tone = "casual", count = 3 }: IcebreakerRequest = await req.json();
-    
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) {
-      throw new Error("LOVABLE_API_KEY is not configured");
-    }
 
-    // Build context from profiles
-    const myInterests = myProfile.interests?.join(", ") || "various things";
-    const theirInterests = theirProfile.interests?.join(", ") || "various things";
-    const theirName = theirProfile.display_name;
-    const theirBio = theirProfile.bio || "";
-    const theirOccupation = theirProfile.occupation || "";
-
-    const toneGuides: Record<string, string> = {
-      funny: "Be witty, playful, and use light humor. Make them smile or laugh.",
-      flirty: "Be charming and subtly romantic. Show genuine interest without being creepy.",
-      casual: "Be relaxed and friendly, like starting a conversation with someone at a coffee shop.",
-      intellectual: "Be thoughtful and engaging. Reference shared interests in an insightful way.",
-      bold: "Be confident and direct. Make a memorable first impression.",
+    const toneDescriptions: Record<string, string> = {
+      funny: "humorous, witty, and playful",
+      flirty: "subtly flirtatious and charming, without being creepy",
+      casual: "friendly, relaxed, and approachable",
+      intellectual: "thoughtful, curious, and engaging",
+      bold: "confident and direct, but respectful",
     };
 
-    const systemPrompt = `You are an AI assistant helping someone start a conversation on a dating app. 
-Generate ${count} unique, personalized icebreaker messages that feel natural and genuine.
+    const prompt = `You are an expert dating coach helping someone start a conversation on a dating app.
 
-Key guidelines:
-- Messages should be 1-3 sentences max
+Generate ${count} unique icebreaker messages from ${myProfile.display_name} to ${theirProfile.display_name}.
+
+ABOUT THE PERSON SENDING (${myProfile.display_name}):
+- Bio: ${myProfile.bio || "Not provided"}
+- Occupation: ${myProfile.occupation || "Not specified"}
+- Interests: ${myProfile.interests?.join(", ") || "Various"}
+
+ABOUT THE PERSON RECEIVING (${theirProfile.display_name}):
+- Bio: ${theirProfile.bio || "Not provided"}
+- Occupation: ${theirProfile.occupation || "Not specified"}
+- Interests: ${theirProfile.interests?.join(", ") || "Various"}
+
+TONE: Make the messages ${toneDescriptions[tone]}.
+
+RULES:
+- Each message should be 1-2 sentences max
 - Reference specific details from their profile when possible
-- Never be creepy, inappropriate, or generic
-- Avoid clichés like "Are you a magician?" or "Did it hurt when you fell from heaven?"
-- Each message should take a different approach
-- Tone: ${toneGuides[tone]}
+- Be creative and unique - avoid generic openers like "hey" or "what's up"
+- Never be inappropriate, creepy, or pushy
+- Messages should feel natural and genuine
+- Make them conversation starters that invite a response
 
-Format your response as a JSON array of strings, like: ["message1", "message2", "message3"]`;
+Return ONLY a JSON array of strings with the ${count} messages. No other text.
+Example format: ["message1", "message2", "message3"]`;
 
-    const userPrompt = `Create icebreaker messages for someone named ${theirName}.
-
-Their profile:
-- Bio: ${theirBio || "Not provided"}
-- Occupation: ${theirOccupation || "Not provided"}
-- Interests: ${theirInterests}
-
-My profile for context:
-- Interests: ${myInterests}
-- Occupation: ${myProfile.occupation || "Not provided"}
-
-Generate ${count} icebreaker messages with a ${tone} tone.`;
-
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
-        ],
-        temperature: 0.8,
-      }),
-    });
-
-    if (!response.ok) {
-      if (response.status === 429) {
-        return new Response(
-          JSON.stringify({ error: "Rate limit exceeded. Please try again later.", icebreakers: [] }),
-          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-      if (response.status === 402) {
-        return new Response(
-          JSON.stringify({ error: "AI credits exhausted. Please add funds.", icebreakers: [] }),
-          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-      throw new Error(`AI gateway error: ${response.status}`);
+    // Try Gemini first, fall back to Claude
+    let content = await callGemini(prompt);
+    let provider = "gemini";
+    
+    if (!content) {
+      content = await callClaude(prompt);
+      provider = "claude";
     }
 
-    const data = await response.json();
-    const content = data.choices?.[0]?.message?.content || "[]";
-    
-    // Parse the JSON array from the response
-    let icebreakers: string[] = [];
+    if (!content) {
+      throw new Error("Both AI providers failed. Please check GEMINI_API_KEY and CLAUDE_API_KEY secrets.");
+    }
+
+    // Parse the JSON response
+    let icebreakers: string[];
     try {
-      // Extract JSON array from response (it might be wrapped in markdown code blocks)
       const jsonMatch = content.match(/\[[\s\S]*\]/);
       if (jsonMatch) {
         icebreakers = JSON.parse(jsonMatch[0]);
+      } else {
+        icebreakers = content.split("\n")
+          .filter(line => line.trim())
+          .map(line => line.replace(/^[\d\.\-\*]+\s*/, "").replace(/^["']|["']$/g, "").trim())
+          .filter(line => line.length > 10 && line.length < 200)
+          .slice(0, count);
       }
     } catch (parseError) {
       console.error("Failed to parse icebreakers:", parseError);
-      // Fallback: split by newlines if JSON parsing fails
-      icebreakers = content.split("\n").filter((line: string) => line.trim().length > 0).slice(0, count);
+      icebreakers = [
+        `Hey ${theirProfile.display_name}! I noticed we have some things in common - would love to chat!`,
+        `Hi there! Your profile caught my eye. What are you up to this weekend?`,
+        `Hey! I'm curious - what's the story behind your first photo?`,
+      ];
     }
 
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         icebreakers,
         tone,
-        generated_for: theirName,
+        generated_for: theirProfile.display_name,
+        provider,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
