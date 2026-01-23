@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useMotionValue, useTransform, PanInfo } from "framer-motion";
-import { X, Heart, Star, Zap, RotateCcw, Loader2, SlidersHorizontal, Send, BadgeCheck, Flame, ChevronLeft } from "lucide-react";
+import { X, Heart, Star, Zap, RotateCcw, Loader2, SlidersHorizontal, Send, BadgeCheck, Flame, ChevronLeft, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useDiscoveryProfiles, useSwipe, DiscoveryProfile } from "@/hooks/useDiscovery";
@@ -10,6 +10,7 @@ import { MatchModal } from "@/components/MatchModal";
 import { useAuth } from "@/hooks/useAuth";
 import { useDemoMode } from "@/hooks/useDemoMode";
 import { DemoProfile } from "@/data/demoProfiles";
+import { ExpandedSwipeProfile } from "@/components/ExpandedSwipeProfile";
 
 const SWIPE_THRESHOLD = 100;
 
@@ -37,6 +38,9 @@ const Encounters = () => {
   // Match modal state
   const [showMatchModal, setShowMatchModal] = useState(false);
   const [matchedProfile, setMatchedProfile] = useState<SwipeProfile | null>(null);
+  
+  // Expanded profile state for scroll-down
+  const [showExpandedProfile, setShowExpandedProfile] = useState(false);
 
   // Use demo profiles or real profiles
   const remainingProfiles = useMemo(() => {
@@ -263,8 +267,29 @@ const Encounters = () => {
                   key={currentProfile.user_id}
                   profile={currentProfile}
                   onSwipe={handleSwipe}
+                  onExpand={() => setShowExpandedProfile(true)}
                   currentPhotoIndex={currentPhotoIndex}
                   onPhotoChange={setCurrentPhotoIndex}
+                  calculateAge={calculateAge}
+                />
+                
+                {/* Expanded Profile Modal */}
+                <ExpandedSwipeProfile
+                  profile={currentProfile}
+                  isExpanded={showExpandedProfile}
+                  onClose={() => setShowExpandedProfile(false)}
+                  onLike={() => {
+                    setShowExpandedProfile(false);
+                    handleSwipe("right");
+                  }}
+                  onPass={() => {
+                    setShowExpandedProfile(false);
+                    handleSwipe("left");
+                  }}
+                  onSuperLike={() => {
+                    setShowExpandedProfile(false);
+                    handleSwipe("up");
+                  }}
                   calculateAge={calculateAge}
                 />
               </>
@@ -331,16 +356,17 @@ const Encounters = () => {
   );
 };
 
-// Swipe Card Component with gesture handling
+// Swipe Card Component with gesture handling and scroll-down to expand
 interface SwipeCardProps {
   profile: SwipeProfile;
   onSwipe: (direction: "left" | "right" | "up") => void;
+  onExpand: () => void;
   currentPhotoIndex: number;
   onPhotoChange: (index: number) => void;
   calculateAge: (dob: string) => number;
 }
 
-function SwipeCard({ profile, onSwipe, currentPhotoIndex, onPhotoChange, calculateAge }: SwipeCardProps) {
+function SwipeCard({ profile, onSwipe, onExpand, currentPhotoIndex, onPhotoChange, calculateAge }: SwipeCardProps) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   
@@ -368,8 +394,17 @@ function SwipeCard({ profile, onSwipe, currentPhotoIndex, onPhotoChange, calcula
   const handleTap = (e: React.MouseEvent) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const tapX = e.clientX - rect.left;
+    const tapY = e.clientY - rect.top;
     const width = rect.width;
+    const height = rect.height;
     
+    // Bottom 30% = expand profile
+    if (tapY > height * 0.7) {
+      onExpand();
+      return;
+    }
+    
+    // Left/Right zones for photo navigation
     if (tapX < width * 0.33 && currentPhotoIndex > 0) {
       onPhotoChange(currentPhotoIndex - 1);
     } else if (tapX > width * 0.66 && currentPhotoIndex < photoCount - 1) {
@@ -487,6 +522,12 @@ function SwipeCard({ profile, onSwipe, currentPhotoIndex, onPhotoChange, calcula
             ))}
           </div>
         )}
+
+        {/* Tap for more indicator */}
+        <div className="flex items-center justify-center gap-1 mt-4 text-white/60">
+          <ChevronUp className="h-4 w-4 animate-bounce" />
+          <span className="text-xs">Tap for more</span>
+        </div>
       </div>
     </motion.div>
   );

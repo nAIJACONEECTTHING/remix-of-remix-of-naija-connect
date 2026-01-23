@@ -10,7 +10,8 @@ import {
   Zap,
   ChevronRight,
   Users,
-  LogOut
+  LogOut,
+  Coins
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -186,6 +187,24 @@ const Profile = () => {
           >
             Edit profile
           </Button>
+        </section>
+
+        {/* Earnings Card */}
+        <section className="px-4 mb-4">
+          <motion.button
+            whileTap={{ scale: 0.98 }}
+            onClick={() => navigate("/earnings")}
+            className="w-full p-4 rounded-2xl bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-100 flex items-center gap-4 text-left"
+          >
+            <div className="w-12 h-12 rounded-full bg-gradient-to-r from-amber-400 to-yellow-400 flex items-center justify-center">
+              <Coins className="h-6 w-6 text-white" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-semibold text-foreground">My Earnings</h3>
+              <p className="text-sm text-muted-foreground">Earn coins from likes & matches</p>
+            </div>
+            <ChevronRight className="h-5 w-5 text-muted-foreground" />
+          </motion.button>
         </section>
 
         {/* Try Double Date Card */}

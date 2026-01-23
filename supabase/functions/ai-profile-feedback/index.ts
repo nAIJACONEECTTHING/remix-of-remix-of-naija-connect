@@ -15,6 +15,73 @@ interface ProfileData {
   has_verified_photo: boolean;
 }
 
+// Call Gemini API
+async function callGemini(prompt: string): Promise<string | null> {
+  const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
+  if (!GEMINI_API_KEY) return null;
+
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 2048,
+          },
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      console.error("Gemini API error:", response.status, await response.text());
+      return null;
+    }
+
+    const data = await response.json();
+    return data.candidates?.[0]?.content?.parts?.[0]?.text || null;
+  } catch (error) {
+    console.error("Gemini call failed:", error);
+    return null;
+  }
+}
+
+// Call Claude API as fallback
+async function callClaude(prompt: string): Promise<string | null> {
+  const CLAUDE_API_KEY = Deno.env.get("CLAUDE_API_KEY");
+  if (!CLAUDE_API_KEY) return null;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": CLAUDE_API_KEY,
+        "anthropic-version": "2023-06-01",
+      },
+      body: JSON.stringify({
+        model: "claude-3-haiku-20240307",
+        max_tokens: 2048,
+        messages: [{ role: "user", content: prompt }],
+      }),
+    });
+
+    if (!response.ok) {
+      console.error("Claude API error:", response.status, await response.text());
+      return null;
+    }
+
+    const data = await response.json();
+    return data.content?.[0]?.text || null;
+  } catch (error) {
+    console.error("Claude call failed:", error);
+    return null;
+  }
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -22,73 +89,50 @@ serve(async (req) => {
 
   try {
     const profileData: ProfileData = await req.json();
-    
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) {
-      throw new Error("LOVABLE_API_KEY is not configured");
-    }
 
-    const systemPrompt = `You are a dating profile expert. Analyze the given profile and provide specific, actionable feedback to improve their dating success.
+    const prompt = `You are a dating profile expert. Analyze this dating profile and provide specific, actionable feedback to improve their dating success.
+
+PROFILE TO ANALYZE:
+- Name: ${profileData.display_name}
+- Bio: ${profileData.bio || "No bio provided"}
+- Occupation: ${profileData.occupation || "Not specified"}
+- Education: ${profileData.education || "Not specified"}
+- Interests: ${profileData.interests?.join(", ") || "None selected"}
+- Number of photos: ${profileData.photos_count}
+- Has verified photo: ${profileData.has_verified_photo ? "Yes" : "No"}
 
 Your feedback should include:
 1. A profile score (0-100)
 2. 3-5 specific improvement suggestions
 3. Bio suggestions if the current bio is weak or missing
 4. Photo recommendations based on count and verification status
+5. Key strengths of the profile
 
 Be encouraging but honest. Focus on what they can improve, not what's wrong.
 
-Format your response as JSON:
+Return ONLY valid JSON in this exact format:
 {
   "score": number,
-  "summary": "brief overall assessment",
-  "suggestions": ["suggestion1", "suggestion2", ...],
+  "summary": "brief overall assessment (1-2 sentences)",
+  "suggestions": ["suggestion1", "suggestion2", "suggestion3"],
   "bio_suggestions": ["alternative bio 1", "alternative bio 2"] or null if bio is good,
   "photo_tips": ["tip1", "tip2"],
   "strengths": ["strength1", "strength2"]
 }`;
 
-    const userPrompt = `Analyze this dating profile:
-
-Name: ${profileData.display_name}
-Bio: ${profileData.bio || "No bio provided"}
-Occupation: ${profileData.occupation || "Not specified"}
-Education: ${profileData.education || "Not specified"}
-Interests: ${profileData.interests?.join(", ") || "None selected"}
-Number of photos: ${profileData.photos_count}
-Has verified photo: ${profileData.has_verified_photo ? "Yes" : "No"}
-
-Provide detailed feedback to help them get more matches.`;
-
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
-        ],
-        temperature: 0.7,
-      }),
-    });
-
-    if (!response.ok) {
-      if (response.status === 429) {
-        return new Response(
-          JSON.stringify({ error: "Rate limit exceeded. Please try again later." }),
-          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-      throw new Error(`AI gateway error: ${response.status}`);
+    // Try Gemini first, fall back to Claude
+    let content = await callGemini(prompt);
+    let provider = "gemini";
+    
+    if (!content) {
+      content = await callClaude(prompt);
+      provider = "claude";
     }
 
-    const data = await response.json();
-    const content = data.choices?.[0]?.message?.content || "{}";
-    
+    if (!content) {
+      throw new Error("Both AI providers failed. Please check API keys.");
+    }
+
     // Parse the JSON response
     let feedback;
     try {
@@ -100,15 +144,28 @@ Provide detailed feedback to help them get more matches.`;
       }
     } catch (parseError) {
       console.error("Failed to parse feedback:", parseError);
+      // Fallback response
       feedback = {
         score: 50,
-        summary: "Unable to analyze profile at this time.",
-        suggestions: ["Add more photos", "Write a compelling bio", "Select your interests"],
-        bio_suggestions: null,
-        photo_tips: ["Add at least 3 photos showing different aspects of your life"],
+        summary: "Your profile has potential! Here are some ways to make it even better.",
+        suggestions: [
+          "Add more photos showing different aspects of your life",
+          "Write a bio that shows your personality",
+          "Select interests that truly represent you",
+        ],
+        bio_suggestions: profileData.bio ? null : [
+          "I'm someone who loves good conversations, spontaneous adventures, and trying new restaurants. Looking for someone to share experiences with!",
+          "Life's too short for boring dates. Let's grab coffee and see where the conversation takes us!",
+        ],
+        photo_tips: [
+          profileData.photos_count < 3 ? "Add at least 3-4 photos for better engagement" : "Great photo count!",
+          !profileData.has_verified_photo ? "Verify your main photo to boost trust" : "Verified photo is a great trust signal!",
+        ],
         strengths: [],
       };
     }
+
+    feedback.provider = provider;
 
     return new Response(
       JSON.stringify(feedback),
