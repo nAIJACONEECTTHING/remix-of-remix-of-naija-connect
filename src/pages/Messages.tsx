@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Search, SlidersHorizontal, Loader2, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatRoom } from "@/components/ChatRoom";
+import { DemoChatRoom } from "@/components/DemoChatRoom";
 import { useConversations, Conversation } from "@/hooks/useMessages";
 import { useMatches } from "@/hooks/useDiscovery";
 import { useAuth } from "@/hooks/useAuth";
@@ -20,6 +21,7 @@ const Messages = () => {
       photo_url: string | null;
     };
     isDemo?: boolean;
+    demoConversation?: DemoConversation;
   } | null>(null);
 
   const { data: conversations, isLoading: conversationsLoading } = useConversations();
@@ -46,6 +48,7 @@ const Messages = () => {
         created_at: conv.messages[conv.messages.length - 1].timestamp.toISOString(),
       } : null,
       unread_count: Math.floor(Math.random() * 3),
+      _demoConversation: conv, // Keep reference for demo chat room
     }));
   }, [demoConversations]);
 
@@ -57,6 +60,7 @@ const Messages = () => {
           display_name: conv.profile.display_name,
           photo_url: conv.profile.photos[0]?.photo_url || null,
         },
+        _demoConversation: conv,
       }))
     : (matches?.filter(match => {
         const hasConversation = conversations?.some(c => c.match_id === match.id);
@@ -87,7 +91,18 @@ const Messages = () => {
     return date.toLocaleDateString("en-US", { weekday: "short" });
   };
 
-  if (selectedChat) {
+  // Handle demo chat room
+  if (selectedChat?.isDemo && selectedChat.demoConversation) {
+    return (
+      <DemoChatRoom
+        conversation={selectedChat.demoConversation}
+        onBack={() => setSelectedChat(null)}
+      />
+    );
+  }
+
+  // Handle real chat room
+  if (selectedChat && !selectedChat.isDemo) {
     return (
       <ChatRoom
         matchId={selectedChat.matchId}
@@ -139,7 +154,7 @@ const Messages = () => {
               </div>
 
               <div className="scroll-x">
-                {newMatches.map((match, index) => (
+                {newMatches.map((match: any, index: number) => (
                   <motion.button
                     key={match.id}
                     initial={{ opacity: 0, scale: 0.9 }}
@@ -152,6 +167,8 @@ const Messages = () => {
                         display_name: match.otherUser?.display_name || "Unknown",
                         photo_url: match.otherUser?.photo_url || null,
                       },
+                      isDemo: useDemo,
+                      demoConversation: match._demoConversation,
                     })}
                     className="flex flex-col items-center gap-2 min-w-[72px]"
                   >
@@ -192,7 +209,7 @@ const Messages = () => {
               </div>
             ) : (
               <div className="space-y-1">
-                {filteredConversations.map((chat, index) => (
+                {filteredConversations.map((chat: any, index: number) => (
                   <motion.button
                     key={chat.match_id}
                     initial={{ opacity: 0, x: -20 }}
@@ -201,6 +218,8 @@ const Messages = () => {
                     onClick={() => setSelectedChat({
                       matchId: chat.match_id,
                       otherUser: chat.other_user,
+                      isDemo: useDemo,
+                      demoConversation: chat._demoConversation,
                     })}
                     className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-muted/50 transition-colors"
                   >
@@ -230,8 +249,7 @@ const Messages = () => {
                         </p>
                         {chat.unread_count > 0 && (
                           <span 
-                            className="shrink-0 w-5 h-5 rounded-full text-xs flex items-center justify-center font-medium text-white"
-                            style={{ background: "linear-gradient(135deg, hsl(12 100% 60%) 0%, hsl(340 90% 55%) 100%)" }}
+                            className="shrink-0 w-5 h-5 rounded-full text-xs flex items-center justify-center font-medium text-primary-foreground bg-primary"
                           >
                             {chat.unread_count}
                           </span>

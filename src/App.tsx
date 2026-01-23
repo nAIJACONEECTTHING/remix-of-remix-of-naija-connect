@@ -26,6 +26,9 @@ import Premium from "./pages/Premium";
 import Settings from "./pages/Settings";
 import Live from "./pages/Live";
 import Admin from "./pages/Admin";
+import Nearby from "./pages/Nearby";
+import SafetyCenter from "./pages/SafetyCenter";
+import QuickMatch from "./pages/QuickMatch";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -51,13 +54,16 @@ const App = () => (
               <Route path="/verification" element={<ProtectedRoute><Verification /></ProtectedRoute>} />
               <Route path="/discover" element={<ProtectedRoute><Discovery /></ProtectedRoute>} />
               <Route path="/encounters" element={<ProtectedRoute><Encounters /></ProtectedRoute>} />
+              <Route path="/quick-match" element={<ProtectedRoute><QuickMatch /></ProtectedRoute>} />
               <Route path="/discovery-settings" element={<ProtectedRoute><DiscoverySettings /></ProtectedRoute>} />
               <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
               <Route path="/likes" element={<ProtectedRoute><Likes /></ProtectedRoute>} />
               <Route path="/explore" element={<ProtectedRoute><Explore /></ProtectedRoute>} />
+              <Route path="/nearby" element={<ProtectedRoute><Nearby /></ProtectedRoute>} />
               <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
               <Route path="/premium" element={<ProtectedRoute><Premium /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+              <Route path="/safety" element={<ProtectedRoute><SafetyCenter /></ProtectedRoute>} />
               <Route path="/live" element={<ProtectedRoute><Live /></ProtectedRoute>} />
               <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
               
