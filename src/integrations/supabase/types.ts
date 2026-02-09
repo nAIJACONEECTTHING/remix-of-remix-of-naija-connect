@@ -525,6 +525,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          age_flagged: boolean | null
           bio: string | null
           created_at: string
           daily_super_likes_remaining: number | null
@@ -532,6 +533,7 @@ export type Database = {
           date_of_birth: string
           display_name: string
           education: string | null
+          estimated_age: number | null
           gender: Database["public"]["Enums"]["gender_type"]
           gender_preference: Database["public"]["Enums"]["gender_type"][] | null
           height_cm: number | null
@@ -548,6 +550,7 @@ export type Database = {
           min_age_preference: number | null
           occupation: string | null
           profile_boost_active_until: string | null
+          relationship_intent: string[] | null
           subscription_expires_at: string | null
           subscription_tier:
             | Database["public"]["Enums"]["subscription_tier"]
@@ -560,6 +563,7 @@ export type Database = {
             | null
         }
         Insert: {
+          age_flagged?: boolean | null
           bio?: string | null
           created_at?: string
           daily_super_likes_remaining?: number | null
@@ -567,6 +571,7 @@ export type Database = {
           date_of_birth: string
           display_name: string
           education?: string | null
+          estimated_age?: number | null
           gender: Database["public"]["Enums"]["gender_type"]
           gender_preference?:
             | Database["public"]["Enums"]["gender_type"][]
@@ -585,6 +590,7 @@ export type Database = {
           min_age_preference?: number | null
           occupation?: string | null
           profile_boost_active_until?: string | null
+          relationship_intent?: string[] | null
           subscription_expires_at?: string | null
           subscription_tier?:
             | Database["public"]["Enums"]["subscription_tier"]
@@ -597,6 +603,7 @@ export type Database = {
             | null
         }
         Update: {
+          age_flagged?: boolean | null
           bio?: string | null
           created_at?: string
           daily_super_likes_remaining?: number | null
@@ -604,6 +611,7 @@ export type Database = {
           date_of_birth?: string
           display_name?: string
           education?: string | null
+          estimated_age?: number | null
           gender?: Database["public"]["Enums"]["gender_type"]
           gender_preference?:
             | Database["public"]["Enums"]["gender_type"][]
@@ -622,6 +630,7 @@ export type Database = {
           min_age_preference?: number | null
           occupation?: string | null
           profile_boost_active_until?: string | null
+          relationship_intent?: string[] | null
           subscription_expires_at?: string | null
           subscription_tier?:
             | Database["public"]["Enums"]["subscription_tier"]

@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Zap, 
@@ -9,15 +9,15 @@ import {
   Star,
   MapPin,
   Shield,
-  Clock
+  Clock,
+  Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { useDemoMode } from "@/hooks/useDemoMode";
-import { useDiscoveryProfiles } from "@/hooks/useDiscovery";
+import { useDiscoveryProfiles, useSwipe } from "@/hooks/useDiscovery";
 import { MatchModal } from "@/components/MatchModal";
 import { useProfile, useUserPhotos } from "@/hooks/useProfile";
 
@@ -40,35 +40,23 @@ export default function QuickMatch() {
   const { data: realProfiles, isLoading } = useDiscoveryProfiles();
   const { data: myProfile } = useProfile();
   const { data: myPhotos } = useUserPhotos();
-  const demoMode = useDemoMode();
+  const swipeMutation = useSwipe();
   
+  const [swipedIds, setSwipedIds] = useState<string[]>([]);
   const [encounterCount, setEncounterCount] = useState(0);
   const [showMatchModal, setShowMatchModal] = useState(false);
   const [matchedProfile, setMatchedProfile] = useState<QuickMatchProfile | null>(null);
   const [lastAction, setLastAction] = useState<"yes" | "no" | "maybe" | null>(null);
 
-  // Use demo mode if no real profiles
-  const useDemo = !user || (!isLoading && (realProfiles?.length || 0) === 0);
+  // Get remaining profiles
+  const remainingProfiles = useMemo(() => {
+    return (realProfiles || []).filter(p => !swipedIds.includes(p.user_id));
+  }, [realProfiles, swipedIds]);
   
   // Get current profile in unified format
   const currentProfile: QuickMatchProfile | null = useMemo(() => {
-    if (useDemo && demoMode.currentProfile) {
-      const p = demoMode.currentProfile;
-      const birthYear = new Date(p.date_of_birth).getFullYear();
-      const age = new Date().getFullYear() - birthYear;
-      return {
-        id: p.id,
-        display_name: p.display_name,
-        age,
-        photo_url: p.photos[0]?.photo_url || "/placeholder.svg",
-        distance: `${(p.distance_km || Math.random() * 10).toFixed(1)} km`,
-        is_verified: p.is_verified,
-        interests: p.interests.map(i => i.name),
-      };
-    }
-    
-    if (!useDemo && realProfiles && realProfiles.length > 0) {
-      const p = realProfiles[encounterCount % realProfiles.length];
+    if (remainingProfiles.length > 0) {
+      const p = remainingProfiles[0];
       const birthYear = new Date(p.date_of_birth).getFullYear();
       const age = new Date().getFullYear() - birthYear;
       return {
@@ -83,33 +71,49 @@ export default function QuickMatch() {
     }
     
     return null;
-  }, [useDemo, demoMode.currentProfile, realProfiles, encounterCount]);
+  }, [remainingProfiles]);
 
-  const handleVote = useCallback((vote: "yes" | "no" | "maybe") => {
-    setLastAction(vote);
+  const handleVote = useCallback(async (vote: "yes" | "no" | "maybe") => {
+    if (!currentProfile || !remainingProfiles[0]) return;
     
-    if (vote === "yes" || vote === "maybe") {
-      if (useDemo) {
-        const result = demoMode.swipe(vote === "yes" ? "right" : "up");
-        if (result.isMatch && currentProfile) {
-          setMatchedProfile(currentProfile);
-          setShowMatchModal(true);
-        }
+    setLastAction(vote);
+    const targetUserId = remainingProfiles[0].user_id;
+    
+    const action = vote === "yes" ? "like" : vote === "maybe" ? "super_like" : "pass";
+    
+    try {
+      const result = await swipeMutation.mutateAsync({
+        targetUserId,
+        action,
+      });
+      
+      if (result.isMatch) {
+        setMatchedProfile(currentProfile);
+        setShowMatchModal(true);
       }
-    } else if (useDemo) {
-      demoMode.swipe("left");
+    } catch (error) {
+      console.error("Swipe error:", error);
     }
 
+    setSwipedIds(prev => [...prev, targetUserId]);
     setEncounterCount((prev) => prev + 1);
     
     // Reset action indicator after animation
     setTimeout(() => setLastAction(null), 300);
-  }, [useDemo, demoMode, currentProfile]);
+  }, [currentProfile, remainingProfiles, swipeMutation]);
 
   const remainingEncounters = DAILY_ENCOUNTER_LIMIT - encounterCount;
   const progressPercent = (encounterCount / DAILY_ENCOUNTER_LIMIT) * 100;
 
   const myPhotoUrl = myPhotos?.[0]?.photo_url || "/placeholder.svg";
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   if (!currentProfile) {
     return (

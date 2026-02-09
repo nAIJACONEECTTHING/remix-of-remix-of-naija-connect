@@ -1,10 +1,10 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Flame, Compass, MessageCircle, User } from "lucide-react";
+import { Heart, Compass, MessageCircle, User } from "lucide-react";
 import { useLikes } from "@/hooks/useDiscovery";
 
 const navItems = [
-  { path: "/discover", icon: Flame, label: "Discover" },
+  { path: "/discover", icon: Heart, label: "Discover" },
   { path: "/explore", icon: Compass, label: "Explore" },
   { path: "/messages", icon: MessageCircle, label: "Messages" },
   { path: "/profile", icon: User, label: "Profile" },
@@ -48,7 +48,7 @@ export function BottomNav() {
                     layoutId="nav-indicator"
                     className="absolute -inset-3 rounded-2xl"
                     style={{ 
-                      background: "hsla(12, 100%, 60%, 0.12)" 
+                      background: "hsla(270, 80%, 55%, 0.12)" 
                     }}
                     transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
                   />
@@ -57,7 +57,7 @@ export function BottomNav() {
                 {isDiscover && isActive ? (
                   <div 
                     className="relative z-10 p-2 rounded-xl"
-                    style={{ background: "linear-gradient(135deg, hsl(12 100% 60%) 0%, hsl(340 90% 55%) 100%)" }}
+                    style={{ background: "linear-gradient(135deg, hsl(270 80% 55%) 0%, hsl(340 90% 60%) 100%)" }}
                   >
                     <Icon className="h-5 w-5 text-white" />
                   </div>

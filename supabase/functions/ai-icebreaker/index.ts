@@ -20,79 +20,6 @@ interface IcebreakerRequest {
   count?: number;
 }
 
-// Call Gemini API directly
-async function callGemini(prompt: string): Promise<string | null> {
-  const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
-  if (!GEMINI_API_KEY) {
-    console.log("GEMINI_API_KEY not configured");
-    return null;
-  }
-
-  try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.9,
-            maxOutputTokens: 1024,
-          },
-        }),
-      }
-    );
-
-    if (!response.ok) {
-      console.error("Gemini API error:", response.status, await response.text());
-      return null;
-    }
-
-    const data = await response.json();
-    return data.candidates?.[0]?.content?.parts?.[0]?.text || null;
-  } catch (error) {
-    console.error("Gemini call failed:", error);
-    return null;
-  }
-}
-
-// Call Claude API as fallback
-async function callClaude(prompt: string): Promise<string | null> {
-  const CLAUDE_API_KEY = Deno.env.get("CLAUDE_API_KEY");
-  if (!CLAUDE_API_KEY) {
-    console.log("CLAUDE_API_KEY not configured");
-    return null;
-  }
-
-  try {
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": CLAUDE_API_KEY,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: "claude-3-haiku-20240307",
-        max_tokens: 1024,
-        messages: [{ role: "user", content: prompt }],
-      }),
-    });
-
-    if (!response.ok) {
-      console.error("Claude API error:", response.status, await response.text());
-      return null;
-    }
-
-    const data = await response.json();
-    return data.content?.[0]?.text || null;
-  } catch (error) {
-    console.error("Claude call failed:", error);
-    return null;
-  }
-}
-
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -136,18 +63,48 @@ RULES:
 Return ONLY a JSON array of strings with the ${count} messages. No other text.
 Example format: ["message1", "message2", "message3"]`;
 
-    // Try Gemini first, fall back to Claude
-    let content = await callGemini(prompt);
-    let provider = "gemini";
-    
-    if (!content) {
-      content = await callClaude(prompt);
-      provider = "claude";
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    if (!LOVABLE_API_KEY) {
+      throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    if (!content) {
-      throw new Error("Both AI providers failed. Please check GEMINI_API_KEY and CLAUDE_API_KEY secrets.");
+    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-flash",
+        messages: [
+          { role: "system", content: "You are an expert dating coach. Return only valid JSON." },
+          { role: "user", content: prompt },
+        ],
+      }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Lovable AI error:", response.status, errorText);
+      
+      if (response.status === 429) {
+        return new Response(
+          JSON.stringify({ error: "Rate limit exceeded. Please try again later.", icebreakers: [] }),
+          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      if (response.status === 402) {
+        return new Response(
+          JSON.stringify({ error: "AI credits exhausted. Please add more credits.", icebreakers: [] }),
+          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      
+      throw new Error("AI provider error");
     }
+
+    const data = await response.json();
+    const content = data.choices?.[0]?.message?.content || "";
 
     // Parse the JSON response
     let icebreakers: string[];
@@ -157,9 +114,9 @@ Example format: ["message1", "message2", "message3"]`;
         icebreakers = JSON.parse(jsonMatch[0]);
       } else {
         icebreakers = content.split("\n")
-          .filter(line => line.trim())
-          .map(line => line.replace(/^[\d\.\-\*]+\s*/, "").replace(/^["']|["']$/g, "").trim())
-          .filter(line => line.length > 10 && line.length < 200)
+          .filter((line: string) => line.trim())
+          .map((line: string) => line.replace(/^[\d\.\-\*]+\s*/, "").replace(/^["']|["']$/g, "").trim())
+          .filter((line: string) => line.length > 10 && line.length < 200)
           .slice(0, count);
       }
     } catch (parseError) {
@@ -176,7 +133,7 @@ Example format: ["message1", "message2", "message3"]`;
         icebreakers,
         tone,
         generated_for: theirProfile.display_name,
-        provider,
+        provider: "lovable-ai",
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );

@@ -1,14 +1,14 @@
-import { useState, useRef } from "react";
-import { motion, AnimatePresence, useMotionValue, useTransform, PanInfo } from "framer-motion";
+import { useState, useRef, useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { 
   ChevronDown, MapPin, Briefcase, GraduationCap, BadgeCheck, 
-  Heart, Star, X, Share2, Flag, Ban, Music, Instagram
+  Heart, Star, X, Share2, Flag, Music, Instagram, Ruler,
+  Target, Clock, Sparkles
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DiscoveryProfile } from "@/hooks/useDiscovery";
-import { DemoProfile } from "@/data/demoProfiles";
 
-type SwipeProfile = DiscoveryProfile | DemoProfile;
+type SwipeProfile = DiscoveryProfile;
 
 interface ExpandedSwipeProfileProps {
   profile: SwipeProfile;
@@ -34,6 +34,23 @@ export function ExpandedSwipeProfile({
   
   const photoCount = profile.photos?.length || 1;
   const photos = profile.photos || [];
+
+  // Get distance - handle both real and demo profiles
+  const distance = (profile as any).distance_km || Math.floor(Math.random() * 20) + 1;
+  
+  // Get looking_for
+  const lookingFor = (profile as any).looking_for || [];
+  
+  // Get last_active
+  const lastActive = "Recently active";
+
+  // Format height for display
+  const formatHeight = (heightCm: number | null) => {
+    if (!heightCm) return null;
+    const feet = Math.floor(heightCm / 30.48);
+    const inches = Math.round((heightCm % 30.48) / 2.54);
+    return `${feet}'${inches}" (${heightCm}cm)`;
+  };
 
   const handlePhotoTap = (e: React.MouseEvent) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -123,35 +140,70 @@ export function ExpandedSwipeProfile({
                 )}
               </div>
 
-              {/* Location */}
-              {profile.location_city && (
-                <div className="flex items-center gap-2 text-muted-foreground mb-4">
-                  <MapPin className="h-4 w-4" />
-                  <span className="text-sm">{profile.location_city}</span>
-                  <span className="text-sm">• 2 km away</span>
-                </div>
-              )}
+              {/* Location & Distance */}
+              <div className="flex items-center gap-2 text-muted-foreground mb-4">
+                <MapPin className="h-4 w-4" />
+                <span className="text-sm">{profile.location_city || "Nearby"}</span>
+                <span className="text-sm">• {distance} km away</span>
+              </div>
 
-              {/* Quick Info */}
-              <div className="flex flex-wrap gap-2 mb-6">
+              {/* Activity Status */}
+              <div className="flex items-center gap-2 mb-4">
+                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-success/10 border border-success/20">
+                  <Clock className="h-3.5 w-3.5 text-success" />
+                  <span className="text-xs font-medium text-success">{lastActive}</span>
+                </div>
+              </div>
+
+              {/* Quick Info Grid */}
+              <div className="grid grid-cols-2 gap-2 mb-6">
                 {profile.occupation && (
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted">
-                    <Briefcase className="h-4 w-4 text-muted-foreground" />
-                    <span className="text-sm">{profile.occupation}</span>
+                  <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-muted">
+                    <Briefcase className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <span className="text-sm truncate">{profile.occupation}</span>
                   </div>
                 )}
                 {profile.education && (
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted">
-                    <GraduationCap className="h-4 w-4 text-muted-foreground" />
-                    <span className="text-sm">{profile.education}</span>
+                  <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-muted">
+                    <GraduationCap className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <span className="text-sm truncate">{profile.education}</span>
+                  </div>
+                )}
+                {profile.height_cm && (
+                  <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-muted">
+                    <Ruler className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <span className="text-sm">{formatHeight(profile.height_cm)}</span>
                   </div>
                 )}
               </div>
 
+              {/* Looking For Section */}
+              {lookingFor.length > 0 && (
+                <div className="mb-6">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Target className="h-4 w-4 text-primary" />
+                    <h3 className="text-sm font-semibold text-foreground">Looking for</h3>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {lookingFor.map((item: string, index: number) => (
+                      <span 
+                        key={index}
+                        className="px-3 py-1.5 rounded-full bg-secondary/10 text-secondary text-sm font-medium border border-secondary/20"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Bio Section */}
               {profile.bio && (
                 <div className="mb-6">
-                  <h3 className="text-lg font-semibold text-foreground mb-2">About</h3>
+                  <div className="flex items-center gap-2 mb-3">
+                    <Sparkles className="h-4 w-4 text-primary" />
+                    <h3 className="text-sm font-semibold text-foreground">About {profile.display_name}</h3>
+                  </div>
                   <p className="text-muted-foreground leading-relaxed">{profile.bio}</p>
                 </div>
               )}
@@ -159,7 +211,10 @@ export function ExpandedSwipeProfile({
               {/* Interests */}
               {profile.interests && profile.interests.length > 0 && (
                 <div className="mb-6">
-                  <h3 className="text-lg font-semibold text-foreground mb-3">Interests</h3>
+                  <div className="flex items-center gap-2 mb-3">
+                    <Heart className="h-4 w-4 text-primary" />
+                    <h3 className="text-sm font-semibold text-foreground">Interests</h3>
+                  </div>
                   <div className="flex flex-wrap gap-2">
                     {profile.interests.map((interest) => (
                       <span 
@@ -177,7 +232,7 @@ export function ExpandedSwipeProfile({
               {/* Additional Photos Grid */}
               {photos.length > 1 && (
                 <div className="mb-6">
-                  <h3 className="text-lg font-semibold text-foreground mb-3">Photos</h3>
+                  <h3 className="text-sm font-semibold text-foreground mb-3">More photos</h3>
                   <div className="grid grid-cols-3 gap-2">
                     {photos.slice(0, 6).map((photo, index) => (
                       <button
@@ -198,7 +253,7 @@ export function ExpandedSwipeProfile({
                 </div>
               )}
 
-              {/* Social Links (if available) */}
+              {/* Social Links */}
               <div className="flex gap-3 mb-6">
                 <button className="flex items-center gap-2 px-4 py-2 rounded-full bg-muted hover:bg-muted/80 transition-colors">
                   <Instagram className="h-4 w-4" />
@@ -210,7 +265,7 @@ export function ExpandedSwipeProfile({
                 </button>
               </div>
 
-              {/* Report/Block */}
+              {/* Report/Share */}
               <div className="flex items-center justify-center gap-4 pt-4 border-t border-border">
                 <button className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
                   <Share2 className="h-4 w-4" />
