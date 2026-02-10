@@ -6,8 +6,6 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ProtectedRoute, AuthRoute } from "@/components/ProtectedRoute";
-import { GlobalCallListener } from "@/components/GlobalCallListener";
-import { usePresence } from "@/hooks/usePresence";
 
 // Pages
 import Splash from "./pages/Splash";
@@ -25,7 +23,6 @@ import ForgotPassword from "./pages/ForgotPassword";
 import Verification from "./pages/Verification";
 import DiscoverySettings from "./pages/DiscoverySettings";
 import Premium from "./pages/Premium";
-import BuyCoins from "./pages/BuyCoins";
 import Settings from "./pages/Settings";
 import Live from "./pages/Live";
 import Admin from "./pages/Admin";
@@ -34,26 +31,13 @@ import SafetyCenter from "./pages/SafetyCenter";
 import QuickMatch from "./pages/QuickMatch";
 import Earnings from "./pages/Earnings";
 import NotFound from "./pages/NotFound";
-import TermsOfService from "./pages/TermsOfService";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import Support from "./pages/Support";
-import AIAssistant from "./pages/AIAssistant";
-import AppearanceSettings from "./pages/AppearanceSettings";
 
 const queryClient = new QueryClient();
-
-// Presence tracker component
-function PresenceTracker() {
-  usePresence();
-  return null;
-}
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <TooltipProvider>
-        <PresenceTracker />
-        <GlobalCallListener />
         <Toaster />
         <Sonner />
         <BrowserRouter>
@@ -65,8 +49,6 @@ const App = () => (
               <Route path="/login" element={<AuthRoute><Login /></AuthRoute>} />
               <Route path="/signup" element={<AuthRoute><Signup /></AuthRoute>} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/terms" element={<TermsOfService />} />
-              <Route path="/privacy" element={<PrivacyPolicy />} />
               
               {/* Protected routes */}
               <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
@@ -81,15 +63,11 @@ const App = () => (
               <Route path="/nearby" element={<ProtectedRoute><Nearby /></ProtectedRoute>} />
               <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
               <Route path="/premium" element={<ProtectedRoute><Premium /></ProtectedRoute>} />
-              <Route path="/buy-coins" element={<ProtectedRoute><BuyCoins /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
               <Route path="/safety" element={<ProtectedRoute><SafetyCenter /></ProtectedRoute>} />
               <Route path="/live" element={<ProtectedRoute><Live /></ProtectedRoute>} />
               <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
               <Route path="/earnings" element={<ProtectedRoute><Earnings /></ProtectedRoute>} />
-              <Route path="/support" element={<ProtectedRoute><Support /></ProtectedRoute>} />
-              <Route path="/ai-assistant" element={<ProtectedRoute><AIAssistant /></ProtectedRoute>} />
-              <Route path="/appearance-settings" element={<ProtectedRoute><AppearanceSettings /></ProtectedRoute>} />
               
               <Route path="*" element={<NotFound />} />
             </Routes>

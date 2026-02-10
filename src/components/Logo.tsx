@@ -1,3 +1,4 @@
+import { Link } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
@@ -14,9 +15,9 @@ export function Logo({ size = "md", showText = true, className }: LogoProps) {
   };
 
   const iconSizes = {
-    sm: 16,
-    md: 24,
-    lg: 32,
+    sm: "h-4 w-4",
+    md: "h-6 w-6",
+    lg: "h-8 w-8",
   };
 
   const textSizes = {
@@ -27,43 +28,19 @@ export function Logo({ size = "md", showText = true, className }: LogoProps) {
 
   return (
     <div className={cn("flex items-center gap-3", className)}>
-      <div 
-        className={cn(
-          "relative flex items-center justify-center rounded-2xl",
-          "bg-gradient-to-br from-primary to-secondary",
-          sizeClasses[size]
-        )}
-        style={{
-          boxShadow: "0 0 32px hsla(270, 80%, 55%, 0.4)"
-        }}
+      <div className={cn(
+        "relative flex items-center justify-center rounded-2xl",
+        "bg-gradient-to-br from-primary to-primary-glow",
+        sizeClasses[size]
+      )}
+      style={{
+        boxShadow: "0 0 32px hsla(12, 100%, 64%, 0.4)"
+      }}
       >
-        {/* Custom interlocking rings logo */}
-        <svg 
-          width={iconSizes[size]} 
-          height={iconSizes[size]} 
-          viewBox="0 0 24 24" 
-          fill="none" 
-          className="text-primary-foreground"
-        >
-          {/* Left ring */}
-          <circle 
-            cx="9" 
-            cy="12" 
-            r="5" 
-            stroke="currentColor" 
-            strokeWidth="2.5" 
-            fill="none"
-          />
-          {/* Right ring */}
-          <circle 
-            cx="15" 
-            cy="12" 
-            r="5" 
-            stroke="currentColor" 
-            strokeWidth="2.5" 
-            fill="none"
-          />
-        </svg>
+        <Link className={cn(
+          "text-primary-foreground",
+          iconSizes[size]
+        )} strokeWidth={2.5} />
       </div>
       {showText && (
         <span className={cn(

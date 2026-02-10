@@ -1,10 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  ArrowLeft, Send, Phone, Video, Image, Mic, 
+  ArrowLeft, Send, MoreVertical, Phone, Video, Image, Mic, 
   Loader2, Smile, Paperclip, MapPin, Camera, X, Check, CheckCheck,
-  Play, Pause, Eye, Clock, Sparkles, Upload, Gift
+  Play, Pause, Eye, Clock, Sparkles
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMessages, useSendMessage, Message } from "@/hooks/useMessages";
@@ -14,19 +13,6 @@ import { VoiceNoteRecorder, VoiceNotePlayer } from "@/components/VoiceNote";
 import { VideoChat } from "@/components/VideoChat";
 import { AIIcebreakerPanel } from "@/components/AIIcebreakerPanel";
 import { useProfile } from "@/hooks/useProfile";
-import { GifPicker } from "@/components/chat/GifPicker";
-import { MediaPreview } from "@/components/chat/MediaPreview";
-import { LocationShareModal, LocationMessage } from "@/components/chat/LocationShare";
-import { ChatHeaderMenu } from "@/components/chat/ChatHeaderMenu";
-import { VirtualGiftModal } from "@/components/VirtualGiftModal";
-import { useImageUpload } from "@/hooks/useImageUpload";
-import { useVoiceNoteUpload } from "@/hooks/useVoiceNoteUpload";
-import { useToast } from "@/hooks/use-toast";
-import { useAIPreferences } from "@/hooks/useAIPreferences";
-import { supabase } from "@/integrations/supabase/client";
-import { useQueryClient } from "@tanstack/react-query";
-import { formatLastSeen, isOnline } from "@/hooks/useLastSeen";
-import { useUserPresence } from "@/hooks/usePresence";
 
 interface WhatsAppChatRoomProps {
   matchId: string;
@@ -37,34 +23,17 @@ interface WhatsAppChatRoomProps {
     bio?: string;
     occupation?: string;
     interests?: { id: string; name: string }[];
-    last_active_at?: string;
   };
   onBack: () => void;
 }
 
 type AttachmentType = "photo" | "camera" | "location" | "gif" | null;
 
-interface Gif {
-  id: string;
-  title: string;
-  url: string;
-  preview: string;
-  width: number;
-  height: number;
-}
-
 export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoomProps) {
   const { user } = useAuth();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { data: myProfile } = useProfile();
   const { data: messages, isLoading } = useMessages(matchId);
   const sendMessage = useSendMessage();
-  const { uploadImage, isUploading: isUploadingImage } = useImageUpload();
-  const { uploadVoiceNote, isUploading: isUploadingVoice } = useVoiceNoteUpload();
-  const { toast } = useToast();
-  const { isAIEnabled } = useAIPreferences();
-  const presence = useUserPresence(otherUser.user_id);
   
   const [newMessage, setNewMessage] = useState("");
   const [showVoiceRecorder, setShowVoiceRecorder] = useState(false);
@@ -72,50 +41,12 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
   const [showAIPanel, setShowAIPanel] = useState(false);
   const [showVideoCall, setShowVideoCall] = useState(false);
   const [showAudioCall, setShowAudioCall] = useState(false);
-  const [showGifPicker, setShowGifPicker] = useState(false);
-  const [showLocationShare, setShowLocationShare] = useState(false);
-  const [showGiftModal, setShowGiftModal] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [otherUserTyping, setOtherUserTyping] = useState(false);
-  const [mediaPreview, setMediaPreview] = useState<{
-    file: File;
-    previewUrl: string;
-  } | null>(null);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // Online status
-  const userIsOnline = presence?.is_online || isOnline(otherUser.last_active_at || null);
-  const lastSeenText = presence?.last_seen 
-    ? formatLastSeen(presence.last_seen) 
-    : formatLastSeen(otherUser.last_active_at || null);
-
-  // Clear chat handler
-  const handleClearChat = async () => {
-    if (!user?.id) return;
-    
-    const confirmed = window.confirm(`Are you sure you want to clear all messages with ${otherUser.display_name}?`);
-    if (!confirmed) return;
-
-    try {
-      await supabase
-        .from("messages")
-        .delete()
-        .eq("match_id", matchId);
-      
-      queryClient.invalidateQueries({ queryKey: ["messages", matchId] });
-      toast({ title: "Chat cleared", description: "All messages have been deleted" });
-    } catch (error) {
-      toast({ title: "Failed to clear chat", variant: "destructive" });
-    }
-  };
-
-  // Navigate to user profile
-  const handleViewProfile = () => {
-    navigate(`/encounters?user=${otherUser.user_id}`);
-  };
 
   // Scroll to bottom when new messages arrive
   useEffect(() => {
@@ -165,120 +96,17 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
   };
 
   const handleVoiceSend = async (audioBlob: Blob, duration: number) => {
-    try {
-      // Upload voice note to storage
-      const url = await uploadVoiceNote(audioBlob, matchId);
-      if (url) {
-        await handleSend(`[VOICE] ${url} ${duration}`);
-        setShowVoiceRecorder(false);
-        toast({
-          title: "Voice message sent",
-          description: `${Math.floor(duration / 60)}:${(duration % 60).toString().padStart(2, '0')}`,
-        });
-      } else {
-        toast({
-          title: "Failed to send voice note",
-          description: "Could not upload the recording. Please try again.",
-          variant: "destructive",
-        });
-      }
-    } catch (error) {
-      console.error("Voice note send error:", error);
-      toast({
-        title: "Failed to send voice note",
-        description: "An error occurred. Please try again.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleImageUpload = async (file: File, caption: string = "", viewOnce: boolean = false) => {
-    const url = await uploadImage(file, "chat-images");
-    if (url) {
-      const messageContent = viewOnce 
-        ? `[IMAGE_ONCE] ${url}` 
-        : (caption ? `[IMAGE] ${url} ${caption}` : `[IMAGE] ${url}`);
-      await handleSend(messageContent);
-      setShowAttachments(false);
-      setMediaPreview(null);
-    }
-  };
-
-  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      // Check if it's a video file
-      if (file.type.startsWith("video/")) {
-        // Validate video size (max 10MB)
-        const maxVideoSize = 10 * 1024 * 1024;
-        if (file.size > maxVideoSize) {
-          toast({
-            title: "Video too large",
-            description: "Please select a video under 10MB",
-            variant: "destructive",
-          });
-          return;
-        }
-      }
-      
-      // Show media preview instead of directly uploading
-      const previewUrl = URL.createObjectURL(file);
-      setMediaPreview({ file, previewUrl });
-      setShowAttachments(false);
-    }
-    // Reset input
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
-  const handleMediaSend = async (caption: string, viewOnce: boolean) => {
-    if (mediaPreview) {
-      await handleImageUpload(mediaPreview.file, caption, viewOnce);
-    }
-  };
-
-  const handleCloseMediaPreview = () => {
-    if (mediaPreview) {
-      URL.revokeObjectURL(mediaPreview.previewUrl);
-      setMediaPreview(null);
-    }
+    // In a real app, upload to storage and send URL
+    console.log("Voice note recorded:", { duration, size: audioBlob.size });
+    setShowVoiceRecorder(false);
+    // For demo, send a placeholder message
+    await handleSend(`🎤 Voice message (${Math.floor(duration / 60)}:${(duration % 60).toString().padStart(2, '0')})`);
   };
 
   const handleSelectIcebreaker = (message: string) => {
     setNewMessage(message);
     setShowAIPanel(false);
     inputRef.current?.focus();
-  };
-
-  const handleGifSelect = async (gif: Gif) => {
-    // Send GIF as a message with the GIF URL embedded
-    await handleSend(`[GIF] ${gif.url}`);
-    setShowGifPicker(false);
-    setShowAttachments(false);
-  };
-
-  const handleLocationShare = async (latitude: number, longitude: number, duration: string) => {
-    // Save to shared_locations table
-    if (user?.id) {
-      const expiresAt = duration === "indefinite" 
-        ? null 
-        : new Date(Date.now() + (duration === "1hr" ? 60 : 480) * 60 * 1000).toISOString();
-      
-      await supabase.from("shared_locations").insert({
-        sender_id: user.id,
-        recipient_id: otherUser.user_id,
-        match_id: matchId,
-        latitude,
-        longitude,
-        is_live: true,
-        expires_at: expiresAt,
-      });
-    }
-    
-    // Send location message
-    await handleSend(`[LOCATION] ${latitude},${longitude}`);
-    setShowLocationShare(false);
   };
 
   const formatMessageTime = (timestamp: string) => {
@@ -304,75 +132,6 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
     const prevDate = new Date(prevMsg.created_at).toDateString();
     return currentDate !== prevDate;
   };
-
-  // Check if message is a GIF, Image, Video, Voice note, or Location
-  const isGifMessage = (content: string) => content.startsWith("[GIF]");
-  const getGifUrl = (content: string) => content.replace("[GIF] ", "");
-  
-  const isImageMessage = (content: string) => content.startsWith("[IMAGE]") || content.startsWith("[IMAGE_ONCE]");
-  const isViewOnceImage = (content: string) => content.startsWith("[IMAGE_ONCE]");
-  const getImageUrl = (content: string) => {
-    const cleaned = content.replace("[IMAGE_ONCE] ", "").replace("[IMAGE] ", "");
-    return cleaned.split(" ")[0]; // Get just the URL, ignore caption
-  };
-  const getImageCaption = (content: string) => {
-    const cleaned = content.replace("[IMAGE_ONCE] ", "").replace("[IMAGE] ", "");
-    const parts = cleaned.split(" ");
-    return parts.slice(1).join(" "); // Everything after the URL
-  };
-  
-  const isVideoMessage = (content: string) => content.startsWith("[VIDEO]");
-  const getVideoUrl = (content: string) => content.replace("[VIDEO] ", "").split(" ")[0];
-  
-  const isVoiceMessage = (content: string) => content.startsWith("[VOICE]");
-  const parseVoiceMessage = (content: string) => {
-    const parts = content.replace("[VOICE] ", "").split(" ");
-    return { url: parts[0], duration: parseInt(parts[1] || "0", 10) };
-  };
-  
-  const isLocationMessage = (content: string) => content.startsWith("[LOCATION]");
-  const parseLocation = (content: string) => {
-    const coords = content.replace("[LOCATION] ", "").split(",");
-    return { lat: parseFloat(coords[0]), lng: parseFloat(coords[1]) };
-  };
-  
-  // Link detection and rendering
-  const renderMessageContent = (content: string) => {
-    const urlRegex = /(https?:\/\/[^\s]+)/g;
-    const parts = content.split(urlRegex);
-    
-    return parts.map((part, i) => {
-      if (part.match(urlRegex)) {
-        return (
-          <a
-            key={i}
-            href={part}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sky-400 underline break-all"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {part}
-          </a>
-        );
-      }
-      return part;
-    });
-  };
-
-  // Media Preview View
-  if (mediaPreview) {
-    return (
-      <MediaPreview
-        file={mediaPreview.file}
-        previewUrl={mediaPreview.previewUrl}
-        onSend={handleMediaSend}
-        onClose={handleCloseMediaPreview}
-        isUploading={isUploadingImage}
-        recipientName={otherUser.display_name}
-      />
-    );
-  }
 
   // Video/Audio call views
   if (showVideoCall) {
@@ -411,51 +170,39 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
           <ArrowLeft className="h-5 w-5" />
         </Button>
 
-        <div className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer" onClick={handleViewProfile}>
+        <div className="flex items-center gap-3 flex-1 min-w-0">
           <div className="relative shrink-0">
             <img
               src={otherUser.photo_url || "/placeholder.svg"}
               alt={otherUser.display_name}
               className="w-10 h-10 rounded-full object-cover"
             />
-            {userIsOnline ? (
-              <div className="absolute bottom-0 right-0 w-3 h-3 bg-success rounded-full border-2 border-background" />
-            ) : (
-              <div className="absolute bottom-0 right-0 w-3 h-3 bg-muted-foreground rounded-full border-2 border-background" />
-            )}
+            <div className="absolute bottom-0 right-0 w-3 h-3 bg-success rounded-full border-2 border-background" />
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="font-semibold text-foreground truncate text-sm">{otherUser.display_name}</h2>
-            <p className={`text-xs ${userIsOnline ? "text-success" : "text-muted-foreground"}`}>
-              {otherUserTyping ? "typing..." : lastSeenText}
+            <p className="text-xs text-success">
+              {otherUserTyping ? "typing..." : "Online"}
             </p>
           </div>
         </div>
 
         <div className="flex gap-0.5 shrink-0">
-          <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setShowGiftModal(true)}>
-            <Gift className="h-5 w-5 text-amber-500" />
-          </Button>
           <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setShowVideoCall(true)}>
             <Video className="h-5 w-5 text-muted-foreground" />
           </Button>
           <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setShowAudioCall(true)}>
             <Phone className="h-5 w-5 text-muted-foreground" />
           </Button>
-          <ChatHeaderMenu
-            matchId={matchId}
-            otherUserId={otherUser.user_id}
-            otherUserName={otherUser.display_name}
-            onClearChat={handleClearChat}
-            onViewProfile={handleViewProfile}
-            onSendGift={() => setShowGiftModal(true)}
-          />
+          <Button variant="ghost" size="icon" className="h-9 w-9">
+            <MoreVertical className="h-5 w-5 text-muted-foreground" />
+          </Button>
         </div>
       </header>
 
-      {/* Messages Area - z-index lower than header menu */}
+      {/* Messages Area */}
       <div 
-        className="flex-1 overflow-y-auto px-3 py-3 relative z-0"
+        className="flex-1 overflow-y-auto px-3 py-3"
         style={{ 
           backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23808080' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")"
         }}
@@ -497,9 +244,6 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
                   index === 0 || 
                   new Date(message.created_at).getTime() - 
                   new Date(messages[index - 1].created_at).getTime() > 300000;
-                const isGif = isGifMessage(message.content);
-                const isImage = isImageMessage(message.content);
-                const isVoice = isVoiceMessage(message.content);
 
                 return (
                   <div key={message.id}>
@@ -518,106 +262,29 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
                       transition={{ duration: 0.15 }}
                       className={`flex ${isOwn ? "justify-end" : "justify-start"} mb-0.5`}
                     >
-                      {/* GIF Message */}
-                      {isGif && (
-                        <div className={`max-w-[80%] rounded-2xl overflow-hidden ${isOwn ? "rounded-br-md" : "rounded-bl-md"}`}>
-                          <img 
-                            src={getGifUrl(message.content)} 
-                            alt="GIF" 
-                            className="max-w-full h-auto"
-                            style={{ maxHeight: "200px" }}
-                          />
-                          <div className={`px-3 py-1 text-[10px] ${isOwn ? "bg-primary text-primary-foreground/70 text-right" : "bg-muted text-muted-foreground text-left"}`}>
+                      <div 
+                        className={`max-w-[80%] px-3 py-2 rounded-2xl relative ${
+                          isOwn 
+                            ? "bg-primary text-primary-foreground rounded-br-md" 
+                            : "bg-muted text-foreground rounded-bl-md"
+                        }`}
+                      >
+                        <p className="text-sm whitespace-pre-wrap break-words">
+                          {message.content}
+                        </p>
+                        <div className={`flex items-center gap-1 mt-0.5 ${isOwn ? "justify-end" : "justify-start"}`}>
+                          <span className={`text-[10px] ${isOwn ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
                             {formatMessageTime(message.created_at)}
-                            {isOwn && (
-                              message.is_read ? (
-                                <CheckCheck className="inline-block ml-1 h-3 w-3 text-sky-400" />
-                              ) : (
-                                <Check className="inline-block ml-1 h-3 w-3" />
-                              )
-                            )}
-                          </div>
+                          </span>
+                          {isOwn && (
+                            message.is_read ? (
+                              <CheckCheck className="h-3 w-3 text-blue-400" />
+                            ) : (
+                              <Check className="h-3 w-3 text-primary-foreground/70" />
+                            )
+                          )}
                         </div>
-                      )}
-
-                      {/* Image Message */}
-                      {isImage && (
-                        <div className={`max-w-[80%] rounded-2xl overflow-hidden ${isOwn ? "rounded-br-md" : "rounded-bl-md"}`}>
-                          <img 
-                            src={getImageUrl(message.content)} 
-                            alt="Shared image" 
-                            className="max-w-full h-auto cursor-pointer"
-                            style={{ maxHeight: "280px" }}
-                            onClick={() => window.open(getImageUrl(message.content), "_blank")}
-                          />
-                          <div className={`px-3 py-1 text-[10px] ${isOwn ? "bg-primary text-primary-foreground/70 text-right" : "bg-muted text-muted-foreground text-left"}`}>
-                            {formatMessageTime(message.created_at)}
-                            {isOwn && (
-                              message.is_read ? (
-                                <CheckCheck className="inline-block ml-1 h-3 w-3 text-sky-400" />
-                              ) : (
-                                <Check className="inline-block ml-1 h-3 w-3" />
-                              )
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Voice Message */}
-                      {isVoice && (
-                        <div className={`max-w-[80%] px-3 py-2 rounded-2xl relative flex items-center gap-2 ${
-                          isOwn ? "bg-primary text-primary-foreground rounded-br-md" : "bg-muted text-foreground rounded-bl-md"
-                        }`}>
-                          <div className="w-10 h-10 rounded-full bg-secondary/30 flex items-center justify-center">
-                            <Play className="h-5 w-5" />
-                          </div>
-                          <div className="flex-1">
-                            <div className="h-1 bg-secondary/50 rounded-full w-24" />
-                            <span className="text-xs opacity-70 mt-1 block">
-                              {Math.floor(parseVoiceMessage(message.content).duration / 60)}:{(parseVoiceMessage(message.content).duration % 60).toString().padStart(2, '0')}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <span className={`text-[10px] ${isOwn ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
-                              {formatMessageTime(message.created_at)}
-                            </span>
-                            {isOwn && (
-                              message.is_read ? (
-                                <CheckCheck className="h-3 w-3 text-sky-400" />
-                              ) : (
-                                <Check className="h-3 w-3 text-primary-foreground/70" />
-                              )
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Text Message */}
-                      {!isGif && !isImage && !isVoice && !isVideoMessage(message.content) && !isLocationMessage(message.content) && (
-                        <div 
-                          className={`max-w-[80%] px-3 py-2 rounded-2xl relative ${
-                            isOwn 
-                              ? "bg-primary text-primary-foreground rounded-br-md" 
-                              : "bg-muted text-foreground rounded-bl-md"
-                          }`}
-                        >
-                          <p className="text-sm whitespace-pre-wrap break-words">
-                            {renderMessageContent(message.content)}
-                          </p>
-                          <div className={`flex items-center gap-1 mt-0.5 ${isOwn ? "justify-end" : "justify-start"}`}>
-                            <span className={`text-[10px] ${isOwn ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
-                              {formatMessageTime(message.created_at)}
-                            </span>
-                            {isOwn && (
-                              message.is_read ? (
-                                <CheckCheck className="h-3 w-3 text-sky-400" />
-                              ) : (
-                                <Check className="h-3 w-3 text-primary-foreground/70" />
-                              )
-                            )}
-                          </div>
-                        </div>
-                      )}
+                      </div>
                     </motion.div>
                   </div>
                 );
@@ -698,38 +365,26 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
                   setShowAttachments(false);
                 }}
               >
-                <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center">
-                  <Image className="h-5 w-5 text-secondary-foreground" />
+                <div className="w-12 h-12 rounded-full bg-violet-500 flex items-center justify-center">
+                  <Image className="h-5 w-5 text-white" />
                 </div>
                 <span className="text-xs text-muted-foreground">Gallery</span>
               </button>
               <button className="flex flex-col items-center gap-2">
-                <div className="w-12 h-12 rounded-full bg-destructive flex items-center justify-center">
-                  <Camera className="h-5 w-5 text-destructive-foreground" />
+                <div className="w-12 h-12 rounded-full bg-rose-500 flex items-center justify-center">
+                  <Camera className="h-5 w-5 text-white" />
                 </div>
                 <span className="text-xs text-muted-foreground">Camera</span>
               </button>
-              <button 
-                className="flex flex-col items-center gap-2"
-                onClick={() => {
-                  setShowLocationShare(true);
-                  setShowAttachments(false);
-                }}
-              >
-                <div className="w-12 h-12 rounded-full bg-success flex items-center justify-center">
-                  <MapPin className="h-5 w-5 text-success-foreground" />
+              <button className="flex flex-col items-center gap-2">
+                <div className="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center">
+                  <MapPin className="h-5 w-5 text-white" />
                 </div>
                 <span className="text-xs text-muted-foreground">Location</span>
               </button>
-              <button 
-                className="flex flex-col items-center gap-2"
-                onClick={() => {
-                  setShowGifPicker(true);
-                  setShowAttachments(false);
-                }}
-              >
-                <div className="w-12 h-12 rounded-full bg-gold flex items-center justify-center">
-                  <Smile className="h-5 w-5 text-gold-foreground" />
+              <button className="flex flex-col items-center gap-2">
+                <div className="w-12 h-12 rounded-full bg-amber-500 flex items-center justify-center">
+                  <Smile className="h-5 w-5 text-white" />
                 </div>
                 <span className="text-xs text-muted-foreground">GIF</span>
               </button>
@@ -738,53 +393,29 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
         )}
       </AnimatePresence>
 
-      {/* Location Share Modal */}
-      <AnimatePresence>
-        {showLocationShare && (
-          <LocationShareModal
-            matchId={matchId}
-            recipientName={otherUser.display_name}
-            onShare={handleLocationShare}
-            onClose={() => setShowLocationShare(false)}
-          />
-        )}
-      </AnimatePresence>
-
       {/* Input Area */}
       {!showVoiceRecorder && (
         <div 
-          className="px-2 py-2 border-t border-border bg-background/95 backdrop-blur-xl relative"
+          className="px-2 py-2 border-t border-border bg-background/95 backdrop-blur-xl"
           style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
         >
-          {/* GIF Picker */}
-          <GifPicker
-            isOpen={showGifPicker}
-            onClose={() => setShowGifPicker(false)}
-            onSelect={handleGifSelect}
-          />
-
           <div className="flex items-center gap-1">
-            {/* AI Suggestion Button - only show when AI is enabled */}
-            {isAIEnabled && (
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="shrink-0 h-10 w-10 text-primary"
-                onClick={() => setShowAIPanel(true)}
-              >
-                <Sparkles className="h-5 w-5" />
-              </Button>
-            )}
+            {/* AI Suggestion Button */}
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="shrink-0 h-10 w-10 text-primary"
+              onClick={() => setShowAIPanel(true)}
+            >
+              <Sparkles className="h-5 w-5" />
+            </Button>
 
             {/* Attachment Button */}
             <Button 
               variant="ghost" 
               size="icon" 
               className="shrink-0 h-10 w-10 text-muted-foreground"
-              onClick={() => {
-                setShowAttachments(!showAttachments);
-                setShowGifPicker(false);
-              }}
+              onClick={() => setShowAttachments(!showAttachments)}
             >
               <Paperclip className="h-5 w-5" />
             </Button>
@@ -828,35 +459,22 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
             )}
           </div>
 
-          {/* Hidden file input - accepts images, videos, and audio */}
+          {/* Hidden file input */}
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*,video/*,audio/*"
+            accept="image/*,video/*"
             className="hidden"
-            onChange={handleFileSelect}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) {
+                console.log("File selected:", file.name);
+                // Handle file upload
+              }
+            }}
           />
-
-          {/* Upload indicator */}
-          {(isUploadingImage || isUploadingVoice) && (
-            <div className="absolute inset-0 bg-background/80 flex items-center justify-center rounded-lg">
-              <div className="flex items-center gap-2 text-primary">
-                <Loader2 className="h-5 w-5 animate-spin" />
-                <span className="text-sm">Uploading...</span>
-              </div>
-            </div>
-          )}
         </div>
       )}
-
-      {/* Virtual Gift Modal */}
-      <VirtualGiftModal
-        isOpen={showGiftModal}
-        onClose={() => setShowGiftModal(false)}
-        recipientId={otherUser.user_id}
-        recipientName={otherUser.display_name}
-        recipientPhoto={otherUser.photo_url || undefined}
-      />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Video, X, Sparkles, DollarSign, Gift, Coins } from "lucide-react";
+import { Video, X, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -10,21 +10,6 @@ interface StartStreamModalProps {
   onStart: (title: string) => void;
   isLoading?: boolean;
 }
-
-const streamingTips = [
-  "Good lighting makes you look great ✨",
-  "Engage with viewers through comments 💬",
-  "Receive virtual gifts and earn money! 💰",
-  "You keep 70% of all gifts received 🎁",
-  "Stream regularly to build your audience 📈",
-];
-
-const giftExamples = [
-  { name: "Rose", coins: 10, usd: "$0.10" },
-  { name: "Heart", coins: 50, usd: "$0.50" },
-  { name: "Diamond", coins: 500, usd: "$5.00" },
-  { name: "Crown", coins: 1000, usd: "$10.00" },
-];
 
 export const StartStreamModal = ({ isOpen, onClose, onStart, isLoading }: StartStreamModalProps) => {
   const [title, setTitle] = useState("");
@@ -53,7 +38,8 @@ export const StartStreamModal = ({ isOpen, onClose, onStart, isLoading }: StartS
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="fixed left-4 right-4 top-1/2 -translate-y-1/2 z-50 bg-card rounded-3xl p-6 max-w-md mx-auto shadow-xl overflow-hidden max-h-[85vh] overflow-y-auto"
+            className="fixed left-4 right-4 top-1/2 -translate-y-1/2 z-50 bg-card rounded-3xl p-6 max-w-md mx-auto"
+            style={{ boxShadow: "var(--shadow-xl)" }}
           >
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
@@ -65,8 +51,8 @@ export const StartStreamModal = ({ isOpen, onClose, onStart, isLoading }: StartS
                   <Video className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-lg text-foreground">Go Live</h3>
-                  <p className="text-sm text-muted-foreground">Share your moment & earn</p>
+                  <h3 className="font-semibold text-lg">Go Live</h3>
+                  <p className="text-sm text-muted-foreground">Share your moment</p>
                 </div>
               </div>
               <button
@@ -83,20 +69,15 @@ export const StartStreamModal = ({ isOpen, onClose, onStart, isLoading }: StartS
                 <Video className="w-12 h-12 mb-2 opacity-50" />
                 <p className="text-sm">Camera preview</p>
               </div>
-              <div className="absolute top-3 left-3">
-                <span 
-                  className="px-2 py-1 rounded-full text-xs font-bold text-white flex items-center gap-1"
-                  style={{ background: "var(--gradient-live)" }}
-                >
-                  <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-                  LIVE
-                </span>
+              <div className="absolute top-3 left-3 live-badge">
+                <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                LIVE
               </div>
             </div>
 
             {/* Title input */}
             <div className="mb-6">
-              <label className="text-sm font-medium text-foreground mb-2 block">Stream Title</label>
+              <label className="text-sm font-medium mb-2 block">Stream Title</label>
               <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -109,36 +90,16 @@ export const StartStreamModal = ({ isOpen, onClose, onStart, isLoading }: StartS
               </p>
             </div>
 
-            {/* Earnings Info */}
-            <div className="bg-gradient-to-r from-primary/10 to-secondary/10 rounded-2xl p-4 mb-6">
-              <div className="flex items-center gap-2 mb-3">
-                <DollarSign className="w-5 h-5 text-primary" />
-                <span className="font-semibold text-foreground">Earn Real Money</span>
-              </div>
-              <p className="text-sm text-muted-foreground mb-3">
-                Receive virtual gifts from viewers and keep <span className="font-bold text-foreground">70%</span> of their value in USD!
-              </p>
-              <div className="grid grid-cols-4 gap-2">
-                {giftExamples.map((gift) => (
-                  <div key={gift.name} className="text-center p-2 bg-background rounded-xl">
-                    <Gift className="w-5 h-5 mx-auto text-primary mb-1" />
-                    <p className="text-xs font-medium text-foreground">{gift.name}</p>
-                    <p className="text-[10px] text-muted-foreground">{gift.usd}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
             {/* Tips */}
             <div className="bg-muted/50 rounded-2xl p-4 mb-6">
               <div className="flex items-center gap-2 mb-2">
-                <Sparkles className="w-4 h-4 text-secondary" />
-                <span className="text-sm font-medium text-foreground">Tips for going live</span>
+                <Sparkles className="w-4 h-4 text-gold" />
+                <span className="text-sm font-medium">Tips for going live</span>
               </div>
               <ul className="text-xs text-muted-foreground space-y-1">
-                {streamingTips.map((tip, index) => (
-                  <li key={index}>• {tip}</li>
-                ))}
+                <li>• Good lighting makes you look great</li>
+                <li>• Engage with viewers through comments</li>
+                <li>• Receive gifts from your fans!</li>
               </ul>
             </div>
 

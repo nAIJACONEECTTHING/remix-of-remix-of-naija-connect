@@ -92,7 +92,7 @@ const Signup = () => {
           Create Account
         </h1>
         <p className="text-muted-foreground">
-          Connect with singles worldwide.
+          Find your perfect match in Lagos and beyond.
         </p>
       </motion.div>
 

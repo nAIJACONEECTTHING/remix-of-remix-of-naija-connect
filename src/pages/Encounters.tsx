@@ -1,28 +1,21 @@
-import { useState, useMemo, useCallback, memo, useEffect } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useMotionValue, useTransform, PanInfo } from "framer-motion";
-import { X, Heart, Star, Zap, RotateCcw, Loader2, SlidersHorizontal, Send, BadgeCheck, ChevronLeft, ChevronUp, Clock } from "lucide-react";
+import { X, Heart, Star, Zap, RotateCcw, Loader2, SlidersHorizontal, Send, BadgeCheck, Flame, ChevronLeft, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useDiscoveryProfiles, useSwipe, DiscoveryProfile } from "@/hooks/useDiscovery";
 import { useProfile } from "@/hooks/useProfile";
 import { MatchModal } from "@/components/MatchModal";
 import { useAuth } from "@/hooks/useAuth";
+import { useDemoMode } from "@/hooks/useDemoMode";
+import { DemoProfile } from "@/data/demoProfiles";
 import { ExpandedSwipeProfile } from "@/components/ExpandedSwipeProfile";
 
-// Optimized thresholds for faster response
-const SWIPE_THRESHOLD = 80;
-const VELOCITY_THRESHOLD = 400;
+const SWIPE_THRESHOLD = 100;
 
 // Type that works for both real and demo profiles
-type SwipeProfile = DiscoveryProfile;
-
-// Image preloader for smoother transitions
-const preloadImage = (src: string) => {
-  const img = new Image();
-  img.src = src;
-  return img;
-};
+type SwipeProfile = DiscoveryProfile | DemoProfile;
 
 const Encounters = () => {
   const navigate = useNavigate();
@@ -31,6 +24,13 @@ const Encounters = () => {
   const { data: myProfile } = useProfile();
   const { user } = useAuth();
   const swipeMutation = useSwipe();
+  
+  // Demo mode hook
+  const demoMode = useDemoMode();
+  
+  // Determine if we should use demo mode (no real profiles OR not logged in)
+  const useDemo = !user || (!isLoading && (realProfiles?.length || 0) === 0);
+  
   const [swipedIds, setSwipedIds] = useState<string[]>([]);
   const [lastSwipedId, setLastSwipedId] = useState<string | null>(null);
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
@@ -42,24 +42,15 @@ const Encounters = () => {
   // Expanded profile state for scroll-down
   const [showExpandedProfile, setShowExpandedProfile] = useState(false);
 
-  // Use real profiles only
+  // Use demo profiles or real profiles
   const remainingProfiles = useMemo(() => {
+    if (useDemo) {
+      return demoMode.profiles;
+    }
     return (realProfiles || []).filter((p) => !swipedIds.includes(p.user_id));
-  }, [realProfiles, swipedIds]);
+  }, [useDemo, demoMode.profiles, realProfiles, swipedIds]);
 
   const currentProfile = remainingProfiles[0];
-
-  // Preload next profile images for smoother transitions
-  useEffect(() => {
-    if (remainingProfiles.length > 1) {
-      // Preload next 2 profiles
-      remainingProfiles.slice(1, 3).forEach((profile) => {
-        profile.photos?.forEach((photo) => {
-          preloadImage(photo.photo_url);
-        });
-      });
-    }
-  }, [remainingProfiles]);
 
   const handleSwipe = useCallback(async (direction: "left" | "right" | "up") => {
     const profile = remainingProfiles[0];
@@ -67,6 +58,18 @@ const Encounters = () => {
 
     setCurrentPhotoIndex(0);
 
+    if (useDemo) {
+      // Demo mode - use local state
+      const result = demoMode.swipe(direction);
+      
+      if (result.isMatch) {
+        setMatchedProfile(profile);
+        setShowMatchModal(true);
+      }
+      return;
+    }
+
+    // Real mode - use database
     setSwipedIds((prev) => [...prev, profile.user_id]);
     setLastSwipedId(profile.user_id);
 
@@ -90,10 +93,14 @@ const Encounters = () => {
         variant: "destructive",
       });
     }
-  }, [remainingProfiles, swipeMutation, toast]);
+  }, [remainingProfiles, useDemo, demoMode, swipeMutation, toast]);
 
   const handleAction = useCallback(async (action: "undo" | "dislike" | "superlike" | "like" | "boost" | "message") => {
     if (action === "undo") {
+      if (useDemo && demoMode.canUndo) {
+        demoMode.undo();
+        return;
+      }
       if (lastSwipedId) {
         setSwipedIds((prev) => prev.filter(id => id !== lastSwipedId));
         setLastSwipedId(null);
@@ -129,7 +136,7 @@ const Encounters = () => {
         });
         break;
     }
-  }, [lastSwipedId, remainingProfiles.length, handleSwipe, toast]);
+  }, [useDemo, demoMode, lastSwipedId, remainingProfiles.length, handleSwipe, toast]);
 
   const calculateAge = useCallback((dob: string) => {
     const birthDate = new Date(dob);
@@ -142,7 +149,7 @@ const Encounters = () => {
     return age;
   }, []);
 
-  if (isLoading) {
+  if (isLoading && !useDemo) {
     return (
       <div className="page-container items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -152,7 +159,7 @@ const Encounters = () => {
   }
 
   const myPhotoUrl = "/placeholder.svg";
-  const canUndo = !!lastSwipedId;
+  const canUndo = useDemo ? demoMode.canUndo : !!lastSwipedId;
 
   return (
     <div className="page-container bg-background">
@@ -185,9 +192,9 @@ const Encounters = () => {
         <div className="flex items-center gap-2">
           <div 
             className="w-9 h-9 rounded-xl flex items-center justify-center"
-            style={{ background: "linear-gradient(135deg, hsl(270 80% 55%) 0%, hsl(340 90% 60%) 100%)" }}
+            style={{ background: "linear-gradient(135deg, hsl(12 100% 60%) 0%, hsl(340 90% 55%) 100%)" }}
           >
-            <Heart className="h-5 w-5 text-white" />
+            <Flame className="h-5 w-5 text-white" />
           </div>
         </div>
 
@@ -218,10 +225,13 @@ const Encounters = () => {
                   <Heart className="h-10 w-10 text-muted-foreground" />
                 </div>
                 <h3 className="text-xl font-semibold text-foreground mb-2">
-                  No one here yet
+                  {remainingProfiles.length === 0 ? "No one here yet" : "You've seen everyone!"}
                 </h3>
                 <p className="text-muted-foreground text-sm max-w-xs mb-6">
-                  Be the first to join and start matching! Invite your friends.
+                  {remainingProfiles.length === 0 
+                    ? "Be the first to join and start matching!"
+                    : "Come back later or expand your preferences."
+                  }
                 </p>
                 <Button 
                   variant="outline" 
@@ -356,20 +366,11 @@ interface SwipeCardProps {
   calculateAge: (dob: string) => number;
 }
 
-// Memoized swipe card for better performance
-const SwipeCard = memo(function SwipeCard({ 
-  profile, 
-  onSwipe, 
-  onExpand, 
-  currentPhotoIndex, 
-  onPhotoChange, 
-  calculateAge 
-}: SwipeCardProps) {
+function SwipeCard({ profile, onSwipe, onExpand, currentPhotoIndex, onPhotoChange, calculateAge }: SwipeCardProps) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   
-  // Optimized transforms with smoother ranges
-  const rotate = useTransform(x, [-200, 0, 200], [-12, 0, 12]);
+  const rotate = useTransform(x, [-300, 0, 300], [-15, 0, 15]);
   const likeOpacity = useTransform(x, [0, SWIPE_THRESHOLD], [0, 1]);
   const nopeOpacity = useTransform(x, [-SWIPE_THRESHOLD, 0], [1, 0]);
   const superlikeOpacity = useTransform(y, [-SWIPE_THRESHOLD, 0], [1, 0]);
@@ -377,77 +378,63 @@ const SwipeCard = memo(function SwipeCard({
   const photoCount = profile.photos?.length || 1;
   const currentPhoto = profile.photos?.[currentPhotoIndex] || profile.photos?.[0];
   const photoUrl = currentPhoto?.photo_url || "/placeholder.svg";
-  
-  // Get distance and last active for demo
-  const distance = (profile as any).distance_km || Math.floor(Math.random() * 15) + 1;
-  const lastActive = "Recently active";
 
-  const handleDragEnd = useCallback((_: any, info: PanInfo) => {
+  const handleDragEnd = (_: any, info: PanInfo) => {
     const { offset, velocity } = info;
     
-    // Lower thresholds + velocity for snappier response
-    if (offset.x > SWIPE_THRESHOLD || velocity.x > VELOCITY_THRESHOLD) {
+    if (offset.x > SWIPE_THRESHOLD || velocity.x > 500) {
       onSwipe("right");
-    } else if (offset.x < -SWIPE_THRESHOLD || velocity.x < -VELOCITY_THRESHOLD) {
+    } else if (offset.x < -SWIPE_THRESHOLD || velocity.x < -500) {
       onSwipe("left");
-    } else if (offset.y < -SWIPE_THRESHOLD || velocity.y < -VELOCITY_THRESHOLD) {
+    } else if (offset.y < -SWIPE_THRESHOLD || velocity.y < -500) {
       onSwipe("up");
     }
-  }, [onSwipe]);
+  };
 
-  const handleTap = useCallback((e: React.MouseEvent) => {
+  const handleTap = (e: React.MouseEvent) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const tapX = e.clientX - rect.left;
     const tapY = e.clientY - rect.top;
     const width = rect.width;
     const height = rect.height;
     
-    // Bottom 25% = expand profile (reduced area for less accidental triggers)
-    if (tapY > height * 0.75) {
+    // Bottom 30% = expand profile
+    if (tapY > height * 0.7) {
       onExpand();
       return;
     }
     
     // Left/Right zones for photo navigation
-    if (tapX < width * 0.3 && currentPhotoIndex > 0) {
+    if (tapX < width * 0.33 && currentPhotoIndex > 0) {
       onPhotoChange(currentPhotoIndex - 1);
-    } else if (tapX > width * 0.7 && currentPhotoIndex < photoCount - 1) {
+    } else if (tapX > width * 0.66 && currentPhotoIndex < photoCount - 1) {
       onPhotoChange(currentPhotoIndex + 1);
     }
-  }, [currentPhotoIndex, onExpand, onPhotoChange, photoCount]);
+  };
 
   return (
     <motion.div
-      className="swipe-card inset-2 cursor-grab active:cursor-grabbing will-change-transform"
-      style={{ 
-        x, 
-        y, 
-        rotate, 
-        zIndex: 10,
-        // GPU acceleration
-        transform: "translateZ(0)",
-      }}
+      className="swipe-card inset-2 cursor-grab active:cursor-grabbing"
+      style={{ x, y, rotate, zIndex: 10 }}
       drag
       dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
-      dragElastic={0.7}
-      dragTransition={{ bounceStiffness: 300, bounceDamping: 20 }}
+      dragElastic={0.9}
       onDragEnd={handleDragEnd}
-      whileTap={{ scale: 1.01 }}
+      whileTap={{ scale: 1.02 }}
       exit={{ 
-        x: x.get() > 0 ? 400 : x.get() < 0 ? -400 : 0,
-        y: y.get() < -50 ? -400 : 0,
+        x: x.get() > 0 ? 500 : x.get() < 0 ? -500 : 0,
+        y: y.get() < -50 ? -500 : 0,
         opacity: 0,
-        transition: { duration: 0.25, ease: "easeOut" }
+        transition: { duration: 0.3 }
       }}
       onClick={handleTap}
     >
-      {/* Photo with GPU acceleration */}
+      {/* Photo */}
       <img
         src={photoUrl}
         alt={profile.display_name}
-        className="w-full h-full object-cover will-change-transform"
+        className="w-full h-full object-cover"
         draggable={false}
-        loading="eager"
       />
 
       {/* Photo Progress Indicators */}
@@ -462,7 +449,7 @@ const SwipeCard = memo(function SwipeCard({
         </div>
       )}
 
-      {/* Swipe Feedback Overlays - simplified for performance */}
+      {/* Swipe Feedback Overlays */}
       <motion.div
         className="absolute inset-0 swipe-overlay-like z-10 pointer-events-none"
         style={{ opacity: likeOpacity }}
@@ -487,17 +474,11 @@ const SwipeCard = memo(function SwipeCard({
         SUPER LIKE
       </motion.div>
 
-      {/* Profile Info Overlay - Enhanced with more details */}
+      {/* Profile Info Overlay */}
       <div className="absolute bottom-0 left-0 right-0 p-5 z-20 pointer-events-none">
-        {/* Activity Status */}
-        <div className="mb-3 flex items-center gap-2">
-          <span className="badge-active flex items-center gap-1.5">
-            <Clock className="h-3 w-3" />
-            {lastActive}
-          </span>
-          <span className="px-2 py-1 rounded-full bg-black/40 backdrop-blur-sm text-white text-xs">
-            {distance} km away
-          </span>
+        {/* Recently Active Badge */}
+        <div className="mb-3">
+          <span className="badge-active">Recently active</span>
         </div>
 
         {/* Name, Age, Verified */}
@@ -513,54 +494,43 @@ const SwipeCard = memo(function SwipeCard({
           )}
         </div>
 
-        {/* Occupation & Education */}
-        <div className="flex items-center gap-2 mb-2 text-white/90 text-sm drop-shadow">
-          {profile.occupation && <span>{profile.occupation}</span>}
-          {profile.occupation && profile.education && <span>•</span>}
-          {profile.education && <span>{profile.education}</span>}
-        </div>
-
-        {/* Height if available */}
-        {profile.height_cm && (
-          <div className="text-white/70 text-sm mb-2 drop-shadow">
-            📏 {Math.floor(profile.height_cm / 30.48)}'{Math.round((profile.height_cm % 30.48) / 2.54)}" ({profile.height_cm}cm)
-          </div>
+        {/* Location / Occupation */}
+        {(profile.occupation || profile.location_city) && (
+          <p className="text-white/80 text-sm mb-2 drop-shadow">
+            {[profile.occupation, profile.location_city].filter(Boolean).join(" • ")}
+          </p>
         )}
 
-        {/* Bio Preview */}
+        {/* Bio */}
         {profile.bio && (
-          <p className="text-white/80 text-sm mb-3 line-clamp-2 drop-shadow">
+          <p className="text-white/90 text-sm mb-3 line-clamp-2 drop-shadow">
             {profile.bio}
           </p>
         )}
 
-        {/* Interests */}
+        {/* Interest Tags */}
         {profile.interests && profile.interests.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mb-3">
+          <div className="flex flex-wrap gap-2">
             {profile.interests.slice(0, 4).map((interest) => (
               <span 
                 key={interest.id}
-                className="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white text-xs font-medium"
+                className="tag"
               >
-                {interest.icon} {interest.name}
+                {interest.icon && <span>{interest.icon}</span>}
+                {interest.name}
               </span>
             ))}
-            {profile.interests.length > 4 && (
-              <span className="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white text-xs">
-                +{profile.interests.length - 4}
-              </span>
-            )}
           </div>
         )}
 
-        {/* Tap for more hint */}
-        <div className="flex items-center justify-center gap-1 text-white/60 text-xs">
-          <ChevronUp className="h-3 w-3 animate-bounce" />
-          <span>Tap for more</span>
+        {/* Tap for more indicator */}
+        <div className="flex items-center justify-center gap-1 mt-4 text-white/60">
+          <ChevronUp className="h-4 w-4 animate-bounce" />
+          <span className="text-xs">Tap for more</span>
         </div>
       </div>
     </motion.div>
   );
-});
+}
 
 export default Encounters;

@@ -1,1 +1,13 @@
 project_id = "qbvihwwenwpikxxbezmm"
+
+[functions.ai-icebreaker]
+verify_jwt = false
+
+[functions.ai-profile-feedback]
+verify_jwt = false
+
+[functions.ai-conversation-help]
+verify_jwt = false
+
+[functions.seed-demo-users]
+verify_jwt = false

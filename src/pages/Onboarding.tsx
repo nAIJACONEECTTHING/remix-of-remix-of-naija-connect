@@ -10,7 +10,6 @@ import { useCreateProfile, useInterests, useUpdateUserInterests, useUserPhotos }
 import PhotoUploader from "@/components/PhotoUploader";
 
 type GenderType = "male" | "female" | "non_binary" | "other";
-type RelationshipIntent = "casual" | "serious" | "long_term" | "friendship" | "networking";
 
 interface ProfileFormData {
   display_name: string;
@@ -21,7 +20,6 @@ interface ProfileFormData {
   education: string;
   location_city: string;
   looking_for: string[];
-  relationship_intent: RelationshipIntent[];
   gender_preference: GenderType[];
   min_age_preference: number;
   max_age_preference: number;
@@ -49,7 +47,6 @@ const Onboarding = () => {
     education: "",
     location_city: "",
     looking_for: ["relationship"],
-    relationship_intent: [],
     gender_preference: [],
     min_age_preference: 18,
     max_age_preference: 40,
@@ -96,7 +93,6 @@ const Onboarding = () => {
         education: formData.education || undefined,
         location_city: formData.location_city || undefined,
         looking_for: formData.looking_for,
-        relationship_intent: formData.relationship_intent.length > 0 ? formData.relationship_intent : undefined,
         gender_preference: formData.gender_preference,
         min_age_preference: formData.min_age_preference,
         max_age_preference: formData.max_age_preference,
@@ -149,15 +145,6 @@ const Onboarding = () => {
     }));
   };
 
-  const toggleRelationshipIntent = (intent: RelationshipIntent) => {
-    setFormData(prev => ({
-      ...prev,
-      relationship_intent: prev.relationship_intent.includes(intent)
-        ? prev.relationship_intent.filter(i => i !== intent)
-        : [...prev.relationship_intent, intent],
-    }));
-  };
-
   return (
     <div className="min-h-screen flex flex-col px-6 py-8 bg-background">
       {/* Header */}
@@ -204,7 +191,7 @@ const Onboarding = () => {
               What's your name?
             </h1>
             <p className="text-muted-foreground mb-8">
-              This is how you'll appear on LinkUp.
+              This is how you'll appear on NaijaConnect.
             </p>
 
             <Input
@@ -229,7 +216,7 @@ const Onboarding = () => {
               When's your birthday?
             </h1>
             <p className="text-muted-foreground mb-8">
-              You must be 18+ to use LinkUp.
+              You must be 18+ to use NaijaConnect.
             </p>
 
             <Input
@@ -306,7 +293,7 @@ const Onboarding = () => {
             </div>
 
             <h2 className="font-semibold text-foreground mb-4">What are you looking for?</h2>
-            <div className="flex flex-wrap gap-2 mb-6">
+            <div className="flex flex-wrap gap-2">
               {[
                 { value: "relationship", label: "Relationship" },
                 { value: "casual", label: "Casual" },
@@ -319,30 +306,6 @@ const Onboarding = () => {
                   className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
                     formData.looking_for.includes(option.value)
                       ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover:bg-muted/80"
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-
-            <h2 className="font-semibold text-foreground mb-4">Your relationship intent?</h2>
-            <p className="text-sm text-muted-foreground mb-3">Let others know what you're looking for</p>
-            <div className="flex flex-wrap gap-2">
-              {[
-                { value: "casual" as RelationshipIntent, label: "🍃 Casual", desc: "Keeping it light" },
-                { value: "serious" as RelationshipIntent, label: "💕 Serious", desc: "Ready for commitment" },
-                { value: "long_term" as RelationshipIntent, label: "💍 Long-term", desc: "Looking for forever" },
-                { value: "friendship" as RelationshipIntent, label: "🤝 Friendship", desc: "Just friends" },
-                { value: "networking" as RelationshipIntent, label: "🌐 Networking", desc: "Professional connections" },
-              ].map((option) => (
-                <button
-                  key={option.value}
-                  onClick={() => toggleRelationshipIntent(option.value)}
-                  className={`px-4 py-2.5 rounded-full text-sm font-medium transition-all ${
-                    formData.relationship_intent.includes(option.value)
-                      ? "bg-secondary text-secondary-foreground ring-2 ring-secondary"
                       : "bg-muted text-muted-foreground hover:bg-muted/80"
                   }`}
                 >

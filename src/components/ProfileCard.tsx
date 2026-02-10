@@ -1,21 +1,12 @@
 import { motion, PanInfo, useMotionValue, useTransform } from "framer-motion";
-import { MapPin, CheckCircle2, Heart, Users, Briefcase, Sparkles } from "lucide-react";
+import { MapPin, CheckCircle2 } from "lucide-react";
 import { DiscoveryProfile } from "@/hooks/useDiscovery";
-import { RelationshipIntent } from "@/hooks/useProfile";
 
 interface ProfileCardProps {
   profile: DiscoveryProfile;
   onSwipe: (direction: "left" | "right" | "up") => void;
   isTop?: boolean;
 }
-
-const intentLabels: Record<RelationshipIntent, { label: string; icon: any; color: string }> = {
-  casual: { label: "Casual", icon: Sparkles, color: "bg-cyan-500/20 text-cyan-400" },
-  serious: { label: "Serious", icon: Heart, color: "bg-pink-500/20 text-pink-400" },
-  long_term: { label: "Long-term", icon: Heart, color: "bg-secondary/20 text-secondary" },
-  friendship: { label: "Friends", icon: Users, color: "bg-green-500/20 text-green-400" },
-  networking: { label: "Network", icon: Briefcase, color: "bg-blue-500/20 text-blue-400" },
-};
 
 export function ProfileCard({ profile, onSwipe, isTop = false }: ProfileCardProps) {
   const x = useMotionValue(0);
@@ -115,29 +106,9 @@ export function ProfileCard({ profile, onSwipe, isTop = false }: ProfileCardProp
           </div>
 
           {profile.bio && (
-            <p className="text-foreground/80 text-sm mb-3 line-clamp-2">
+            <p className="text-foreground/80 text-sm mb-4 line-clamp-2">
               {profile.bio}
             </p>
-          )}
-
-          {/* Relationship Intent Badges */}
-          {profile.relationship_intent && profile.relationship_intent.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mb-3">
-              {profile.relationship_intent.map((intent) => {
-                const config = intentLabels[intent as RelationshipIntent];
-                if (!config) return null;
-                const IconComponent = config.icon;
-                return (
-                  <span 
-                    key={intent} 
-                    className={`px-2.5 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${config.color}`}
-                  >
-                    <IconComponent className="h-3 w-3" />
-                    {config.label}
-                  </span>
-                );
-              })}
-            </div>
           )}
 
           {profile.interests && profile.interests.length > 0 && (

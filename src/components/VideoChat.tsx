@@ -9,14 +9,10 @@ import {
   MicOff, 
   RotateCcw,
   Maximize2,
-  Minimize2,
-  Loader2
+  Minimize2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { IncomingCall } from "@/components/chat/IncomingCall";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
 
 interface VideoChatProps {
   matchId: string;
@@ -27,7 +23,6 @@ interface VideoChatProps {
   };
   onEnd: () => void;
   isVideoCall?: boolean;
-  isIncoming?: boolean;
 }
 
 // Free STUN servers for NAT traversal
@@ -40,75 +35,21 @@ const ICE_SERVERS = {
   ],
 };
 
-type CallState = "waiting" | "connecting" | "ringing" | "connected" | "ended";
+type CallState = "connecting" | "ringing" | "connected" | "ended";
 
-export function VideoChat({ matchId, otherUser, onEnd, isVideoCall = true, isIncoming = false }: VideoChatProps) {
+export function VideoChat({ matchId, otherUser, onEnd, isVideoCall = true }: VideoChatProps) {
   const { toast } = useToast();
-  const { user } = useAuth();
-  const [callState, setCallState] = useState<CallState>(isIncoming ? "waiting" : "connecting");
+  const [callState, setCallState] = useState<CallState>("connecting");
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoEnabled, setIsVideoEnabled] = useState(isVideoCall);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [callDuration, setCallDuration] = useState(0);
-  const [waitingForAnswer, setWaitingForAnswer] = useState(!isIncoming);
   
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
   const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const channelRef = useRef<any>(null);
-
-  // Handle incoming call accept
-  const handleAcceptCall = useCallback(async () => {
-    setCallState("connecting");
-    
-    // Notify the caller that we accepted
-    if (channelRef.current) {
-      await channelRef.current.send({
-        type: "broadcast",
-        event: "call_accepted",
-        payload: { acceptedBy: user?.id }
-      });
-    }
-    
-    // Log the accepted call
-    await supabase.from("call_logs").insert({
-      caller_id: otherUser.user_id,
-      receiver_id: user?.id,
-      match_id: matchId,
-      call_type: isVideoCall ? "video" : "audio",
-      status: "answered",
-      answered_at: new Date().toISOString(),
-    });
-    
-    // Initialize the call
-    await initializeCall();
-  }, [user?.id, otherUser.user_id, matchId, isVideoCall]);
-
-  // Handle incoming call decline
-  const handleDeclineCall = useCallback(async () => {
-    // Notify the caller that we declined
-    if (channelRef.current) {
-      await channelRef.current.send({
-        type: "broadcast",
-        event: "call_declined",
-        payload: { declinedBy: user?.id }
-      });
-    }
-    
-    // Log the declined call
-    await supabase.from("call_logs").insert({
-      caller_id: otherUser.user_id,
-      receiver_id: user?.id,
-      match_id: matchId,
-      call_type: isVideoCall ? "video" : "audio",
-      status: "declined",
-      ended_at: new Date().toISOString(),
-    });
-    
-    onEnd();
-  }, [user?.id, otherUser.user_id, matchId, isVideoCall, onEnd]);
 
   // Initialize WebRTC connection
   const initializeCall = useCallback(async () => {
@@ -139,19 +80,15 @@ export function VideoChat({ matchId, otherUser, onEnd, isVideoCall = true, isInc
         if (remoteVideoRef.current && event.streams[0]) {
           remoteVideoRef.current.srcObject = event.streams[0];
           setCallState("connected");
-          setWaitingForAnswer(false);
           startTimer();
         }
       };
 
       // Handle ICE candidates
       pc.onicecandidate = (event) => {
-        if (event.candidate && channelRef.current) {
-          channelRef.current.send({
-            type: "broadcast",
-            event: "ice_candidate",
-            payload: { candidate: event.candidate }
-          });
+        if (event.candidate) {
+          // In a real app, send this to signaling server
+          console.log("ICE candidate:", event.candidate);
         }
       };
 
@@ -163,33 +100,26 @@ export function VideoChat({ matchId, otherUser, onEnd, isVideoCall = true, isInc
         }
       };
 
-      // For outgoing calls, send offer after connection setup
-      if (!isIncoming) {
+      // Simulate connection after 2 seconds (demo mode)
+      setTimeout(() => {
         setCallState("ringing");
-        
-        // Notify the other user of incoming call
-        await channelRef.current?.send({
-          type: "broadcast",
-          event: "incoming_call",
-          payload: { 
-            caller_id: user?.id,
-            caller_name: user?.user_metadata?.display_name || "User",
-            match_id: matchId,
-            call_type: isVideoCall ? "video" : "audio"
-          }
-        });
-      }
+        // Simulate call being answered after another 2 seconds
+        setTimeout(() => {
+          setCallState("connected");
+          startTimer();
+        }, 2000);
+      }, 1000);
 
     } catch (error) {
       console.error("Failed to initialize call:", error);
       toast({
         title: "Call failed",
-        description: "Could not access camera/microphone. Please allow access and try again.",
+        description: "Could not access camera/microphone",
         variant: "destructive",
       });
       onEnd();
     }
-  }, [isVideoCall, onEnd, toast, isIncoming, user?.id, matchId]);
+  }, [isVideoCall, onEnd, toast]);
 
   const startTimer = () => {
     timerRef.current = setInterval(() => {
@@ -267,49 +197,13 @@ export function VideoChat({ matchId, otherUser, onEnd, isVideoCall = true, isInc
 
     // Close peer connection
     peerConnectionRef.current?.close();
-    
-    // Unsubscribe from channel
-    if (channelRef.current) {
-      channelRef.current.unsubscribe();
-    }
 
     setCallState("ended");
     onEnd();
   }, [onEnd]);
 
-  // Set up real-time signaling channel
   useEffect(() => {
-    if (!user?.id) return;
-    
-    const channel = supabase.channel(`call:${matchId}`)
-      .on("broadcast", { event: "call_accepted" }, () => {
-        setCallState("connected");
-        startTimer();
-      })
-      .on("broadcast", { event: "call_declined" }, () => {
-        toast({
-          title: "Call declined",
-          description: `${otherUser.display_name} declined the call`,
-        });
-        endCall();
-      })
-      .on("broadcast", { event: "call_ended" }, () => {
-        endCall();
-      })
-      .subscribe();
-
-    channelRef.current = channel;
-
-    return () => {
-      channel.unsubscribe();
-    };
-  }, [user?.id, matchId, otherUser.display_name, toast, endCall]);
-
-  useEffect(() => {
-    // Only auto-initialize for outgoing calls
-    if (!isIncoming) {
-      initializeCall();
-    }
+    initializeCall();
     
     return () => {
       if (timerRef.current) {
@@ -318,22 +212,7 @@ export function VideoChat({ matchId, otherUser, onEnd, isVideoCall = true, isInc
       localStreamRef.current?.getTracks().forEach((track) => track.stop());
       peerConnectionRef.current?.close();
     };
-  }, [initializeCall, isIncoming]);
-
-  // Show incoming call UI for receiver
-  if (callState === "waiting" && isIncoming) {
-    return (
-      <IncomingCall
-        caller={{
-          display_name: otherUser.display_name,
-          photo_url: otherUser.photo_url,
-        }}
-        isVideoCall={isVideoCall}
-        onAccept={handleAcceptCall}
-        onDecline={handleDeclineCall}
-      />
-    );
-  }
+  }, [initializeCall]);
 
   return (
     <motion.div

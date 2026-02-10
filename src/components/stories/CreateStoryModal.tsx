@@ -4,7 +4,6 @@ import { X, Camera, Type, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateStory } from "@/hooks/useStories";
-import { PhotoStoryUploader } from "./PhotoStoryUploader";
 import { toast } from "sonner";
 
 interface CreateStoryModalProps {
@@ -12,14 +11,14 @@ interface CreateStoryModalProps {
 }
 
 const BACKGROUND_COLORS = [
-  "hsl(var(--primary))",
-  "hsl(var(--secondary))",
-  "hsl(var(--accent))",
-  "#ef4444", // Red
+  "#6366f1", // Indigo
+  "#ec4899", // Pink
   "#f59e0b", // Amber
   "#10b981", // Emerald
   "#3b82f6", // Blue
   "#8b5cf6", // Violet
+  "#ef4444", // Red
+  "#14b8a6", // Teal
 ];
 
 export function CreateStoryModal({ onClose }: CreateStoryModalProps) {
@@ -53,24 +52,24 @@ export function CreateStoryModal({ onClose }: CreateStoryModalProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[100] bg-background"
+      className="fixed inset-0 z-[100] bg-black"
     >
       {/* Header */}
-      <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-4 pt-safe bg-gradient-to-b from-background to-transparent">
-        <Button variant="ghost" size="icon" onClick={onClose} className="text-foreground">
+      <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-4 pt-safe">
+        <Button variant="ghost" size="icon" onClick={onClose} className="text-white">
           <X className="w-6 h-6" />
         </Button>
-        <h1 className="text-foreground font-semibold">Create Story</h1>
+        <h1 className="text-white font-semibold">Create Story</h1>
         <div className="w-10" />
       </div>
 
       {mode === "select" && (
-        <div className="flex flex-col items-center justify-center h-full gap-6 px-8 bg-gradient-to-b from-primary/5 to-secondary/5">
-          <h2 className="text-foreground text-xl font-bold mb-4">What would you like to share?</h2>
+        <div className="flex flex-col items-center justify-center h-full gap-6 px-8">
+          <h2 className="text-white text-xl font-bold mb-4">What would you like to share?</h2>
           
           <Button
             onClick={() => setMode("text")}
-            className="w-full max-w-xs h-20 bg-gradient-to-r from-primary to-secondary text-primary-foreground rounded-2xl"
+            className="w-full max-w-xs h-20 bg-gradient-to-r from-primary to-accent text-white rounded-2xl"
           >
             <Type className="w-6 h-6 mr-3" />
             Text Story
@@ -78,13 +77,13 @@ export function CreateStoryModal({ onClose }: CreateStoryModalProps) {
 
           <Button
             onClick={() => setMode("photo")}
-            className="w-full max-w-xs h-20 bg-card border border-border text-foreground rounded-2xl hover:bg-muted"
+            className="w-full max-w-xs h-20 bg-white/10 text-white rounded-2xl hover:bg-white/20"
           >
             <Camera className="w-6 h-6 mr-3" />
             Photo Story
           </Button>
 
-          <p className="text-muted-foreground text-sm text-center mt-4">
+          <p className="text-white/50 text-sm text-center mt-4">
             Stories disappear after 24 hours
           </p>
         </div>
@@ -113,8 +112,8 @@ export function CreateStoryModal({ onClose }: CreateStoryModalProps) {
                 <button
                   key={color}
                   onClick={() => setBackgroundColor(color)}
-                  className={`w-8 h-8 rounded-full transition-transform border-2 ${
-                    backgroundColor === color ? "scale-125 border-white" : "border-transparent"
+                  className={`w-8 h-8 rounded-full transition-transform ${
+                    backgroundColor === color ? "scale-125 ring-2 ring-white" : ""
                   }`}
                   style={{ backgroundColor: color }}
                 />
@@ -124,7 +123,7 @@ export function CreateStoryModal({ onClose }: CreateStoryModalProps) {
             <Button
               onClick={handleCreateTextStory}
               disabled={createStory.isPending || !textContent.trim()}
-              className="w-full h-12 bg-white text-foreground rounded-full font-semibold hover:bg-white/90"
+              className="w-full h-12 bg-white text-black rounded-full font-semibold"
             >
               {createStory.isPending ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -137,8 +136,19 @@ export function CreateStoryModal({ onClose }: CreateStoryModalProps) {
       )}
 
       {mode === "photo" && (
-        <div className="h-full pt-16">
-          <PhotoStoryUploader onClose={onClose} onSuccess={onClose} />
+        <div className="flex flex-col items-center justify-center h-full gap-6 px-8">
+          <Camera className="w-16 h-16 text-white/50" />
+          <p className="text-white/70 text-center">
+            Photo upload coming soon!<br />
+            Use text stories for now.
+          </p>
+          <Button
+            variant="outline"
+            onClick={() => setMode("select")}
+            className="text-white border-white/30"
+          >
+            Go Back
+          </Button>
         </div>
       )}
     </motion.div>

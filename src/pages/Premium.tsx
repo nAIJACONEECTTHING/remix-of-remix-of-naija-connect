@@ -1,82 +1,60 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { 
-  ChevronLeft, Crown, Heart, Star, Eye, Zap, RotateCcw, MessageCircle,
-  Shield, Sparkles, Check, X, Lock, Video, Brain, Users, Flame, Loader2
+  ChevronLeft, 
+  Crown, 
+  Heart, 
+  Star, 
+  Eye, 
+  Zap, 
+  RotateCcw, 
+  MessageCircle,
+  Shield,
+  Sparkles,
+  Check,
+  X
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { usePremium } from "@/hooks/usePremium";
-import { useToast } from "@/hooks/use-toast";
 
 const plans = [
   {
     id: "gold",
     name: "Gold",
-    monthlyPrice: "₦4,999",
-    yearlyPrice: "₦39,999",
-    yearlyMonthly: "₦3,333",
+    price: "₦4,999",
+    period: "per month",
     features: [
-      { text: "Unlimited likes", icon: Heart, included: true },
-      { text: "See who likes you", icon: Eye, included: true },
-      { text: "5 Super Likes per day", icon: Star, included: true },
-      { text: "1 Boost per month", icon: Zap, included: true },
-      { text: "Rewind last swipe", icon: RotateCcw, included: true },
-      { text: "Priority messaging", icon: MessageCircle, included: false },
-      { text: "Incognito mode", icon: Shield, included: false },
-      { text: "Go Live & Earn", icon: Video, included: false },
-      { text: "AI Assistant", icon: Brain, included: false },
+      { text: "Unlimited likes", included: true },
+      { text: "See who likes you", included: true },
+      { text: "5 Super Likes per day", included: true },
+      { text: "1 Boost per month", included: true },
+      { text: "Rewind last swipe", included: true },
+      { text: "Priority messaging", included: false },
+      { text: "Incognito mode", included: false },
     ],
-    popular: false,
-    color: "from-amber-500 to-yellow-400",
+    popular: true,
   },
   {
     id: "platinum",
     name: "Platinum",
-    monthlyPrice: "₦9,999",
-    yearlyPrice: "₦79,999",
-    yearlyMonthly: "₦6,666",
+    price: "₦9,999",
+    period: "per month",
     features: [
-      { text: "Everything in Gold", icon: Crown, included: true },
-      { text: "Unlimited Super Likes", icon: Star, included: true },
-      { text: "Message before matching", icon: MessageCircle, included: true },
-      { text: "Priority visibility", icon: Users, included: true },
-      { text: "Weekly boosts", icon: Flame, included: true },
-      { text: "Incognito mode", icon: Shield, included: true },
-      { text: "Premium badge", icon: Crown, included: true },
-      { text: "Go Live & Earn", icon: Video, included: true },
-      { text: "AI Assistant", icon: Brain, included: true },
+      { text: "Everything in Gold", included: true },
+      { text: "Unlimited Super Likes", included: true },
+      { text: "Message before matching", included: true },
+      { text: "Priority visibility", included: true },
+      { text: "Weekly boosts", included: true },
+      { text: "Incognito mode", included: true },
+      { text: "Premium badge", included: true },
     ],
-    popular: true,
-    color: "from-primary to-secondary",
+    popular: false,
   },
 ];
 
 const Premium = () => {
   const navigate = useNavigate();
-  const { toast } = useToast();
-  const { tier: currentTier } = usePremium();
-  const [selectedPlan, setSelectedPlan] = useState("platinum");
-  const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("yearly");
-  const [isProcessing, setIsProcessing] = useState(false);
-
-  const handleUpgrade = async () => {
-    setIsProcessing(true);
-    
-    // Simulate payment processing - this will be replaced with Paystack
-    setTimeout(() => {
-      toast({
-        title: "Coming Soon!",
-        description: "Payment integration with Paystack is being set up. Check back soon!",
-      });
-      setIsProcessing(false);
-    }, 1500);
-  };
-
-  const selectedPlanData = plans.find(p => p.id === selectedPlan)!;
-  const displayPrice = billingCycle === "yearly" 
-    ? selectedPlanData.yearlyMonthly 
-    : selectedPlanData.monthlyPrice;
+  const [selectedPlan, setSelectedPlan] = useState("gold");
 
   return (
     <div className="page-container bg-background">
@@ -90,7 +68,7 @@ const Premium = () => {
         </h1>
       </header>
 
-      <div className="flex-1 overflow-y-auto pb-32">
+      <div className="flex-1 overflow-y-auto">
         {/* Hero Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -101,56 +79,18 @@ const Premium = () => {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring", bounce: 0.4 }}
-            className="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-primary to-secondary shadow-lg mb-6"
+            className="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-gold to-gold-glow shadow-glow-gold mb-6"
           >
-            <Crown className="h-10 w-10 text-white" />
+            <Crown className="h-10 w-10 text-gold-foreground" />
           </motion.div>
           
           <h1 className="font-display text-3xl font-bold text-foreground mb-3">
-            Get <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Premium</span>
+            Get <span className="text-gradient-gold">Premium</span>
           </h1>
           <p className="text-muted-foreground max-w-xs mx-auto">
             More matches, more visibility, more connections
           </p>
-
-          {currentTier !== "free" && (
-            <div className="mt-4 px-4 py-2 rounded-full bg-primary/10 inline-flex items-center gap-2">
-              <Crown className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium text-primary">
-                You're on {currentTier.charAt(0).toUpperCase() + currentTier.slice(1)}
-              </span>
-            </div>
-          )}
         </motion.div>
-
-        {/* Billing Toggle */}
-        <div className="px-4 mb-6">
-          <div className="flex gap-2 p-1 rounded-xl bg-muted">
-            <button
-              onClick={() => setBillingCycle("monthly")}
-              className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all ${
-                billingCycle === "monthly"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground"
-              }`}
-            >
-              Monthly
-            </button>
-            <button
-              onClick={() => setBillingCycle("yearly")}
-              className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all relative ${
-                billingCycle === "yearly"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground"
-              }`}
-            >
-              Yearly
-              <span className="absolute -top-2 -right-1 px-2 py-0.5 text-[10px] font-bold bg-success text-white rounded-full">
-                SAVE 33%
-              </span>
-            </button>
-          </div>
-        </div>
 
         {/* Plans */}
         <div className="px-4 space-y-4">
@@ -163,37 +103,36 @@ const Premium = () => {
               onClick={() => setSelectedPlan(plan.id)}
               className={`relative p-5 rounded-3xl cursor-pointer transition-all ${
                 selectedPlan === plan.id
-                  ? "bg-gradient-to-br from-primary/10 to-secondary/10 ring-2 ring-primary"
+                  ? "premium-card ring-2 ring-primary"
                   : "bg-muted/50 hover:bg-muted border border-border"
               }`}
             >
               {plan.popular && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="px-3 py-1 text-xs font-bold bg-primary text-primary-foreground rounded-full">
-                    Most Popular
-                  </span>
+                  <span className="premium-badge">Most Popular</span>
                 </div>
               )}
 
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
-                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center bg-gradient-to-br ${plan.color}`}>
+                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+                    plan.id === "platinum"
+                      ? "bg-gradient-to-br from-secondary to-primary"
+                      : "bg-gradient-to-br from-gold to-gold-glow"
+                  }`}>
                     <Crown className="h-6 w-6 text-white" />
                   </div>
                   <div>
                     <h3 className="font-display font-bold text-lg text-foreground">
                       {plan.name}
                     </h3>
-                    <p className="text-sm text-muted-foreground">
-                      {billingCycle === "yearly" ? "Billed annually" : "Billed monthly"}
-                    </p>
+                    <p className="text-sm text-muted-foreground">{plan.period}</p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="font-display font-bold text-2xl text-foreground">
-                    {billingCycle === "yearly" ? plan.yearlyMonthly : plan.monthlyPrice}
+                  <span className="font-display font-bold text-2xl text-gradient-primary">
+                    {plan.price}
                   </span>
-                  <span className="text-sm text-muted-foreground">/mo</span>
                 </div>
               </div>
 
@@ -211,7 +150,6 @@ const Premium = () => {
                         <X className="h-3 w-3 text-muted-foreground" />
                       )}
                     </div>
-                    <feature.icon className={`h-4 w-4 ${feature.included ? "text-foreground" : "text-muted-foreground"}`} />
                     <span className={`text-sm ${
                       feature.included ? "text-foreground" : "text-muted-foreground line-through"
                     }`}>
@@ -256,7 +194,7 @@ const Premium = () => {
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.5 + index * 0.1, type: "spring" }}
-                className="p-4 rounded-2xl bg-muted text-center"
+                className="stat-card"
               >
                 <stat.icon className="h-6 w-6 text-primary mx-auto mb-2" />
                 <p className="font-display font-bold text-xl text-foreground">{stat.value}</p>
@@ -265,63 +203,20 @@ const Premium = () => {
             ))}
           </div>
         </motion.div>
-
-        {/* Locked Features Preview */}
-        <div className="px-4 pb-8">
-          <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
-            <Lock className="h-4 w-4" />
-            Unlock Premium Features
-          </h3>
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              { icon: Video, label: "Go Live", desc: "Earn from gifts" },
-              { icon: Brain, label: "AI Assistant", desc: "Profile optimization" },
-              { icon: Shield, label: "Incognito", desc: "Browse privately" },
-              { icon: Flame, label: "Boosts", desc: "More visibility" },
-            ].map((feature, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6 + index * 0.05 }}
-                className="p-4 rounded-2xl bg-muted/50 border border-dashed border-border"
-              >
-                <feature.icon className="h-6 w-6 text-muted-foreground mb-2" />
-                <p className="font-medium text-foreground text-sm">{feature.label}</p>
-                <p className="text-xs text-muted-foreground">{feature.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
       </div>
 
       {/* CTA */}
-      <div className="fixed bottom-0 left-0 right-0 p-4 border-t border-border bg-background safe-area-bottom">
+      <div className="p-4 border-t border-border bg-background">
         <Button
           size="lg"
-          className="w-full gap-2 h-14 text-lg"
-          onClick={handleUpgrade}
-          disabled={isProcessing || (currentTier === selectedPlan)}
+          className="w-full gap-2"
         >
-          {isProcessing ? (
-            <Loader2 className="h-5 w-5 animate-spin" />
-          ) : (
-            <Crown className="h-5 w-5" />
-          )}
-          {currentTier === selectedPlan 
-            ? "Current Plan" 
-            : `Upgrade to ${selectedPlanData.name}`}
+          <Crown className="h-5 w-5" />
+          Upgrade to {plans.find(p => p.id === selectedPlan)?.name}
         </Button>
         <p className="text-center text-xs text-muted-foreground mt-3">
-          Cancel anytime. Secure payment via Paystack.
+          Cancel anytime. Secure payment.
         </p>
-        <Button
-          variant="ghost"
-          className="w-full mt-2 text-muted-foreground"
-          onClick={() => navigate("/buy-coins")}
-        >
-          Or buy coins instead →
-        </Button>
       </div>
     </div>
   );
