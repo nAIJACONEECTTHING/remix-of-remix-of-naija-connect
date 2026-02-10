@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   MapPin, 
@@ -10,14 +10,15 @@ import {
   Heart,
   X,
   Star,
-  MessageCircle
+  MessageCircle,
+  Loader2,
+  Users
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useDiscoveryProfiles } from "@/hooks/useDiscovery";
-import { getShuffledDemoProfiles, DemoProfile } from "@/data/demoProfiles";
 import { BottomNav } from "@/components/BottomNav";
 
 type FilterType = "all" | "online" | "new" | "verified";
@@ -49,33 +50,8 @@ export default function Nearby() {
   const [showFilters, setShowFilters] = useState(false);
   const [selectedProfile, setSelectedProfile] = useState<NearbyProfile | null>(null);
 
-  // Use demo profiles if no real data
-  const demoProfiles = useMemo(() => getShuffledDemoProfiles(), []);
-  const useDemo = !user || (!isLoading && (realProfiles?.length || 0) === 0);
-
   // Convert profiles to unified NearbyProfile format
   const profiles: NearbyProfile[] = useMemo(() => {
-    if (useDemo) {
-      return demoProfiles.map((p, i) => {
-        const birthYear = new Date(p.date_of_birth).getFullYear();
-        const age = new Date().getFullYear() - birthYear;
-        return {
-          id: p.id,
-          display_name: p.display_name,
-          age,
-          photo_url: p.photos[0]?.photo_url || "/placeholder.svg",
-          bio: p.bio,
-          occupation: p.occupation,
-          location: p.location_city,
-          distance: `${(p.distance_km || Math.random() * 10).toFixed(1)} km`,
-          interests: p.interests.map(i => i.name),
-          is_verified: p.is_verified,
-          isOnline: Math.random() > 0.6,
-          isNew: i < 5,
-        };
-      });
-    }
-    
     // Transform real profiles
     return (realProfiles || []).map((p, i) => {
       const birthYear = new Date(p.date_of_birth).getFullYear();
@@ -95,7 +71,7 @@ export default function Nearby() {
         isNew: i < 3,
       };
     });
-  }, [useDemo, demoProfiles, realProfiles]);
+  }, [realProfiles]);
 
   // Filter and sort profiles
   const filteredProfiles = useMemo(() => {
@@ -219,8 +195,21 @@ export default function Nearby() {
         </div>
       </header>
 
-      {/* Grid of profiles */}
-      <div className="px-4 py-4">
+      {isLoading ? (
+        <div className="flex-1 flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      ) : profiles.length === 0 ? (
+        <div className="flex-1 flex flex-col items-center justify-center px-8 text-center">
+          <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-6">
+            <Users className="h-10 w-10 text-muted-foreground" />
+          </div>
+          <h3 className="text-xl font-semibold text-foreground mb-2">No one nearby yet</h3>
+          <p className="text-muted-foreground mb-4">Be the first to explore! Invite your friends to join.</p>
+          <Button onClick={() => navigate("/discover")}>Start Swiping</Button>
+        </div>
+      ) : (
+        <div className="px-4 py-4">
         <p className="text-sm text-muted-foreground mb-3">
           {filteredProfiles.length} people nearby
         </p>
@@ -285,6 +274,7 @@ export default function Nearby() {
           ))}
         </div>
       </div>
+      )}
 
       {/* Profile Preview Modal */}
       <AnimatePresence>

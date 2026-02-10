@@ -2,6 +2,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
 
+export type RelationshipIntent = "casual" | "serious" | "long_term" | "friendship" | "networking";
+
 export interface Profile {
   id: string;
   user_id: string;
@@ -16,6 +18,7 @@ export interface Profile {
   location_lng: number | null;
   location_city: string | null;
   looking_for: string[];
+  relationship_intent: RelationshipIntent[] | null;
   min_age_preference: number;
   max_age_preference: number;
   max_distance_km: number;
@@ -28,6 +31,8 @@ export interface Profile {
   daily_super_likes_remaining: number;
   subscription_tier: "free" | "gold" | "platinum";
   profile_boost_active_until: string | null;
+  estimated_age: number | null;
+  age_flagged: boolean | null;
   created_at: string;
   updated_at: string;
 }
@@ -87,6 +92,7 @@ export const useCreateProfile = () => {
       location_lng?: number;
       location_city?: string;
       looking_for?: string[];
+      relationship_intent?: RelationshipIntent[];
       min_age_preference?: number;
       max_age_preference?: number;
       max_distance_km?: number;
@@ -109,6 +115,7 @@ export const useCreateProfile = () => {
           location_lng: profileData.location_lng,
           location_city: profileData.location_city,
           looking_for: profileData.looking_for,
+          relationship_intent: profileData.relationship_intent,
           min_age_preference: profileData.min_age_preference,
           max_age_preference: profileData.max_age_preference,
           max_distance_km: profileData.max_distance_km,
