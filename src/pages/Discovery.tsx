@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
-  Flame, 
   Heart, 
   Star, 
   MessageCircle, 
@@ -53,13 +52,17 @@ const Discovery = () => {
         <div className="flex items-center gap-3">
           <div 
             className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg"
-            style={{ background: "linear-gradient(135deg, hsl(12 100% 60%) 0%, hsl(340 90% 55%) 100%)" }}
+            style={{ background: "var(--gradient-primary)" }}
           >
-            <Flame className="h-6 w-6 text-white" />
+            {/* LinkUp interlocking rings */}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" className="text-white">
+              <circle cx="9" cy="12" r="5" stroke="currentColor" strokeWidth="2.5" fill="none"/>
+              <circle cx="15" cy="12" r="5" stroke="currentColor" strokeWidth="2.5" fill="none"/>
+            </svg>
           </div>
           <div>
-            <h1 className="text-xl font-bold text-foreground">Discover</h1>
-            <p className="text-xs text-muted-foreground">Find your match</p>
+            <h1 className="text-xl font-bold text-foreground">LinkUp</h1>
+            <p className="text-xs text-muted-foreground">Discover your match</p>
           </div>
         </div>
 
@@ -98,7 +101,7 @@ const Discovery = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="w-full relative overflow-hidden rounded-3xl p-6 text-left"
-            style={{ background: "linear-gradient(135deg, hsl(12 100% 60%) 0%, hsl(340 90% 55%) 100%)" }}
+            style={{ background: "var(--gradient-primary)" }}
             onClick={() => navigate("/encounters")}
             whileTap={{ scale: 0.98 }}
           >

@@ -20,6 +20,14 @@ const lookingForOptions = [
   { id: "networking", label: "Networking", emoji: "💼" },
 ];
 
+const relationshipIntentOptions = [
+  { id: "casual", label: "Casual", emoji: "😎" },
+  { id: "serious", label: "Serious", emoji: "💍" },
+  { id: "long_term", label: "Long-term", emoji: "🏡" },
+  { id: "friendship", label: "Friendship", emoji: "🤗" },
+  { id: "networking", label: "Networking", emoji: "🤝" },
+];
+
 const DiscoverySettings = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -33,6 +41,7 @@ const DiscoverySettings = () => {
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [showOnlyVerified, setShowOnlyVerified] = useState(false);
   const [incognitoMode, setIncognitoMode] = useState(false);
+  const [relationshipIntent, setRelationshipIntent] = useState<string[]>([]);
 
   useEffect(() => {
     if (profile) {
@@ -41,6 +50,7 @@ const DiscoverySettings = () => {
       setGenderPreference(profile.gender_preference || []);
       setLookingFor(profile.looking_for || []);
       setSelectedCity(profile.location_city || null);
+      setRelationshipIntent((profile as any).relationship_intent || []);
     }
   }, [profile]);
 
@@ -77,6 +87,12 @@ const DiscoverySettings = () => {
   const toggleLookingFor = (option: string) => {
     setLookingFor((prev) =>
       prev.includes(option) ? prev.filter((o) => o !== option) : [...prev, option]
+    );
+  };
+
+  const toggleRelationshipIntent = (intent: string) => {
+    setRelationshipIntent((prev) =>
+      prev.includes(intent) ? prev.filter((i) => i !== intent) : [...prev, intent]
     );
   };
 
@@ -230,6 +246,31 @@ const DiscoverySettings = () => {
                 }`}>
                   {option.label}
                 </span>
+              </button>
+            ))}
+          </div>
+        </motion.section>
+
+        {/* Relationship Intent */}
+        <motion.section
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.45 }}
+        >
+          <h2 className="font-semibold text-foreground mb-4">Relationship Intent</h2>
+          <div className="flex flex-wrap gap-2">
+            {relationshipIntentOptions.map((option) => (
+              <button
+                key={option.id}
+                onClick={() => toggleRelationshipIntent(option.id)}
+                className={`px-4 py-2.5 rounded-full text-sm font-medium transition-all flex items-center gap-2 ${
+                  relationshipIntent.includes(option.id)
+                    ? "bg-primary text-primary-foreground shadow-glow-primary"
+                    : "bg-muted text-muted-foreground hover:bg-muted/80"
+                }`}
+              >
+                <span>{option.emoji}</span>
+                {option.label}
               </button>
             ))}
           </div>

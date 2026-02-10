@@ -191,7 +191,7 @@ const AIAssistant = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background" style={{ paddingBottom: "calc(80px + env(safe-area-inset-bottom))" }}>
       {/* Header */}
       <header className="flex items-center gap-3 px-4 py-3 border-b border-border bg-background/95 backdrop-blur-xl sticky top-0 z-10">
         <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
@@ -350,8 +350,8 @@ const AIAssistant = () => {
         </div>
       )}
 
-      {/* Input */}
-      <div className="p-4 border-t border-border bg-background">
+      {/* Input - positioned above bottom nav */}
+      <div className="p-4 border-t border-border bg-background sticky bottom-0 z-10" style={{ bottom: "calc(64px + env(safe-area-inset-bottom))" }}>
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"

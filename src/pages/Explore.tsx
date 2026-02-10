@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
   Compass, Plane, UtensilsCrossed, Music, Gamepad2, Camera, Book, Dumbbell,
-  Palette, Heart, Sparkles, Coffee, Film, Dog, MapPin, Users, Flame, Star,
+  Palette, Heart, Sparkles, Coffee, Film, Dog, MapPin, Users, TrendingUp, Star,
   Zap, ChevronRight, Search, Moon, Sun, Clock, Wine, Briefcase, Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -47,7 +47,7 @@ const specialModes = [
     id: "hot-takes", 
     name: "Hot Takes", 
     description: "Bond over controversial opinions", 
-    icon: Flame, 
+    icon: Zap, 
     gradient: "from-orange-500 via-red-500 to-rose-500",
     isNew: false,
     isPremium: false
@@ -327,7 +327,7 @@ const Explore = () => {
             {/* Trending Tags */}
             <section className="px-4 py-6 pb-8">
               <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                <Flame className="h-5 w-5 text-primary" />
+                <TrendingUp className="h-5 w-5 text-primary" />
                 Trending Now
               </h2>
               <div className="flex gap-2 flex-wrap">
