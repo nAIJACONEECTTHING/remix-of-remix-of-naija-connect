@@ -207,21 +207,37 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      // Handle audio files - upload directly as voice/audio message
+      if (file.type.startsWith("audio/")) {
+        const maxAudioSize = 10 * 1024 * 1024;
+        if (file.size > maxAudioSize) {
+          toast({ title: "Audio too large", description: "Please select a file under 10MB", variant: "destructive" });
+          return;
+        }
+        try {
+          const url = await uploadVoiceNote(file, matchId);
+          if (url) {
+            const durationEstimate = Math.round(file.size / 16000); // rough estimate
+            await handleSend(`[VOICE] ${url} ${durationEstimate}`);
+            toast({ title: "Audio sent!" });
+          }
+        } catch (error) {
+          toast({ title: "Failed to send audio", variant: "destructive" });
+        }
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        return;
+      }
+
       // Check if it's a video file
       if (file.type.startsWith("video/")) {
-        // Validate video size (max 10MB)
         const maxVideoSize = 10 * 1024 * 1024;
         if (file.size > maxVideoSize) {
-          toast({
-            title: "Video too large",
-            description: "Please select a video under 10MB",
-            variant: "destructive",
-          });
+          toast({ title: "Video too large", description: "Please select a video under 10MB", variant: "destructive" });
           return;
         }
       }
       
-      // Show media preview instead of directly uploading
+      // Show media preview for images and videos
       const previewUrl = URL.createObjectURL(file);
       setMediaPreview({ file, previewUrl });
       setShowAttachments(false);
