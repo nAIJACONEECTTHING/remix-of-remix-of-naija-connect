@@ -165,20 +165,21 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
   };
 
   const handleVoiceSend = async (audioBlob: Blob, duration: number) => {
+    console.log("handleVoiceSend called, blob size:", audioBlob.size, "duration:", duration);
     try {
-      // Upload voice note to storage
       const url = await uploadVoiceNote(audioBlob, matchId);
+      console.log("Voice upload result:", url);
       if (url) {
-        await handleSend(`[VOICE] ${url} ${duration}`);
-        setShowVoiceRecorder(false);
-        toast({
-          title: "Voice message sent",
-          description: `${Math.floor(duration / 60)}:${(duration % 60).toString().padStart(2, '0')}`,
+        await sendMessage.mutateAsync({
+          matchId,
+          content: `[VOICE] ${url} ${duration}`,
         });
+        setShowVoiceRecorder(false);
+        toast({ title: "Voice message sent" });
       } else {
         toast({
           title: "Failed to send voice note",
-          description: "Could not upload the recording. Please try again.",
+          description: "Upload returned no URL. Check storage bucket permissions.",
           variant: "destructive",
         });
       }
@@ -186,18 +187,25 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
       console.error("Voice note send error:", error);
       toast({
         title: "Failed to send voice note",
-        description: "An error occurred. Please try again.",
+        description: String(error),
         variant: "destructive",
       });
     }
   };
 
   const handleImageUpload = async (file: File, caption: string = "", viewOnce: boolean = false) => {
-    const url = await uploadImage(file, "chat-images");
+    const isVideo = file.type.startsWith("video/");
+    const folder = isVideo ? "chat-videos" : "chat-images";
+    const url = await uploadImage(file, folder);
     if (url) {
-      const messageContent = viewOnce 
-        ? `[IMAGE_ONCE] ${url}` 
-        : (caption ? `[IMAGE] ${url} ${caption}` : `[IMAGE] ${url}`);
+      let messageContent: string;
+      if (isVideo) {
+        messageContent = caption ? `[VIDEO] ${url} ${caption}` : `[VIDEO] ${url}`;
+      } else if (viewOnce) {
+        messageContent = `[IMAGE_ONCE] ${url}`;
+      } else {
+        messageContent = caption ? `[IMAGE] ${url} ${caption}` : `[IMAGE] ${url}`;
+      }
       await handleSend(messageContent);
       setShowAttachments(false);
       setMediaPreview(null);
@@ -602,6 +610,29 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
                                 <CheckCheck className="h-3 w-3 text-sky-400" />
                               ) : (
                                 <Check className="h-3 w-3 text-primary-foreground/70" />
+                              )
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Video Message */}
+                      {isVideoMessage(message.content) && (
+                        <div className={`max-w-[80%] rounded-2xl overflow-hidden ${isOwn ? "rounded-br-md" : "rounded-bl-md"}`}>
+                          <video 
+                            src={getVideoUrl(message.content)} 
+                            controls
+                            className="max-w-full h-auto"
+                            style={{ maxHeight: "280px" }}
+                            preload="metadata"
+                          />
+                          <div className={`px-3 py-1 text-[10px] ${isOwn ? "bg-primary text-primary-foreground/70 text-right" : "bg-muted text-muted-foreground text-left"}`}>
+                            {formatMessageTime(message.created_at)}
+                            {isOwn && (
+                              message.is_read ? (
+                                <CheckCheck className="inline-block ml-1 h-3 w-3 text-sky-400" />
+                              ) : (
+                                <Check className="inline-block ml-1 h-3 w-3" />
                               )
                             )}
                           </div>
