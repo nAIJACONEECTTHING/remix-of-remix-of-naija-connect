@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   MoreVertical, Trash2, Download, Volume2, VolumeX, Flag, 
@@ -9,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface ChatHeaderMenuProps {
   matchId: string;
@@ -32,8 +34,11 @@ export function ChatHeaderMenu({
   const { toast } = useToast();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
-  const handleExportChat = async () => {
+  const handleExportChat = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
     try {
       const { data: messages } = await supabase
         .from("messages")
@@ -43,6 +48,7 @@ export function ChatHeaderMenu({
 
       if (!messages || messages.length === 0) {
         toast({ title: "No messages to export" });
+        setIsOpen(false);
         return;
       }
 
@@ -57,17 +63,29 @@ export function ChatHeaderMenu({
       const link = document.createElement("a");
       link.href = url;
       link.download = `chat-${otherUserName}-${new Date().toISOString().split("T")[0]}.txt`;
+      document.body.appendChild(link);
       link.click();
+      document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
       toast({ title: "Chat exported successfully!" });
     } catch (error) {
+      console.error("Export error:", error);
       toast({ title: "Failed to export chat", variant: "destructive" });
     }
     setIsOpen(false);
   };
 
-  const handleMuteToggle = () => {
+  const handleClearChat = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    onClearChat();
+    setIsOpen(false);
+  };
+
+  const handleMuteToggle = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
     setIsMuted(!isMuted);
     toast({ 
       title: isMuted ? "Notifications unmuted" : "Notifications muted",
@@ -76,7 +94,13 @@ export function ChatHeaderMenu({
     setIsOpen(false);
   };
 
-  const handleBlock = async () => {
+  const handleBlock = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    
+    const confirmed = window.confirm(`Block ${otherUserName}? They won't be able to contact you.`);
+    if (!confirmed) return;
+    
     try {
       await supabase.from("blocks").insert({
         blocker_id: user?.id,
@@ -93,7 +117,9 @@ export function ChatHeaderMenu({
     setIsOpen(false);
   };
 
-  const handleReport = async () => {
+  const handleReport = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
     try {
       await supabase.from("user_reports").insert({
         reporter_id: user?.id,
@@ -111,14 +137,57 @@ export function ChatHeaderMenu({
   };
 
   const menuItems = [
-    { icon: User, label: "View Profile", action: () => { onViewProfile(); setIsOpen(false); } },
-    { icon: Gift, label: "Send Gift", action: () => { onSendGift(); setIsOpen(false); } },
+    { icon: User, label: "View Profile", action: (e: React.MouseEvent) => { e.stopPropagation(); onViewProfile(); setIsOpen(false); } },
+    { icon: Gift, label: "Send Gift", action: (e: React.MouseEvent) => { e.stopPropagation(); onSendGift(); setIsOpen(false); } },
     { icon: Download, label: "Export Chat", action: handleExportChat },
     { icon: isMuted ? Volume2 : VolumeX, label: isMuted ? "Unmute" : "Mute Notifications", action: handleMuteToggle },
-    { icon: Trash2, label: "Clear Chat", action: () => { onClearChat(); setIsOpen(false); }, danger: false },
+    { icon: Trash2, label: "Clear Chat", action: handleClearChat, danger: false },
     { icon: Shield, label: "Block User", action: handleBlock, danger: true },
     { icon: Flag, label: "Report", action: handleReport, danger: true },
   ];
+
+  const menuContent = (
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          {/* Full-screen backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/50"
+            style={{ zIndex: 99998 }}
+            onClick={(e) => { e.stopPropagation(); setIsOpen(false); }}
+          />
+
+          {/* Menu dropdown */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: -10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: -10 }}
+            className="fixed right-4 top-14 w-56 bg-popover border border-border rounded-xl shadow-2xl overflow-hidden"
+            style={{ zIndex: 99999 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {menuItems.map((item, index) => (
+              <button
+                key={index}
+                onClick={item.action}
+                className={`w-full flex items-center gap-3 px-4 py-3.5 text-sm transition-colors ${
+                  item.danger 
+                    ? "text-destructive hover:bg-destructive/10" 
+                    : "text-foreground hover:bg-muted"
+                }`}
+              >
+                <item.icon className="h-4 w-4" />
+                {item.label}
+              </button>
+            ))}
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
 
   return (
     <div className="relative">
@@ -126,50 +195,13 @@ export function ChatHeaderMenu({
         variant="ghost" 
         size="icon" 
         className="h-9 w-9"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); }}
       >
         <MoreVertical className="h-5 w-5 text-muted-foreground" />
       </Button>
 
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            {/* Backdrop - covers everything including messages */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/40"
-              style={{ zIndex: 9998 }}
-              onClick={() => setIsOpen(false)}
-            />
-
-            {/* Menu - above backdrop */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: -10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: -10 }}
-              className="fixed right-4 top-16 w-56 bg-popover border border-border rounded-xl shadow-2xl overflow-hidden"
-              style={{ zIndex: 9999 }}
-            >
-              {menuItems.map((item, index) => (
-                <button
-                  key={index}
-                  onClick={item.action}
-                  className={`w-full flex items-center gap-3 px-4 py-3 text-sm transition-colors ${
-                    item.danger 
-                      ? "text-destructive hover:bg-destructive/10" 
-                      : "text-foreground hover:bg-muted"
-                  }`}
-                >
-                  <item.icon className="h-4 w-4" />
-                  {item.label}
-                </button>
-              ))}
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      {/* Portal the menu to document.body so it escapes all stacking contexts */}
+      {createPortal(menuContent, document.body)}
     </div>
   );
 }

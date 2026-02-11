@@ -16,28 +16,29 @@ export function useImageUpload() {
     if (!user) {
       toast({
         title: "Not authenticated",
-        description: "Please log in to upload images",
+        description: "Please log in to upload files",
         variant: "destructive",
       });
       return null;
     }
 
-    // Validate file type
-    if (!file.type.startsWith("image/")) {
+    // Validate file type - allow images, videos, and audio
+    const allowedTypes = ["image/", "video/", "audio/"];
+    if (!allowedTypes.some(type => file.type.startsWith(type))) {
       toast({
         title: "Invalid file type",
-        description: "Please select an image file",
+        description: "Please select an image, video, or audio file",
         variant: "destructive",
       });
       return null;
     }
 
-    // Validate file size (max 5MB)
-    const maxSize = 5 * 1024 * 1024;
+    // Validate file size (max 10MB for videos/audio, 5MB for images)
+    const maxSize = file.type.startsWith("image/") ? 5 * 1024 * 1024 : 10 * 1024 * 1024;
     if (file.size > maxSize) {
       toast({
         title: "File too large",
-        description: "Please select an image under 5MB",
+        description: `Please select a file under ${file.type.startsWith("image/") ? "5" : "10"}MB`,
         variant: "destructive",
       });
       return null;
