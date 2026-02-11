@@ -134,12 +134,13 @@ export function ChatHeaderMenu({
       <AnimatePresence>
         {isOpen && (
           <>
-            {/* Backdrop - highest z-index to catch clicks above everything */}
+            {/* Backdrop - covers everything including messages */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[999] bg-black/20"
+              className="fixed inset-0 bg-black/40"
+              style={{ zIndex: 9998 }}
               onClick={() => setIsOpen(false)}
             />
 
@@ -148,7 +149,8 @@ export function ChatHeaderMenu({
               initial={{ opacity: 0, scale: 0.95, y: -10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: -10 }}
-              className="fixed right-4 top-16 z-[1000] w-56 bg-popover border border-border rounded-xl shadow-2xl overflow-hidden"
+              className="fixed right-4 top-16 w-56 bg-popover border border-border rounded-xl shadow-2xl overflow-hidden"
+              style={{ zIndex: 9999 }}
             >
               {menuItems.map((item, index) => (
                 <button
