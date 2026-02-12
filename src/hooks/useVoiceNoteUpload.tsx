@@ -15,22 +15,23 @@ export const useVoiceNoteUpload = () => {
     setIsUploading(true);
 
     try {
-      // Generate unique file name
+      // File path MUST start with user.id/ to match storage RLS policy
+      // Policy: (auth.uid())::text = (storage.foldername(name))[1]
       const fileName = `voice-${Date.now()}-${Math.random().toString(36).substring(7)}.webm`;
-      const folderPath = matchId ? `voice-notes/${user.id}/${matchId}` : `voice-notes/${user.id}`;
-      const filePath = `${folderPath}/${fileName}`;
+      const filePath = `${user.id}/voice-notes-${matchId || "general"}-${fileName}`;
 
-      // Upload to storage
       const { error: uploadError } = await supabase.storage
-        .from("user-photos") // Reuse existing bucket
+        .from("user-photos")
         .upload(filePath, audioBlob, { 
-          contentType: 'audio/webm',
+          contentType: audioBlob.type || 'audio/webm',
           upsert: false 
         });
 
-      if (uploadError) throw uploadError;
+      if (uploadError) {
+        console.error("Voice upload error:", uploadError);
+        throw uploadError;
+      }
 
-      // Get public URL
       const { data: urlData } = supabase.storage
         .from("user-photos")
         .getPublicUrl(filePath);

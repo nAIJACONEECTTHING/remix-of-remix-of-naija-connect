@@ -741,20 +741,47 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
               <button 
                 className="flex flex-col items-center gap-2"
                 onClick={() => {
-                  fileInputRef.current?.click();
+                  if (fileInputRef.current) {
+                    fileInputRef.current.accept = "image/*";
+                    fileInputRef.current.click();
+                  }
                   setShowAttachments(false);
                 }}
               >
                 <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center">
                   <Image className="h-5 w-5 text-secondary-foreground" />
                 </div>
-                <span className="text-xs text-muted-foreground">Gallery</span>
+                <span className="text-xs text-muted-foreground">Photo</span>
               </button>
-              <button className="flex flex-col items-center gap-2">
+              <button 
+                className="flex flex-col items-center gap-2"
+                onClick={() => {
+                  if (fileInputRef.current) {
+                    fileInputRef.current.accept = "video/*";
+                    fileInputRef.current.click();
+                  }
+                  setShowAttachments(false);
+                }}
+              >
                 <div className="w-12 h-12 rounded-full bg-destructive flex items-center justify-center">
-                  <Camera className="h-5 w-5 text-destructive-foreground" />
+                  <Video className="h-5 w-5 text-destructive-foreground" />
                 </div>
-                <span className="text-xs text-muted-foreground">Camera</span>
+                <span className="text-xs text-muted-foreground">Video</span>
+              </button>
+              <button 
+                className="flex flex-col items-center gap-2"
+                onClick={() => {
+                  if (fileInputRef.current) {
+                    fileInputRef.current.accept = "audio/*,.mp3,.opus,.wav,.m4a,.ogg,.aac";
+                    fileInputRef.current.click();
+                  }
+                  setShowAttachments(false);
+                }}
+              >
+                <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center">
+                  <Upload className="h-5 w-5 text-primary-foreground" />
+                </div>
+                <span className="text-xs text-muted-foreground">Audio</span>
               </button>
               <button 
                 className="flex flex-col items-center gap-2"
@@ -768,6 +795,8 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
                 </div>
                 <span className="text-xs text-muted-foreground">Location</span>
               </button>
+            </div>
+            <div className="grid grid-cols-4 gap-4 mt-3">
               <button 
                 className="flex flex-col items-center gap-2"
                 onClick={() => {
@@ -779,6 +808,21 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
                   <Smile className="h-5 w-5 text-gold-foreground" />
                 </div>
                 <span className="text-xs text-muted-foreground">GIF</span>
+              </button>
+              <button 
+                className="flex flex-col items-center gap-2"
+                onClick={() => {
+                  if (fileInputRef.current) {
+                    fileInputRef.current.accept = "image/*,video/*,audio/*";
+                    fileInputRef.current.click();
+                  }
+                  setShowAttachments(false);
+                }}
+              >
+                <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
+                  <Paperclip className="h-5 w-5 text-muted-foreground" />
+                </div>
+                <span className="text-xs text-muted-foreground">File</span>
               </button>
             </div>
           </motion.div>
@@ -879,7 +923,7 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*,video/*,audio/*"
+            accept="image/*,video/*,audio/*,.mp3,.opus,.wav,.m4a,.ogg,.aac,.webm"
             className="hidden"
             onChange={handleFileSelect}
           />
