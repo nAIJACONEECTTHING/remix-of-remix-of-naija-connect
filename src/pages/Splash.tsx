@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Link, Globe } from "lucide-react";
+import { Globe } from "lucide-react";
+import { Logo } from "@/components/Logo";
 
 const Splash = () => {
   const navigate = useNavigate();
@@ -39,26 +40,12 @@ const Splash = () => {
         transition={{ duration: 0.6, ease: "easeOut" }}
         className="relative z-10 flex flex-col items-center"
       >
-        {/* Icon */}
         <motion.div
           initial={{ rotate: -180, scale: 0 }}
           animate={{ rotate: 0, scale: 1 }}
           transition={{ duration: 0.8, type: "spring", bounce: 0.4 }}
-          className="relative w-28 h-28 rounded-3xl flex items-center justify-center mb-8"
-          style={{ 
-            background: "var(--gradient-primary)",
-            boxShadow: "0 0 60px hsla(12, 100%, 64%, 0.5)"
-          }}
         >
-          <Link className="w-14 h-14 text-white" strokeWidth={2.5} />
-          
-          {/* Pulse Ring */}
-          <motion.div
-            animate={{ scale: [1, 1.5], opacity: [0.5, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-            className="absolute inset-0 rounded-3xl"
-            style={{ background: "var(--gradient-primary)" }}
-          />
+          <Logo size="lg" showText={false} />
         </motion.div>
 
         {/* Brand Name */}
@@ -66,9 +53,9 @@ const Splash = () => {
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.4, duration: 0.5 }}
-          className="font-display text-5xl font-bold text-foreground tracking-tight"
+          className="font-display text-5xl font-bold text-foreground tracking-tight mt-6"
         >
-          Link<span className="text-gradient-primary">Up</span>
+          Meet<span className="text-gradient-primary">&Fvck</span>
         </motion.h1>
 
         {/* Tagline */}
@@ -79,7 +66,7 @@ const Splash = () => {
           className="mt-3 text-muted-foreground text-lg flex items-center gap-2"
         >
           <Globe className="h-4 w-4" />
-          Connect Worldwide
+          Meet. Connect. Get Paid.
         </motion.p>
       </motion.div>
 

@@ -1,7 +1,7 @@
 {
-  "name": "LinkUp - Dating & Connect",
-  "short_name": "LinkUp",
-  "description": "The global dating app for meaningful connections. Vibe. Date. Connect.",
+  "name": "Meet&Fvck - Get Paid",
+  "short_name": "Meet&Fvck",
+  "description": "The 18+ dating and hookup app. Meet. Connect. Get Paid.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a0f",
@@ -71,7 +71,7 @@
       "sizes": "390x844",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Home screen of LinkUp"
+      "label": "Home screen of Meet&Fvck"
     }
   ],
   "shortcuts": [
