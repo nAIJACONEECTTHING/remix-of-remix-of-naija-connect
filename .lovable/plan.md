@@ -193,8 +193,8 @@ Update remaining references from "LinkUp" to "Meet&Fvck" across:
   > 3. **Safety & Security:** Add **Block and Report** functionality on all profiles and chats. Ensure all user data is handled securely with **Supabase/PostgreSQL** and implement **end-to-end encryption** for private messages.
   > 4. **UI/UX Polish:** Apply a **minimalist, thumb-friendly design**. Use consistent branding, smooth **match animations**, and clear **empty states** for when no matches are nearby.
   > 5. **Testing & Optimization:** Run a full diagnostic to fix broken links, laggy transitions, and database latency. Ensure the app is fully responsive for both iOS and Android viewports."
-  **Essential Production Checklist**
-  Ensure these specific elements are active before you launch:
+  > **Essential Production Checklist**
+  > Ensure these specific elements are active before you launch:
   - **User Profiles & Discovery:**
     - **Proximity Filters:** Users must be able to adjust search distance (e.g., 1 to 100 miles).
     - **Rich Profiles:** Integration for **Spotify** (music tastes) or **Instagram** (more photos) to increase authenticity.
@@ -209,29 +209,32 @@ Update remaining references from "LinkUp" to "Meet&Fvck" across:
   - **Technical Stability:**
     - **Performance:** Image optimization for fast loading on mobile networks.
     - **Feedback Loops:** In-app triggers for "It's a Match!" and typing indicators in chat.
-  Would you like to focus first on **implementing the safety/verification features** or **setting up the monetization system**?
-  **Dating App UI/UX design tips & tricks - Purrweb**
-  Purrweb
-  **Best Dating App UI UX Design Practices in 2025 | by Suketu Prajapati | Medium**
-  Medium
-  **Dating App UI/UX Design Guide: Features, Trends & Best Practices**
-  Fulminous Software
-  Show all
-  AI Mode response is ready
-  Ask about 
-  All items removed from input context.implement group chats and voice notes, you need to add specific real-time messaging and media-handling capabilities to your **Lovable** prompt. These features bridge the gap between a standard "swiping" app and a modern social platform.
-  **The Updated "Social & Media" Prompt**
-  Add these instructions to your previous prompt to ensure these features are built correctly:
-  > "Expand the messaging system to include **Group Creation** and **Voice Messaging**.
-  >
-  > 1. **Group Chat Functionality:** Allow users to create 'Date Groups' or 'Interest Circles'. Implement an invitation system where matched users can invite their friends or other matches to a shared chat. Include group-specific controls like **Admin roles**, **Group naming**, and **Member management**.
-  > 2. **Voice Note System:** Integrate a **recording UI** (press-and-hold to record) and an **audio player component** within the chat.
-  >   - Ensure high-quality recording and playback using libraries like **[Howler.js](https://howlerjs.com/)** or the Web Audio API.
-  >   - Implement **visual waveforms** to show audio progress and a 'Delete' swipe-to-cancel gesture.
-  > 3. **Real-Time Infrastructure:** Use **Supabase Realtime** or **WebSockets** to ensure group messages and voice notes appear instantly for all members.
-  > 4. **Storage & Optimization:** Store audio files efficiently in **Supabase Storage** or **AWS S3**. Ensure voice notes are compressed (e.g., to .m4a or .ogg) to minimize data usage and load times.
-  > 5. **Safety for Groups:** Add 'Mute Group' and 'Leave Group' options, and ensure the **Reporting system** works for individual messages within a group context."
-  **Why These Features Matter**
+    Would you like to focus first on **implementing the safety/verification features** or **setting up the monetization system**?
+    **Dating App UI/UX design tips & tricks - Purrweb**
+    Purrweb
+    **Best Dating App UI UX Design Practices in 2025 | by Suketu Prajapati | Medium**
+    Medium
+    **Dating App UI/UX Design Guide: Features, Trends & Best Practices**
+    Fulminous Software
+    Show all
+    AI Mode response is ready
+    Ask about 
+    All items removed from input context.implement group chats and voice notes, you need to add specific real-time messaging and media-handling capabilities to your **Lovable** prompt. These features bridge the gap between a standard "swiping" app and a modern social platform.
+    **The Updated "Social & Media" Prompt**
+    Add these instructions to your previous prompt to ensure these features are built correctly:
+      > "Expand the messaging system to include **Group Creation** and **Voice Messaging**.
+      >
+      > 1. **Group Chat Functionality:** Allow users to create 'Date Groups' or 'Interest Circles'. Implement an invitation system where matched users can invite their friends or other matches to a shared chat. Include group-specific controls like **Admin roles**, **Group naming**, and **Member management**.
+      > 2. **Voice Note System:** Integrate a **recording UI** (press-and-hold to record) and an **audio player component** within the chat.
+      >
+      > - Ensure high-quality recording and playback using libraries like **[Howler.js](https://howlerjs.com/)** or the Web Audio API.
+      > - Implement **visual waveforms** to show audio progress and a 'Delete' swipe-to-cancel gesture.
+      >
+      > 3. **Real-Time Infrastructure:** Use **Supabase Realtime** or **WebSockets** to ensure group messages and voice notes appear instantly for all members.
+      > 4. **Storage & Optimization:** Store audio files efficiently in **Supabase Storage** or **AWS S3**. Ensure voice notes are compressed (e.g., to .m4a or .ogg) to minimize data usage and load times.
+      > 5. **Safety for Groups:** Add 'Mute Group' and 'Leave Group' options, and ensure the **Reporting system** works for individual messages within a group context."
+      >
+      > **Why These Features Matter**
   - **Group Chats:** Modern dating is moving toward **[Interest-Based Communities](https://www.jhavtech.com.au/essential-features-successful-dating-app/)**, where users meet through shared activities (hiking, gaming) rather than just 1-on-1 swipes.
   - **Voice Notes:** Audio is a "game changer" for authenticity. Major apps like **Hinge** and **Bumble** use **[Voice Notes](https://help.hinge.co/hc/en-us/articles/4412997923475-What-are-Voice-Notes)** and **[Voice Prompts](https://mashable.com/article/hinge-voice-prompts-voice-notes)** because hearing a voice helps users feel more connected and safe before meeting.
   **Production Technical Tips**
