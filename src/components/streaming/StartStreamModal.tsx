@@ -26,8 +26,17 @@ const giftExamples = [
   { name: "Crown", coins: 1000, usd: "$10.00" },
 ];
 
+const STREAM_CATEGORIES = [
+  { id: "dating", label: "Dating", emoji: "💕" },
+  { id: "casual", label: "Casual", emoji: "😎" },
+  { id: "entertainment", label: "Entertainment", emoji: "🎭" },
+  { id: "music", label: "Music", emoji: "🎵" },
+  { id: "chat", label: "Just Chatting", emoji: "💬" },
+];
+
 export const StartStreamModal = ({ isOpen, onClose, onStart, isLoading }: StartStreamModalProps) => {
   const [title, setTitle] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("dating");
 
   const handleStart = () => {
     if (title.trim()) {
@@ -91,6 +100,27 @@ export const StartStreamModal = ({ isOpen, onClose, onStart, isLoading }: StartS
                   <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
                   LIVE
                 </span>
+              </div>
+            </div>
+
+            {/* Category selector */}
+            <div className="mb-6">
+              <label className="text-sm font-medium text-foreground mb-2 block">Category</label>
+              <div className="flex flex-wrap gap-2">
+                {STREAM_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.id}
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={`px-3 py-2 rounded-xl text-sm flex items-center gap-1.5 transition-all ${
+                      selectedCategory === cat.id
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-muted-foreground hover:bg-muted/80"
+                    }`}
+                  >
+                    <span>{cat.emoji}</span>
+                    {cat.label}
+                  </button>
+                ))}
               </div>
             </div>
 

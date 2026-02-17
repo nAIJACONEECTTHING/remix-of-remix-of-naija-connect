@@ -103,14 +103,39 @@ const BuyCoins = () => {
 
     setIsPurchasing(true);
     
-    // Placeholder for Paystack integration
-    setTimeout(() => {
+    try {
+      const pkg = coinPackages.find(p => p.id === selectedPackage)!;
+      const callbackUrl = `${window.location.origin}/payment-callback`;
+      
+      const { data, error } = await supabase.functions.invoke("paystack-initialize", {
+        body: {
+          amount: pkg.priceValue * 100, // Convert to kobo
+          email: user.email,
+          metadata: {
+            type: "coins",
+            package_id: pkg.id,
+            coins: pkg.coins,
+            bonus: pkg.bonus,
+            callback_url: callbackUrl,
+          },
+        },
+      });
+
+      if (error) throw error;
+      if (data?.authorization_url) {
+        window.location.href = data.authorization_url;
+      } else {
+        throw new Error("No authorization URL returned");
+      }
+    } catch (error: any) {
+      console.error("Payment error:", error);
       toast({
-        title: "Coming Soon!",
-        description: "Payment integration with Paystack is being set up. Check back soon!",
+        title: "Payment failed",
+        description: error.message || "Could not initialize payment. Try again.",
+        variant: "destructive",
       });
       setIsPurchasing(false);
-    }, 1500);
+    }
   };
 
   const selectedPkg = coinPackages.find(p => p.id === selectedPackage)!;

@@ -13,19 +13,26 @@ import {
   CheckCircle,
   AlertTriangle,
   Eye,
-  MoreVertical
+  DollarSign,
+  Coins,
+  Video,
+  Crown,
+  XCircle,
+  Camera
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
-type TabType = "overview" | "users" | "reports" | "moderation";
+type TabType = "overview" | "users" | "reports" | "moderation" | "revenue" | "verification" | "streams";
 
 const Admin = () => {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<TabType>("overview");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -55,15 +62,7 @@ const Admin = () => {
     queryFn: async () => {
       let query = supabase
         .from("profiles")
-        .select(`
-          id,
-          user_id,
-          display_name,
-          is_verified,
-          is_active,
-          created_at,
-          subscription_tier
-        `)
+        .select("id, user_id, display_name, is_verified, is_active, created_at, subscription_tier")
         .order("created_at", { ascending: false })
         .limit(50);
 
@@ -84,22 +83,90 @@ const Admin = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("user_reports")
-        .select(`
-          id,
-          reason,
-          description,
-          status,
-          created_at,
-          reporter_id,
-          reported_user_id
-        `)
+        .select("id, reason, description, status, created_at, reporter_id, reported_user_id")
         .order("created_at", { ascending: false })
         .limit(50);
-
       if (error) throw error;
       return data;
     },
-    enabled: activeTab === "reports",
+    enabled: activeTab === "reports" || activeTab === "moderation",
+  });
+
+  // Revenue data
+  const { data: revenueData } = useQuery({
+    queryKey: ["admin-revenue"],
+    queryFn: async () => {
+      const [transactionsRes, withdrawalsRes, goldRes, platRes] = await Promise.all([
+        supabase.from("credit_transactions").select("amount, created_at, type").eq("type", "purchase").order("created_at", { ascending: false }).limit(500),
+        supabase.from("withdrawal_requests").select("*").order("created_at", { ascending: false }).limit(50),
+        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("subscription_tier", "gold"),
+        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("subscription_tier", "platinum"),
+      ]);
+
+      const totalCoins = (transactionsRes.data || []).reduce((sum, t) => sum + (t.amount || 0), 0);
+
+      // Group by day for chart
+      const dailyMap = new Map<string, number>();
+      (transactionsRes.data || []).forEach(t => {
+        const day = format(new Date(t.created_at || ""), "MMM d");
+        dailyMap.set(day, (dailyMap.get(day) || 0) + (t.amount || 0));
+      });
+      const chartData = Array.from(dailyMap.entries()).slice(0, 14).reverse().map(([name, coins]) => ({ name, coins }));
+
+      return {
+        totalCoinsPurchased: totalCoins,
+        withdrawals: withdrawalsRes.data || [],
+        goldSubscribers: goldRes.count || 0,
+        platinumSubscribers: platRes.count || 0,
+        chartData,
+      };
+    },
+    enabled: activeTab === "revenue",
+  });
+
+  // Verification requests
+  const { data: verificationRequests } = useQuery({
+    queryKey: ["admin-verifications"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("verification_requests")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return data;
+    },
+    enabled: activeTab === "verification",
+  });
+
+  // Live streams
+  const { data: liveStreams } = useQuery({
+    queryKey: ["admin-streams"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("live_streams")
+        .select("*")
+        .eq("status", "live")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    enabled: activeTab === "streams",
+  });
+
+  // Age-flagged users
+  const { data: flaggedUsers } = useQuery({
+    queryKey: ["admin-flagged"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, user_id, display_name, estimated_age, age_flagged, created_at")
+        .eq("age_flagged", true)
+        .limit(50);
+      if (error) throw error;
+      return data;
+    },
+    enabled: activeTab === "moderation",
   });
 
   const handleExportData = async () => {
@@ -122,9 +189,31 @@ const Admin = () => {
         a.download = `users-export-${format(new Date(), "yyyy-MM-dd")}.csv`;
         a.click();
       }
+      toast({ title: "Export complete", description: "Data exported to CSV" });
+    } catch {
+      toast({ title: "Export failed", variant: "destructive" });
+    }
+  };
 
-      toast({ title: "Export complete", description: "Data has been exported to CSV" });
-    } catch (error) {
+  const handleExportAuditLogs = async () => {
+    try {
+      const { data } = await supabase.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(1000);
+      if (data && data.length > 0) {
+        const csv = [
+          ["ID", "Action", "Entity Type", "Entity ID", "User ID", "Created At"],
+          ...data.map(l => [l.id, l.action, l.entity_type, l.entity_id, l.user_id, l.created_at])
+        ].map(row => row.join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `audit-logs-${format(new Date(), "yyyy-MM-dd")}.csv`;
+        a.click();
+        toast({ title: "Audit logs exported" });
+      } else {
+        toast({ title: "No audit logs found" });
+      }
+    } catch {
       toast({ title: "Export failed", variant: "destructive" });
     }
   };
@@ -137,12 +226,9 @@ const Admin = () => {
       if (action === "verify") updates.is_verified = true;
 
       await supabase.from("profiles").update(updates).eq("user_id", userId);
-      
-      toast({ 
-        title: "Action completed", 
-        description: `User has been ${action === "suspend" ? "suspended" : action === "verify" ? "verified" : "unsuspended"}` 
-      });
-    } catch (error) {
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+      toast({ title: `User ${action === "suspend" ? "suspended" : action === "verify" ? "verified" : "unsuspended"}` });
+    } catch {
       toast({ title: "Action failed", variant: "destructive" });
     }
   };
@@ -153,10 +239,43 @@ const Admin = () => {
         .from("user_reports")
         .update({ status: action, reviewed_at: new Date().toISOString() })
         .eq("id", reportId);
-      
-      toast({ title: "Report updated", description: `Report marked as ${action}` });
-    } catch (error) {
+      queryClient.invalidateQueries({ queryKey: ["admin-reports"] });
+      toast({ title: `Report ${action}` });
+    } catch {
       toast({ title: "Update failed", variant: "destructive" });
+    }
+  };
+
+  const handleVerificationAction = async (requestId: string, userId: string, action: "verified" | "rejected") => {
+    try {
+      await supabase.from("verification_requests").update({ status: action, reviewed_at: new Date().toISOString() }).eq("id", requestId);
+      if (action === "verified") {
+        await supabase.from("profiles").update({ is_verified: true, verification_status: "verified" }).eq("user_id", userId);
+      }
+      queryClient.invalidateQueries({ queryKey: ["admin-verifications"] });
+      toast({ title: `Verification ${action}` });
+    } catch {
+      toast({ title: "Action failed", variant: "destructive" });
+    }
+  };
+
+  const handleEndStream = async (streamId: string) => {
+    try {
+      await supabase.from("live_streams").update({ status: "ended", ended_at: new Date().toISOString() }).eq("id", streamId);
+      queryClient.invalidateQueries({ queryKey: ["admin-streams"] });
+      toast({ title: "Stream ended by admin" });
+    } catch {
+      toast({ title: "Failed to end stream", variant: "destructive" });
+    }
+  };
+
+  const handleWithdrawalAction = async (id: string, action: "approved" | "rejected") => {
+    try {
+      await supabase.from("withdrawal_requests").update({ status: action, processed_at: new Date().toISOString() }).eq("id", id);
+      queryClient.invalidateQueries({ queryKey: ["admin-revenue"] });
+      toast({ title: `Withdrawal ${action}` });
+    } catch {
+      toast({ title: "Action failed", variant: "destructive" });
     }
   };
 
@@ -164,17 +283,20 @@ const Admin = () => {
     { id: "overview" as TabType, label: "Overview", icon: TrendingUp },
     { id: "users" as TabType, label: "Users", icon: Users },
     { id: "reports" as TabType, label: "Reports", icon: Flag },
+    { id: "revenue" as TabType, label: "Revenue", icon: DollarSign },
+    { id: "verification" as TabType, label: "Verification", icon: Camera },
+    { id: "streams" as TabType, label: "Streams", icon: Video },
     { id: "moderation" as TabType, label: "Moderation", icon: Shield },
   ];
 
   return (
-    <div className="min-h-screen bg-background p-4 md:p-8">
+    <div className="min-h-screen bg-background p-4 md:p-8 pb-24">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-bold text-foreground">Admin Dashboard</h1>
-            <p className="text-muted-foreground">Manage users, reports, and moderation</p>
+            <p className="text-muted-foreground">Meet&Fvck Administration</p>
           </div>
           <Button onClick={handleExportData} variant="outline">
             <Download className="h-4 w-4 mr-2" />
@@ -189,7 +311,8 @@ const Admin = () => {
               key={tab.id}
               variant={activeTab === tab.id ? "default" : "outline"}
               onClick={() => setActiveTab(tab.id)}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 whitespace-nowrap"
+              size="sm"
             >
               <tab.icon className="h-4 w-4" />
               {tab.label}
@@ -199,67 +322,31 @@ const Admin = () => {
 
         {/* Overview Tab */}
         {activeTab === "overview" && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
-          >
-            <div className="bg-card border border-border rounded-2xl p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center">
-                  <Users className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Total Users</p>
-                  <p className="text-2xl font-bold text-foreground">{stats?.totalUsers || 0}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-card border border-border rounded-2xl p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-xl bg-success/20 flex items-center justify-center">
-                  <Heart className="h-6 w-6 text-success" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Total Matches</p>
-                  <p className="text-2xl font-bold text-foreground">{stats?.totalMatches || 0}</p>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { icon: Users, label: "Total Users", value: stats?.totalUsers || 0, color: "primary" },
+              { icon: Heart, label: "Total Matches", value: stats?.totalMatches || 0, color: "success" },
+              { icon: MessageSquare, label: "Total Messages", value: stats?.totalMessages || 0, color: "tertiary" },
+              { icon: Flag, label: "Pending Reports", value: stats?.pendingReports || 0, color: "destructive" },
+            ].map((card) => (
+              <div key={card.label} className="bg-card border border-border rounded-2xl p-6">
+                <div className="flex items-center gap-3">
+                  <div className={`w-12 h-12 rounded-xl bg-${card.color}/20 flex items-center justify-center`}>
+                    <card.icon className={`h-6 w-6 text-${card.color}`} />
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">{card.label}</p>
+                    <p className="text-2xl font-bold text-foreground">{card.value}</p>
+                  </div>
                 </div>
               </div>
-            </div>
-
-            <div className="bg-card border border-border rounded-2xl p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-xl bg-tertiary/20 flex items-center justify-center">
-                  <MessageSquare className="h-6 w-6 text-tertiary" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Total Messages</p>
-                  <p className="text-2xl font-bold text-foreground">{stats?.totalMessages || 0}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-card border border-border rounded-2xl p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-xl bg-destructive/20 flex items-center justify-center">
-                  <Flag className="h-6 w-6 text-destructive" />
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Pending Reports</p>
-                  <p className="text-2xl font-bold text-foreground">{stats?.pendingReports || 0}</p>
-                </div>
-              </div>
-            </div>
+            ))}
           </motion.div>
         )}
 
         {/* Users Tab */}
         {activeTab === "users" && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <div className="mb-4">
               <Input
                 placeholder="Search users..."
@@ -269,7 +356,6 @@ const Admin = () => {
                 className="max-w-md"
               />
             </div>
-
             <div className="bg-card border border-border rounded-2xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full">
@@ -288,61 +374,31 @@ const Admin = () => {
                         <td className="p-4">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                              <span className="text-primary font-medium">
-                                {user.display_name?.charAt(0).toUpperCase()}
-                              </span>
+                              <span className="text-primary font-medium">{user.display_name?.charAt(0).toUpperCase()}</span>
                             </div>
                             <span className="font-medium text-foreground">{user.display_name}</span>
                           </div>
                         </td>
                         <td className="p-4">
-                          <div className="flex items-center gap-2">
-                            {user.is_verified && (
-                              <span className="px-2 py-1 bg-success/20 text-success text-xs rounded-full flex items-center gap-1">
-                                <CheckCircle className="h-3 w-3" />
-                                Verified
-                              </span>
-                            )}
-                            {!user.is_active && (
-                              <span className="px-2 py-1 bg-destructive/20 text-destructive text-xs rounded-full flex items-center gap-1">
-                                <Ban className="h-3 w-3" />
-                                Suspended
-                              </span>
-                            )}
-                            {user.is_active && !user.is_verified && (
-                              <span className="px-2 py-1 bg-muted text-muted-foreground text-xs rounded-full">
-                                Active
-                              </span>
-                            )}
-                          </div>
+                          {user.is_verified && <span className="px-2 py-1 bg-success/20 text-success text-xs rounded-full">Verified</span>}
+                          {!user.is_active && <span className="px-2 py-1 bg-destructive/20 text-destructive text-xs rounded-full ml-1">Suspended</span>}
+                          {user.is_active && !user.is_verified && <span className="px-2 py-1 bg-muted text-muted-foreground text-xs rounded-full">Active</span>}
                         </td>
                         <td className="p-4">
                           <span className={`px-2 py-1 rounded-full text-xs ${
                             user.subscription_tier === "platinum" ? "bg-purple-500/20 text-purple-400" :
                             user.subscription_tier === "gold" ? "bg-gold/20 text-gold" :
                             "bg-muted text-muted-foreground"
-                          }`}>
-                            {user.subscription_tier || "Free"}
-                          </span>
+                          }`}>{user.subscription_tier || "Free"}</span>
                         </td>
-                        <td className="p-4 text-sm text-muted-foreground">
-                          {format(new Date(user.created_at), "MMM d, yyyy")}
-                        </td>
+                        <td className="p-4 text-sm text-muted-foreground">{format(new Date(user.created_at), "MMM d, yyyy")}</td>
                         <td className="p-4">
                           <div className="flex items-center gap-2">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleUserAction(user.user_id, user.is_active ? "suspend" : "unsuspend")}
-                            >
+                            <Button variant="ghost" size="icon" onClick={() => handleUserAction(user.user_id, user.is_active ? "suspend" : "unsuspend")}>
                               {user.is_active ? <Ban className="h-4 w-4" /> : <CheckCircle className="h-4 w-4" />}
                             </Button>
                             {!user.is_verified && (
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => handleUserAction(user.user_id, "verify")}
-                              >
+                              <Button variant="ghost" size="icon" onClick={() => handleUserAction(user.user_id, "verify")}>
                                 <Shield className="h-4 w-4" />
                               </Button>
                             )}
@@ -359,10 +415,7 @@ const Admin = () => {
 
         {/* Reports Tab */}
         {activeTab === "reports" && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <div className="bg-card border border-border rounded-2xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full">
@@ -378,55 +431,30 @@ const Admin = () => {
                   <tbody>
                     {reports?.map((report) => (
                       <tr key={report.id} className="border-t border-border hover:bg-muted/30">
-                        <td className="p-4">
-                          <span className="px-2 py-1 bg-destructive/20 text-destructive text-xs rounded-full">
-                            {report.reason}
-                          </span>
-                        </td>
-                        <td className="p-4 text-sm text-foreground max-w-xs truncate">
-                          {report.description || "No description provided"}
-                        </td>
+                        <td className="p-4"><span className="px-2 py-1 bg-destructive/20 text-destructive text-xs rounded-full">{report.reason}</span></td>
+                        <td className="p-4 text-sm text-foreground max-w-xs truncate">{report.description || "No description"}</td>
                         <td className="p-4">
                           <span className={`px-2 py-1 rounded-full text-xs ${
                             report.status === "pending" ? "bg-amber-500/20 text-amber-400" :
-                            report.status === "reviewed" ? "bg-blue-500/20 text-blue-400" :
                             report.status === "resolved" ? "bg-success/20 text-success" :
                             "bg-muted text-muted-foreground"
-                          }`}>
-                            {report.status}
-                          </span>
+                          }`}>{report.status}</span>
                         </td>
-                        <td className="p-4 text-sm text-muted-foreground">
-                          {format(new Date(report.created_at), "MMM d, yyyy")}
-                        </td>
+                        <td className="p-4 text-sm text-muted-foreground">{format(new Date(report.created_at), "MMM d, yyyy")}</td>
                         <td className="p-4">
                           <div className="flex items-center gap-2">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleReportAction(report.id, "reviewed")}
-                            >
-                              <Eye className="h-4 w-4 mr-1" />
-                              Review
+                            <Button variant="ghost" size="sm" onClick={() => handleReportAction(report.id, "reviewed")}>
+                              <Eye className="h-4 w-4 mr-1" />Review
                             </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleReportAction(report.id, "resolved")}
-                            >
-                              <CheckCircle className="h-4 w-4 mr-1" />
-                              Resolve
+                            <Button variant="ghost" size="sm" onClick={() => handleReportAction(report.id, "resolved")}>
+                              <CheckCircle className="h-4 w-4 mr-1" />Resolve
                             </Button>
                           </div>
                         </td>
                       </tr>
                     ))}
                     {(!reports || reports.length === 0) && (
-                      <tr>
-                        <td colSpan={5} className="p-8 text-center text-muted-foreground">
-                          No reports to review
-                        </td>
-                      </tr>
+                      <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">No reports to review</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -435,56 +463,209 @@ const Admin = () => {
           </motion.div>
         )}
 
+        {/* Revenue Tab */}
+        {activeTab === "revenue" && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-card border border-border rounded-2xl p-6">
+                <div className="flex items-center gap-3 mb-2">
+                  <Coins className="h-6 w-6 text-amber-500" />
+                  <span className="text-sm text-muted-foreground">Total Coins Purchased</span>
+                </div>
+                <p className="text-3xl font-bold text-foreground">{(revenueData?.totalCoinsPurchased || 0).toLocaleString()}</p>
+              </div>
+              <div className="bg-card border border-border rounded-2xl p-6">
+                <div className="flex items-center gap-3 mb-2">
+                  <Crown className="h-6 w-6 text-amber-500" />
+                  <span className="text-sm text-muted-foreground">Gold Subscribers</span>
+                </div>
+                <p className="text-3xl font-bold text-foreground">{revenueData?.goldSubscribers || 0}</p>
+              </div>
+              <div className="bg-card border border-border rounded-2xl p-6">
+                <div className="flex items-center gap-3 mb-2">
+                  <Crown className="h-6 w-6 text-purple-400" />
+                  <span className="text-sm text-muted-foreground">Platinum Subscribers</span>
+                </div>
+                <p className="text-3xl font-bold text-foreground">{revenueData?.platinumSubscribers || 0}</p>
+              </div>
+            </div>
+
+            {/* Revenue Chart */}
+            {revenueData?.chartData && revenueData.chartData.length > 0 && (
+              <div className="bg-card border border-border rounded-2xl p-6">
+                <h3 className="font-semibold text-foreground mb-4">Coin Purchases (Last 14 Days)</h3>
+                <ResponsiveContainer width="100%" height={250}>
+                  <BarChart data={revenueData.chartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis dataKey="name" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
+                    <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
+                    <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
+                    <Bar dataKey="coins" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+
+            {/* Withdrawal Requests */}
+            <div className="bg-card border border-border rounded-2xl p-6">
+              <h3 className="font-semibold text-foreground mb-4">Withdrawal Requests</h3>
+              {revenueData?.withdrawals && revenueData.withdrawals.length > 0 ? (
+                <div className="space-y-3">
+                  {revenueData.withdrawals.map((w: any) => (
+                    <div key={w.id} className="flex items-center justify-between p-3 rounded-xl bg-muted/50">
+                      <div>
+                        <p className="font-medium text-foreground">₦{(w.amount_cents / 100).toLocaleString()}</p>
+                        <p className="text-xs text-muted-foreground">{w.payment_method} • {format(new Date(w.created_at), "MMM d, yyyy")}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className={`px-2 py-1 rounded-full text-xs ${
+                          w.status === "pending" ? "bg-amber-500/20 text-amber-400" :
+                          w.status === "approved" ? "bg-success/20 text-success" :
+                          "bg-destructive/20 text-destructive"
+                        }`}>{w.status}</span>
+                        {w.status === "pending" && (
+                          <>
+                            <Button size="sm" variant="ghost" onClick={() => handleWithdrawalAction(w.id, "approved")}>
+                              <CheckCircle className="h-4 w-4 text-success" />
+                            </Button>
+                            <Button size="sm" variant="ghost" onClick={() => handleWithdrawalAction(w.id, "rejected")}>
+                              <XCircle className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted-foreground text-center py-4">No withdrawal requests</p>
+              )}
+            </div>
+          </motion.div>
+        )}
+
+        {/* Verification Tab */}
+        {activeTab === "verification" && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="space-y-4">
+              {verificationRequests && verificationRequests.length > 0 ? verificationRequests.map((req: any) => (
+                <div key={req.id} className="bg-card border border-border rounded-2xl p-4">
+                  <div className="flex items-start gap-4">
+                    <div className="flex gap-2">
+                      {req.selfie_url && (
+                        <img src={req.selfie_url} alt="Selfie" className="w-20 h-20 rounded-xl object-cover" />
+                      )}
+                      {req.id_document_url && (
+                        <img src={req.id_document_url} alt="ID" className="w-20 h-20 rounded-xl object-cover" />
+                      )}
+                      {!req.selfie_url && !req.id_document_url && (
+                        <div className="w-20 h-20 rounded-xl bg-muted flex items-center justify-center">
+                          <Camera className="h-8 w-8 text-muted-foreground" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-medium text-foreground">User: {req.user_id.slice(0, 8)}...</p>
+                      <p className="text-xs text-muted-foreground">{format(new Date(req.created_at), "MMM d, yyyy")}</p>
+                      <span className={`mt-1 inline-block px-2 py-1 rounded-full text-xs ${
+                        req.status === "pending" ? "bg-amber-500/20 text-amber-400" :
+                        req.status === "verified" ? "bg-success/20 text-success" :
+                        "bg-destructive/20 text-destructive"
+                      }`}>{req.status}</span>
+                    </div>
+                    {req.status === "pending" && (
+                      <div className="flex gap-2">
+                        <Button size="sm" onClick={() => handleVerificationAction(req.id, req.user_id, "verified")} className="bg-success hover:bg-success/80">
+                          <CheckCircle className="h-4 w-4 mr-1" />Approve
+                        </Button>
+                        <Button size="sm" variant="destructive" onClick={() => handleVerificationAction(req.id, req.user_id, "rejected")}>
+                          <XCircle className="h-4 w-4 mr-1" />Reject
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )) : (
+                <div className="text-center py-12 text-muted-foreground">No verification requests</div>
+              )}
+            </div>
+          </motion.div>
+        )}
+
+        {/* Streams Tab */}
+        {activeTab === "streams" && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="space-y-4">
+              {liveStreams && liveStreams.length > 0 ? liveStreams.map((stream: any) => (
+                <div key={stream.id} className="bg-card border border-border rounded-2xl p-4 flex items-center justify-between">
+                  <div>
+                    <p className="font-semibold text-foreground">{stream.title || "Untitled"}</p>
+                    <div className="flex items-center gap-4 mt-1 text-sm text-muted-foreground">
+                      <span className="flex items-center gap-1"><Users className="h-4 w-4" />{stream.viewer_count} viewers</span>
+                      <span className="flex items-center gap-1"><Coins className="h-4 w-4 text-amber-500" />{stream.total_gifts_received} coins</span>
+                    </div>
+                  </div>
+                  <Button variant="destructive" size="sm" onClick={() => handleEndStream(stream.id)}>End Stream</Button>
+                </div>
+              )) : (
+                <div className="text-center py-12 text-muted-foreground">No active live streams</div>
+              )}
+            </div>
+          </motion.div>
+        )}
+
         {/* Moderation Tab */}
         {activeTab === "moderation" && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6"
-          >
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
             <div className="bg-card border border-border rounded-2xl p-6">
               <h3 className="text-lg font-semibold text-foreground mb-4">Safety Guidelines</h3>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
-                  All users must be 18+ (enforced at database level)
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
-                  Photo verification available for all profiles
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-success" />
-                  Report system with admin review queue
-                </li>
-                <li className="flex items-center gap-2">
-                  <AlertTriangle className="h-4 w-4 text-amber-400" />
-                  AI content moderation: Configure in Settings
-                </li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-success" />All users must be 18+ (enforced at database level)</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-success" />Photo verification available for all profiles</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-success" />Report system with admin review queue</li>
+                <li className="flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-amber-400" />AI content moderation: Configure in Settings</li>
               </ul>
             </div>
 
             <div className="bg-card border border-border rounded-2xl p-6">
               <h3 className="text-lg font-semibold text-foreground mb-4">Quick Actions</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Button variant="outline" className="justify-start">
-                  <Shield className="h-4 w-4 mr-2" />
-                  Review Flagged Content
+                <Button variant="outline" className="justify-start" onClick={() => setActiveTab("reports")}>
+                  <Shield className="h-4 w-4 mr-2" />Review Flagged Content ({reports?.filter(r => r.status === "pending").length || 0} pending)
                 </Button>
-                <Button variant="outline" className="justify-start">
-                  <Users className="h-4 w-4 mr-2" />
-                  Bulk Verify Users
+                <Button variant="outline" className="justify-start" onClick={() => setActiveTab("verification")}>
+                  <Users className="h-4 w-4 mr-2" />Review Verifications
                 </Button>
-                <Button variant="outline" className="justify-start">
-                  <Download className="h-4 w-4 mr-2" />
-                  Export Audit Logs
+                <Button variant="outline" className="justify-start" onClick={handleExportAuditLogs}>
+                  <Download className="h-4 w-4 mr-2" />Export Audit Logs
                 </Button>
-                <Button variant="outline" className="justify-start">
-                  <Flag className="h-4 w-4 mr-2" />
-                  Configure Auto-Moderation
+                <Button variant="outline" className="justify-start" onClick={() => setActiveTab("streams")}>
+                  <Video className="h-4 w-4 mr-2" />Monitor Live Streams
                 </Button>
               </div>
             </div>
+
+            {/* Age-flagged users */}
+            {flaggedUsers && flaggedUsers.length > 0 && (
+              <div className="bg-card border border-destructive/30 rounded-2xl p-6">
+                <h3 className="text-lg font-semibold text-destructive mb-4 flex items-center gap-2">
+                  <AlertTriangle className="h-5 w-5" />Age-Flagged Users
+                </h3>
+                <div className="space-y-3">
+                  {flaggedUsers.map((u: any) => (
+                    <div key={u.id} className="flex items-center justify-between p-3 rounded-xl bg-destructive/5">
+                      <div>
+                        <p className="font-medium text-foreground">{u.display_name}</p>
+                        <p className="text-xs text-muted-foreground">Estimated age: {u.estimated_age || "Unknown"}</p>
+                      </div>
+                      <Button size="sm" variant="destructive" onClick={() => handleUserAction(u.user_id, "suspend")}>
+                        <Ban className="h-4 w-4 mr-1" />Suspend
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </motion.div>
         )}
       </div>

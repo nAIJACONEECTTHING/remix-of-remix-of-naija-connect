@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { usePremium } from "@/hooks/usePremium";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 const plans = [
   {
@@ -63,14 +64,40 @@ const Premium = () => {
   const handleUpgrade = async () => {
     setIsProcessing(true);
     
-    // Simulate payment processing - this will be replaced with Paystack
-    setTimeout(() => {
+    try {
+      const plan = plans.find(p => p.id === selectedPlan)!;
+      const priceStr = billingCycle === "yearly" ? plan.yearlyPrice : plan.monthlyPrice;
+      const priceValue = parseInt(priceStr.replace(/[₦,]/g, ""));
+      const callbackUrl = `${window.location.origin}/payment-callback`;
+      
+      const { data, error } = await supabase.functions.invoke("paystack-initialize", {
+        body: {
+          amount: priceValue * 100, // Convert to kobo
+          email: (await supabase.auth.getUser()).data.user?.email,
+          metadata: {
+            type: "subscription",
+            plan: selectedPlan,
+            billing: billingCycle,
+            callback_url: callbackUrl,
+          },
+        },
+      });
+
+      if (error) throw error;
+      if (data?.authorization_url) {
+        window.location.href = data.authorization_url;
+      } else {
+        throw new Error("No authorization URL returned");
+      }
+    } catch (error: any) {
+      console.error("Payment error:", error);
       toast({
-        title: "Coming Soon!",
-        description: "Payment integration with Paystack is being set up. Check back soon!",
+        title: "Payment failed",
+        description: error.message || "Could not initialize payment. Try again.",
+        variant: "destructive",
       });
       setIsProcessing(false);
-    }, 1500);
+    }
   };
 
   const selectedPlanData = plans.find(p => p.id === selectedPlan)!;
