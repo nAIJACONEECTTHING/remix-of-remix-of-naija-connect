@@ -70,15 +70,15 @@ const Welcome = () => {
             </motion.div>
 
             <h1 className="font-display text-5xl md:text-6xl font-bold text-foreground mb-4 leading-tight">
-              Link Up
+              Meet<span className="text-gradient-primary">&Fvck</span>
               <br />
-              <span className="text-gradient-primary">&</span> Connect
+              <span className="text-secondary text-3xl">(Get Paid)</span>
             </h1>
 
             <p className="text-lg text-muted-foreground max-w-sm mx-auto leading-relaxed">
-              Vibe. Date. Connect.
+              Meet. Connect. Earn.
               <br />
-              Join millions of singles worldwide.
+              Join millions of adults worldwide.
             </p>
 
             {/* Location Tags */}
