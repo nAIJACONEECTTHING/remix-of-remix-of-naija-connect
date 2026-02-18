@@ -16,12 +16,12 @@ const CONVERSION_RATE = 0.01; // 1 coin = $0.01 USD
 const MIN_WITHDRAWAL = 1000; // Minimum 1000 coins = $10
 
 const earningOpportunities = [
-  { icon: Heart, title: "Get Likes", description: "Earn 5 coins per like", coins: 5, color: "text-rose-500", bg: "bg-rose-500/10" },
-  { icon: Users, title: "Match", description: "Earn 20 coins per match", coins: 20, color: "text-green-500", bg: "bg-green-500/10" },
-  { icon: MessageCircle, title: "Messages", description: "Earn 1 coin per message", coins: 1, color: "text-blue-500", bg: "bg-blue-500/10" },
-  { icon: Gift, title: "Receive Gifts", description: "Earn coins from stream gifts", coins: null, color: "text-purple-500", bg: "bg-purple-500/10" },
-  { icon: Video, title: "Go Live", description: "Earn 70% of all gifts received", coins: null, color: "text-red-500", bg: "bg-red-500/10" },
-  { icon: Star, title: "Daily Streak", description: "Earn bonus for daily logins", coins: 50, color: "text-amber-500", bg: "bg-amber-500/10" },
+  { icon: Heart, title: "Get Likes", description: "Earn 5 coins per like", coins: 5, color: "text-rose-500", bg: "bg-rose-500/10", route: "/discover" },
+  { icon: Users, title: "Match", description: "Earn 20 coins per match", coins: 20, color: "text-green-500", bg: "bg-green-500/10", route: "/discover" },
+  { icon: MessageCircle, title: "Messages", description: "Earn 1 coin per message", coins: 1, color: "text-blue-500", bg: "bg-blue-500/10", route: "/messages" },
+  { icon: Gift, title: "Receive Gifts", description: "Earn coins from stream gifts", coins: null, color: "text-purple-500", bg: "bg-purple-500/10", route: "/live" },
+  { icon: Video, title: "Go Live", description: "Earn 70% of all gifts received", coins: null, color: "text-red-500", bg: "bg-red-500/10", route: "/live" },
+  { icon: Star, title: "Daily Streak", description: "Earn bonus for daily logins", coins: 50, color: "text-amber-500", bg: "bg-amber-500/10", route: "/discover" },
 ];
 
 const paymentMethods = [
@@ -128,7 +128,19 @@ const Earnings = () => {
         <h1 className="text-xl font-bold text-foreground">Earnings</h1>
       </header>
 
-      <div className="flex-1 overflow-y-auto pb-24">
+      {/* Sticky Withdraw Button above nav */}
+      <div className="fixed bottom-16 left-0 right-0 z-40 px-4 pb-2">
+        <Button
+          className="w-full h-12 shadow-lg"
+          style={{ background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))" }}
+          onClick={() => setShowWithdrawModal(true)}
+        >
+          <Wallet className="h-5 w-5 mr-2 text-white" />
+          <span className="text-white font-semibold">Withdraw Earnings</span>
+        </Button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto pb-36">
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -232,25 +244,26 @@ const Earnings = () => {
                   <h2 className="text-lg font-semibold text-foreground mb-3">Ways to Earn</h2>
                   <div className="space-y-2">
                     {earningOpportunities.map((opportunity, index) => (
-                      <motion.div
+                      <motion.button
                         key={opportunity.title}
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: index * 0.05 }}
-                        className="flex items-center gap-4 p-4 rounded-2xl bg-muted"
+                        onClick={() => navigate(opportunity.route)}
+                        className="w-full flex items-center gap-4 p-4 rounded-2xl bg-muted hover:bg-muted/70 transition-colors text-left"
                       >
-                        <div className={`w-12 h-12 rounded-full ${opportunity.bg} flex items-center justify-center ${opportunity.color}`}>
+                        <div className={`w-12 h-12 rounded-full ${opportunity.bg} flex items-center justify-center ${opportunity.color} shrink-0`}>
                           <opportunity.icon className="h-6 w-6" />
                         </div>
-                        <div className="flex-1">
+                        <div className="flex-1 min-w-0">
                           <h3 className="font-medium text-foreground">{opportunity.title}</h3>
                           <p className="text-sm text-muted-foreground">{opportunity.description}</p>
                         </div>
                         {opportunity.coins && (
-                          <span className="font-bold text-primary">+{opportunity.coins}</span>
+                          <span className="font-bold text-primary shrink-0">+{opportunity.coins}</span>
                         )}
-                        <ArrowRight className="h-5 w-5 text-muted-foreground" />
-                      </motion.div>
+                        <ArrowRight className="h-5 w-5 text-muted-foreground shrink-0" />
+                      </motion.button>
                     ))}
                   </div>
 

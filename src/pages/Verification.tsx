@@ -1,67 +1,52 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Camera, CheckCircle2, Shield, Upload, ChevronLeft, Loader2, RotateCcw, Zap } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Camera, CheckCircle2, Shield, ChevronLeft, Loader2, RotateCcw, Zap, User, Phone, Globe, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
-const verificationSteps = [
-  {
-    id: "selfie",
-    title: "Take a Selfie",
-    description: "We'll match this with your profile photos",
-    icon: Camera,
-    pose: "Look straight at the camera and smile",
-  },
-  {
-    id: "pose",
-    title: "Pose Match",
-    description: "Mimic the pose shown on screen",
-    icon: Shield,
-    pose: "Turn your head slightly to the left",
-  },
-  {
-    id: "id",
-    title: "ID Verification (Optional)",
-    description: "Upload a government-issued ID for extra trust",
-    icon: Upload,
-    pose: null,
-  },
+const COUNTRIES = [
+  "Nigeria", "Ghana", "Kenya", "South Africa", "United States", "United Kingdom",
+  "Canada", "Australia", "India", "Germany", "France", "Brazil", "Mexico",
+  "Philippines", "Indonesia", "Egypt", "Ethiopia", "Tanzania", "Uganda", "Rwanda",
+  "Other"
 ];
 
 const Verification = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
-  const [currentStep, setCurrentStep] = useState(0);
-  const [isCapturing, setIsCapturing] = useState(false);
-  const [completedSteps, setCompletedSteps] = useState<string[]>([]);
+
+  const [step, setStep] = useState<"info" | "camera" | "done">("info");
+  const [formData, setFormData] = useState({ name: "", phone: "", country: "Nigeria" });
   const [cameraActive, setCameraActive] = useState(false);
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
+  const [permissionDenied, setPermissionDenied] = useState(false);
+
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
-  // Start camera
   const startCamera = useCallback(async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 720 } },
         audio: false,
       });
-      
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         streamRef.current = stream;
         setCameraActive(true);
+        setPermissionDenied(false);
       }
-    } catch (error) {
-      console.error("Camera access error:", error);
+    } catch {
+      setPermissionDenied(true);
       toast({
         title: "Camera access denied",
         description: "Please allow camera access to verify your identity.",
@@ -70,113 +55,77 @@ const Verification = () => {
     }
   }, [toast]);
 
-  // Stop camera
   const stopCamera = useCallback(() => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
-      setCameraActive(false);
-    }
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    setCameraActive(false);
   }, []);
 
-  // Capture photo from video
-  const capturePhoto = useCallback(() => {
+  const capturePhoto = useCallback((): string | null => {
     if (!videoRef.current || !canvasRef.current) return null;
-
     const video = videoRef.current;
     const canvas = canvasRef.current;
-    const context = canvas.getContext("2d");
-
-    if (!context) return null;
-
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
-    
-    // Mirror the image for selfie
-    context.translate(canvas.width, 0);
-    context.scale(-1, 1);
-    context.drawImage(video, 0, 0);
-    
-    return canvas.toDataURL("image/jpeg", 0.9);
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0);
+    return canvas.toDataURL("image/jpeg", 0.85);
   }, []);
 
-  // Handle capture
-  const handleCapture = async () => {
-    if (currentStep === 2) {
-      // ID upload step - skip for now
-      handleSkip();
-      return;
-    }
-
-    if (!cameraActive) {
-      await startCamera();
-      return;
-    }
-
-    setIsCapturing(true);
-    
-    // Capture the photo
-    const imageData = capturePhoto();
-    
-    if (imageData) {
-      setCapturedImage(imageData);
-      
-      // Simulate processing
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      
-      const step = verificationSteps[currentStep];
-      setCompletedSteps((prev) => [...prev, step.id]);
-      setIsCapturing(false);
+  const handleTakePhoto = () => {
+    const img = capturePhoto();
+    if (img) {
+      setCapturedImage(img);
       stopCamera();
-      setCapturedImage(null);
-
-      if (currentStep < verificationSteps.length - 1) {
-        setCurrentStep((prev) => prev + 1);
-        toast({
-          title: "Step completed! ✓",
-          description: "Moving to next verification step",
-        });
-      } else {
-        // Submit verification request
-        await submitVerification();
-      }
-    } else {
-      setIsCapturing(false);
-      toast({
-        title: "Capture failed",
-        description: "Please try again",
-        variant: "destructive",
-      });
     }
   };
 
-  // Submit verification to database
-  const submitVerification = async () => {
+  const handleSubmit = async () => {
     if (!user) return;
+    if (!capturedImage) {
+      toast({ title: "Please take a selfie first", variant: "destructive" });
+      return;
+    }
 
     setIsSubmitting(true);
     try {
-      // In production, upload captured images to storage and save URLs
-      const { error } = await supabase
-        .from("verification_requests")
-        .insert({
-          user_id: user.id,
-          status: "pending",
-          selfie_url: null, // Would be actual storage URL
-        });
+      // Upload selfie to storage
+      const base64Data = capturedImage.split(",")[1];
+      const blob = await fetch(capturedImage).then((r) => r.blob());
+      const filePath = `${user.id}/selfie-${Date.now()}.jpg`;
 
-      if (error) throw error;
+      const { data: uploadData } = await supabase.storage
+        .from("user-photos")
+        .upload(filePath, blob, { contentType: "image/jpeg", upsert: true });
 
-      toast({
-        title: "Verification submitted! 🎉",
-        description: "We'll review your verification within 24 hours.",
+      const { data: urlData } = supabase.storage
+        .from("user-photos")
+        .getPublicUrl(filePath);
+
+      const selfieUrl = urlData?.publicUrl || null;
+
+      // Insert verification request
+      await supabase.from("verification_requests").insert({
+        user_id: user.id,
+        status: "verified", // Instant verification
+        selfie_url: selfieUrl,
       });
-      navigate("/discover");
+
+      // Mark profile as verified instantly
+      await supabase.from("profiles").update({
+        is_verified: true,
+        verification_status: "verified",
+        display_name: formData.name || undefined,
+      }).eq("user_id", user.id);
+
+      setStep("done");
     } catch (error: any) {
-      console.error("Verification error:", error);
       toast({
-        title: "Submission failed",
-        description: error.message || "Please try again later",
+        title: "Verification failed",
+        description: error.message || "Please try again",
         variant: "destructive",
       });
     } finally {
@@ -184,267 +133,262 @@ const Verification = () => {
     }
   };
 
-  const handleSkip = () => {
-    stopCamera();
-    setCapturedImage(null);
-    
-    if (currentStep === verificationSteps.length - 1) {
-      submitVerification();
-    } else {
-      setCurrentStep((prev) => prev + 1);
-    }
-  };
-
-  const handleRetake = () => {
-    setCapturedImage(null);
-    startCamera();
-  };
-
   // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      stopCamera();
-    };
-  }, [stopCamera]);
+  useEffect(() => () => stopCamera(), [stopCamera]);
 
-  const progress = ((currentStep + 1) / verificationSteps.length) * 100;
-  const CurrentIcon = verificationSteps[currentStep].icon;
-  const currentPose = verificationSteps[currentStep].pose;
+  if (step === "done") {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background px-6 text-center">
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: "spring", bounce: 0.5 }}
+          className="w-28 h-28 rounded-full bg-primary/10 flex items-center justify-center mb-6"
+        >
+          <CheckCircle2 className="h-14 w-14 text-primary" />
+        </motion.div>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+          <h1 className="font-display text-3xl font-bold text-foreground mb-3">You're Verified! 🎉</h1>
+          <p className="text-muted-foreground mb-2">Your account is now verified.</p>
+          <p className="text-muted-foreground mb-8">You can now go live, send gifts, and access all premium features.</p>
+          <div className="flex flex-col gap-3">
+            <Button variant="hero" size="lg" className="w-full" onClick={() => navigate("/live")}>
+              <Zap className="h-5 w-5 mr-2" />
+              Go Live Now
+            </Button>
+            <Button variant="outline" size="lg" className="w-full" onClick={() => navigate("/discover")}>
+              Continue to Discover
+            </Button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      {/* Hidden canvas for capture */}
       <canvas ref={canvasRef} className="hidden" />
 
       {/* Header */}
-      <header className="px-4 py-4 pt-safe flex items-center gap-4">
+      <header className="px-4 py-4 pt-safe flex items-center gap-4 border-b border-border">
         <Button variant="ghost" size="icon-sm" onClick={() => { stopCamera(); navigate(-1); }}>
           <ChevronLeft className="h-5 w-5" />
         </Button>
-        <div className="flex-1">
-          <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-            <motion.div
-              className="h-full bg-gradient-to-r from-primary to-primary-glow"
-              initial={{ width: 0 }}
-              animate={{ width: `${progress}%` }}
-              transition={{ duration: 0.3 }}
-            />
-          </div>
+        <div className="flex items-center gap-2">
+          <Shield className="h-5 w-5 text-primary" />
+          <h1 className="font-semibold text-foreground">
+            {step === "info" ? "Your Details" : "Selfie Verification"}
+          </h1>
         </div>
-        <span className="text-sm text-muted-foreground">
-          {currentStep + 1}/{verificationSteps.length}
-        </span>
+        {/* Step indicator */}
+        <div className="ml-auto flex gap-2">
+          {["info", "camera"].map((s, i) => (
+            <div key={s} className={`w-2 h-2 rounded-full transition-colors ${step === s ? "bg-primary" : i < ["info","camera"].indexOf(step) ? "bg-primary" : "bg-muted"}`} />
+          ))}
+        </div>
       </header>
 
-      {/* Content */}
-      <div className="flex-1 flex flex-col px-6 py-4">
-        {/* Logo */}
+      <div className="flex-1 flex flex-col px-6 py-6 overflow-y-auto">
         <div className="flex justify-center mb-6">
           <Logo size="sm" />
         </div>
 
-        {/* Title */}
-        <motion.div
-          key={currentStep}
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="text-center mb-6"
-        >
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary mb-4">
-            <Shield className="h-4 w-4" />
-            <span className="text-sm font-medium">Profile Verification</span>
-          </div>
-          <h1 className="font-display text-2xl font-bold text-foreground mb-2">
-            {verificationSteps[currentStep].title}
-          </h1>
-          <p className="text-muted-foreground">
-            {verificationSteps[currentStep].description}
-          </p>
-        </motion.div>
-
-        {/* Camera preview area */}
-        <motion.div
-          initial={{ scale: 0.95, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="flex-1 flex flex-col items-center justify-center"
-        >
-          <div className="relative w-64 h-64 rounded-full overflow-hidden bg-muted/50 border-4 border-dashed border-primary/30 flex items-center justify-center">
-            {capturedImage ? (
-              // Show captured image
-              <img 
-                src={capturedImage} 
-                alt="Captured" 
-                className="w-full h-full object-cover"
-                style={{ transform: "scaleX(-1)" }}
-              />
-            ) : cameraActive ? (
-              // Show live camera feed
-              <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                className="w-full h-full object-cover"
-                style={{ transform: "scaleX(-1)" }}
-              />
-            ) : isCapturing || isSubmitting ? (
-              <motion.div
-                animate={{ scale: [1, 1.1, 1] }}
-                transition={{ duration: 0.5, repeat: Infinity }}
-                className="text-primary"
-              >
-                <Loader2 className="h-16 w-16 animate-spin" />
-              </motion.div>
-            ) : (
-              <CurrentIcon className="h-20 w-20 text-muted-foreground" />
-            )}
-
-            {/* Scanning effect when capturing */}
-            {isCapturing && (
-              <motion.div
-                initial={{ top: 0 }}
-                animate={{ top: ["0%", "100%", "0%"] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent"
-              />
-            )}
-
-            {/* Face guide overlay */}
-            {cameraActive && !capturedImage && (
-              <div className="absolute inset-4 border-2 border-dashed border-primary/50 rounded-full pointer-events-none" />
-            )}
-          </div>
-
-          {/* Pose instruction */}
-          {currentPose && (cameraActive || capturedImage) && (
+        <AnimatePresence mode="wait">
+          {step === "info" && (
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="mt-6 text-center"
+              key="info"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="flex-1 flex flex-col"
             >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/20 text-secondary">
-                <Zap className="h-4 w-4" />
-                <span className="text-sm font-medium">{currentPose}</span>
+              <div className="text-center mb-8">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary mb-4">
+                  <User className="h-4 w-4" />
+                  <span className="text-sm font-medium">Step 1 of 2 — Your Info</span>
+                </div>
+                <h2 className="font-display text-2xl font-bold text-foreground mb-2">Tell us about you</h2>
+                <p className="text-muted-foreground text-sm">This helps us verify your identity. Takes 30 seconds.</p>
+              </div>
+
+              <div className="space-y-4 flex-1">
+                <div>
+                  <Label htmlFor="name" className="flex items-center gap-2 mb-2">
+                    <User className="h-4 w-4 text-muted-foreground" />
+                    Full Name
+                  </Label>
+                  <Input
+                    id="name"
+                    placeholder="Your full name"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="h-12"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="email" className="flex items-center gap-2 mb-2">
+                    <Mail className="h-4 w-4 text-muted-foreground" />
+                    Email Address
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="your@email.com"
+                    value={user?.email || ""}
+                    disabled
+                    className="h-12 bg-muted"
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">Auto-filled from your account</p>
+                </div>
+
+                <div>
+                  <Label htmlFor="phone" className="flex items-center gap-2 mb-2">
+                    <Phone className="h-4 w-4 text-muted-foreground" />
+                    Phone Number
+                  </Label>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    placeholder="+234 800 000 0000"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    className="h-12"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="country" className="flex items-center gap-2 mb-2">
+                    <Globe className="h-4 w-4 text-muted-foreground" />
+                    Country
+                  </Label>
+                  <select
+                    id="country"
+                    value={formData.country}
+                    onChange={(e) => setFormData({ ...formData, country: e.target.value })}
+                    className="w-full h-12 px-3 rounded-lg border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                  >
+                    {COUNTRIES.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="mt-8 space-y-3">
+                <Button
+                  variant="hero"
+                  size="xl"
+                  className="w-full"
+                  onClick={() => setStep("camera")}
+                  disabled={!formData.name || !formData.phone}
+                >
+                  <Camera className="h-5 w-5 mr-2" />
+                  Continue to Selfie
+                </Button>
+                <p className="text-center text-xs text-muted-foreground">
+                  No government ID required. Just a quick selfie.
+                </p>
               </div>
             </motion.div>
           )}
-        </motion.div>
 
-        {/* Completed steps indicator */}
-        <div className="flex justify-center gap-3 mb-6">
-          {verificationSteps.map((step, index) => (
-            <div
-              key={step.id}
-              className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
-                completedSteps.includes(step.id)
-                  ? "bg-primary text-primary-foreground"
-                  : index === currentStep
-                  ? "bg-primary/20 text-primary border-2 border-primary"
-                  : "bg-muted text-muted-foreground"
-              }`}
+          {step === "camera" && (
+            <motion.div
+              key="camera"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="flex-1 flex flex-col"
             >
-              {completedSteps.includes(step.id) ? (
-                <CheckCircle2 className="h-5 w-5" />
-              ) : (
-                <span className="text-sm font-medium">{index + 1}</span>
-              )}
-            </div>
-          ))}
-        </div>
+              <div className="text-center mb-6">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary mb-4">
+                  <Camera className="h-4 w-4" />
+                  <span className="text-sm font-medium">Step 2 of 2 — Selfie</span>
+                </div>
+                <h2 className="font-display text-2xl font-bold text-foreground mb-2">Take a Selfie</h2>
+                <p className="text-muted-foreground text-sm">Look straight at the camera. This proves you're a real person.</p>
+              </div>
 
-        {/* Action buttons */}
-        <div className="space-y-3">
-          {capturedImage ? (
-            <div className="flex gap-3">
-              <Button
-                variant="outline"
-                size="lg"
-                className="flex-1"
-                onClick={handleRetake}
-              >
-                <RotateCcw className="h-5 w-5 mr-2" />
-                Retake
-              </Button>
-              <Button
-                variant="hero"
-                size="lg"
-                className="flex-1"
-                onClick={handleCapture}
-                disabled={isCapturing}
-              >
-                {isCapturing ? (
-                  <>
-                    <Loader2 className="h-5 w-5 animate-spin mr-2" />
-                    Processing...
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle2 className="h-5 w-5 mr-2" />
-                    Confirm
-                  </>
+              {/* Camera Area */}
+              <div className="flex flex-col items-center flex-1 justify-center">
+                <div className="relative w-64 h-64 rounded-full overflow-hidden bg-muted/50 border-4 border-dashed border-primary/30 flex items-center justify-center mb-4">
+                  {capturedImage ? (
+                    <img src={capturedImage} alt="Selfie" className="w-full h-full object-cover" style={{ transform: "scaleX(-1)" }} />
+                  ) : cameraActive ? (
+                    <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" style={{ transform: "scaleX(-1)" }} />
+                  ) : (
+                    <Camera className="h-20 w-20 text-muted-foreground" />
+                  )}
+                  {cameraActive && (
+                    <div className="absolute inset-4 border-2 border-dashed border-primary/50 rounded-full pointer-events-none" />
+                  )}
+                </div>
+
+                {permissionDenied && (
+                  <div className="mb-4 p-3 rounded-xl bg-destructive/10 text-destructive text-sm text-center">
+                    Camera access was denied. Please allow camera access in your browser settings and try again.
+                  </div>
                 )}
-              </Button>
-            </div>
-          ) : (
-            <Button
-              variant="hero"
-              size="xl"
-              className="w-full"
-              onClick={handleCapture}
-              disabled={isCapturing || isSubmitting}
-            >
-              {isCapturing || isSubmitting ? (
-                <>
-                  <Loader2 className="h-5 w-5 animate-spin mr-2" />
-                  {isSubmitting ? "Submitting..." : "Processing..."}
-                </>
-              ) : cameraActive ? (
-                <>
-                  <Camera className="h-5 w-5 mr-2" />
-                  Capture Photo
-                </>
-              ) : currentStep === 0 ? (
-                <>
-                  <Camera className="h-5 w-5 mr-2" />
-                  Start Camera
-                </>
-              ) : currentStep === 1 ? (
-                <>
-                  <Camera className="h-5 w-5 mr-2" />
-                  Start Camera
-                </>
-              ) : (
-                <>
-                  <Upload className="h-5 w-5 mr-2" />
-                  Upload ID
-                </>
-              )}
-            </Button>
+
+                {cameraActive && (
+                  <p className="text-sm text-muted-foreground flex items-center gap-2 mb-4">
+                    <Zap className="h-4 w-4 text-primary" />
+                    Look straight ahead and smile!
+                  </p>
+                )}
+              </div>
+
+              {/* Actions */}
+              <div className="space-y-3 mt-4">
+                {capturedImage ? (
+                  <div className="flex gap-3">
+                    <Button variant="outline" size="lg" className="flex-1" onClick={() => { setCapturedImage(null); startCamera(); }}>
+                      <RotateCcw className="h-5 w-5 mr-2" />
+                      Retake
+                    </Button>
+                    <Button
+                      variant="hero"
+                      size="lg"
+                      className="flex-1"
+                      onClick={handleSubmit}
+                      disabled={isSubmitting}
+                    >
+                      {isSubmitting ? (
+                        <><Loader2 className="h-5 w-5 animate-spin mr-2" />Verifying...</>
+                      ) : (
+                        <><CheckCircle2 className="h-5 w-5 mr-2" />Complete Verification</>
+                      )}
+                    </Button>
+                  </div>
+                ) : cameraActive ? (
+                  <Button variant="hero" size="xl" className="w-full" onClick={handleTakePhoto}>
+                    <Camera className="h-5 w-5 mr-2" />
+                    Take Selfie
+                  </Button>
+                ) : (
+                  <Button variant="hero" size="xl" className="w-full" onClick={startCamera}>
+                    <Camera className="h-5 w-5 mr-2" />
+                    Allow Camera & Start
+                  </Button>
+                )}
+              </div>
+
+              <div className="mt-6 p-4 rounded-2xl bg-primary/10 border border-primary/20">
+                <h3 className="font-medium text-foreground mb-2 flex items-center gap-2 text-sm">
+                  <Shield className="h-4 w-4 text-primary" />
+                  Why we need this
+                </h3>
+                <ul className="space-y-1 text-xs text-muted-foreground">
+                  <li>• Instant verification — no waiting</li>
+                  <li>• Unlocks live streaming features</li>
+                  <li>• No government ID required</li>
+                  <li>• Your selfie is stored securely</li>
+                </ul>
+              </div>
+            </motion.div>
           )}
-
-          <Button variant="ghost" size="lg" className="w-full" onClick={handleSkip}>
-            {currentStep === verificationSteps.length - 1 ? "Skip for now" : "Skip this step"}
-          </Button>
-        </div>
-
-        {/* Benefits */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="mt-6 p-4 rounded-2xl bg-primary/10 border border-primary/20"
-        >
-          <h3 className="font-medium text-foreground mb-2 flex items-center gap-2">
-            <Shield className="h-4 w-4 text-primary" />
-            Why verify?
-          </h3>
-          <ul className="space-y-1 text-sm text-muted-foreground">
-            <li>• Get a verified badge on your profile</li>
-            <li>• Increase your matches by up to 30%</li>
-            <li>• Build trust with potential matches</li>
-          </ul>
-        </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );

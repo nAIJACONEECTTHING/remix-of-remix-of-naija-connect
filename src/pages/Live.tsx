@@ -50,9 +50,10 @@ const Live = () => {
     }
   };
 
+  // Any logged-in user can go live if verified; anyone can WATCH
   const handleGoLive = () => {
     if (!isVerified) {
-      // Show verification required message
+      window.location.href = "/verification";
       return;
     }
     setShowStartModal(true);
@@ -92,34 +93,33 @@ const Live = () => {
           onClick={handleGoLive}
           className="rounded-full text-white"
           style={{ background: "var(--gradient-live)" }}
-          disabled={!isVerified}
         >
           <Video className="w-4 h-4 mr-2" />
           Go Live
         </Button>
       </div>
 
-      {/* Verification notice */}
+      {/* Verification notice — only for going live, not viewing */}
       {!isVerified && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-6 p-4 rounded-2xl bg-warning/10 border border-warning/20"
+          className="mb-6 p-4 rounded-2xl bg-primary/5 border border-primary/20"
         >
           <div className="flex items-start gap-3">
-            <Shield className="w-5 h-5 text-warning mt-0.5" />
-            <div>
-              <p className="font-semibold text-warning">Verification Required</p>
+            <Shield className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+            <div className="flex-1">
+              <p className="font-semibold text-foreground">Want to go live?</p>
               <p className="text-sm text-muted-foreground mt-1">
-                Only verified users (18+) can go live. Complete verification to start streaming.
+                Get verified in 30 seconds to start streaming and earn from gifts.
               </p>
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="mt-2 border-warning text-warning hover:bg-warning/10"
+              <Button
+                variant="default"
+                size="sm"
+                className="mt-2"
                 onClick={() => window.location.href = "/verification"}
               >
-                Verify Now
+                Get Verified → Go Live
               </Button>
             </div>
           </div>
@@ -247,28 +247,18 @@ const Live = () => {
             <div className="empty-state-icon">
               <Video className="w-8 h-8 text-muted-foreground" />
             </div>
-            <p className="font-medium mb-1">No live streams</p>
+            <p className="font-medium mb-1">No live streams right now</p>
             <p className="text-sm text-muted-foreground mb-4">
-              {isVerified ? "Be the first to go live!" : "Verify your account to start streaming"}
+              {isVerified ? "Be the first to go live!" : "Be the first — verify your account to start streaming"}
             </p>
-            {isVerified ? (
-              <Button
-                onClick={() => setShowStartModal(true)}
-                className="rounded-full text-white"
-                style={{ background: "var(--gradient-live)" }}
-              >
-                <Video className="w-4 h-4 mr-2" />
-                Go Live
-              </Button>
-            ) : (
-              <Button
-                variant="outline"
-                onClick={() => window.location.href = "/verification"}
-              >
-                <Shield className="w-4 h-4 mr-2" />
-                Get Verified
-              </Button>
-            )}
+            <Button
+              onClick={isVerified ? () => setShowStartModal(true) : () => window.location.href = "/verification"}
+              className="rounded-full text-white"
+              style={{ background: "var(--gradient-live)" }}
+            >
+              <Video className="w-4 h-4 mr-2" />
+              {isVerified ? "Go Live" : "Get Verified & Go Live"}
+            </Button>
           </div>
         ) : (
           <div className="space-y-3">
