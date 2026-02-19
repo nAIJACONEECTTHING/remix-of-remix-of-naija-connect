@@ -33,6 +33,27 @@ export const HostStreamView = ({ streamId, onEnd }: HostStreamViewProps) => {
   const [showStats, setShowStats] = useState(false);
   const [comments, setComments] = useState<StreamComment[]>([]);
   const commentsEndRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+
+  // Request camera & microphone permissions
+  useEffect(() => {
+    const requestMedia = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        mediaStreamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      } catch (err) {
+        console.warn("Camera/mic permission denied:", err);
+      }
+    };
+    requestMedia();
+    return () => {
+      mediaStreamRef.current?.getTracks().forEach(t => t.stop());
+    };
+  }, []);
 
   useEffect(() => {
     if (stream?.total_gifts_received) setTotalGifts(stream.total_gifts_received);
@@ -72,7 +93,7 @@ export const HostStreamView = ({ streamId, onEnd }: HostStreamViewProps) => {
       <div className="absolute inset-0">
         {isCameraOn ? (
           <div className="w-full h-full bg-gradient-to-b from-black/20 to-black/60 flex items-center justify-center">
-            <div className="text-white/30 text-center"><Camera className="w-16 h-16 mx-auto mb-4 opacity-50" /><p>Camera active</p></div>
+            <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" style={{ transform: "scaleX(-1)" }} />
           </div>
         ) : (
           <div className="w-full h-full bg-muted flex items-center justify-center"><CameraOff className="w-16 h-16 text-muted-foreground" /></div>

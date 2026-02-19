@@ -10,11 +10,13 @@ import {
   Users,
   Zap,
   ChevronRight,
-  Bell
+  Bell,
+  Video
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMatches, useLikes } from "@/hooks/useDiscovery";
 import { StoriesBar } from "@/components/stories/StoriesBar";
+import { useLiveStreams } from "@/hooks/useLiveStream";
 
 interface QuickMatch {
   id: string;
@@ -27,6 +29,7 @@ const Discovery = () => {
   const navigate = useNavigate();
   const { data: matches } = useMatches();
   const { data: likesData } = useLikes();
+  const { streams } = useLiveStreams();
   const [showWelcome, setShowWelcome] = useState(true);
 
   const likesCount = likesData?.count || 0;
@@ -61,7 +64,7 @@ const Discovery = () => {
             </svg>
           </div>
           <div>
-            <h1 className="text-xl font-bold text-foreground">LinkUp</h1>
+            <h1 className="text-xl font-bold text-foreground">Meet&Fvck</h1>
             <p className="text-xs text-muted-foreground">Discover your match</p>
           </div>
         </div>
@@ -214,6 +217,33 @@ const Discovery = () => {
               </div>
             </motion.div>
           )}
+
+          {/* Watch Live Streams */}
+          <motion.button
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25 }}
+            className="w-full relative overflow-hidden rounded-2xl p-4 text-left flex items-center gap-4"
+            style={{ background: "var(--gradient-live)" }}
+            onClick={() => navigate("/live")}
+            whileTap={{ scale: 0.98 }}
+          >
+            <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+              <Video className="h-6 w-6 text-white" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-semibold text-white">Watch Live Streams</h3>
+              <p className="text-sm text-white/80">
+                {streams.length > 0 ? `${streams.length} people streaming now` : "See who's live"}
+              </p>
+            </div>
+            {streams.length > 0 && (
+              <span className="px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold">
+                {streams.length} LIVE
+              </span>
+            )}
+            <ChevronRight className="h-5 w-5 text-white/60" />
+          </motion.button>
 
           {/* Explore Card */}
           <motion.button
