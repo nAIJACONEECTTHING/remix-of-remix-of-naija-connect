@@ -2,11 +2,11 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 interface AssistantRequest {
-  type: "chat" | "profile-help" | "analyze-swipes" | "style-image";
+  type: "chat" | "profile-help" | "analyze-swipes" | "style-image" | "generate-image" | "analyze-image";
   message?: string;
   messages?: { role: "user" | "assistant"; content: string }[];
   profileData?: {
@@ -38,7 +38,7 @@ serve(async (req) => {
 
     switch (type) {
       case "chat":
-        systemPrompt = `You are LinkUp's friendly AI dating assistant. You help users with their dating profile, suggest conversation starters, and give dating advice. 
+        systemPrompt = `You are Meet&Fvck's friendly AI dating assistant. You help users with their dating profile, suggest conversation starters, and give dating advice. 
 
 Key traits:
 - You're fluent in Nigerian Pidgin English and slang (wetin dey, how far, no wahala, e go be, na so, abeg, etc.) but can switch to proper English
@@ -67,7 +67,7 @@ Provide:
 3. Interest suggestions
 4. Conversation starter ideas
 
-Be encouraging and use some Nigerian Pidgin where it feels natural (e.g., "Your profile go burst brain!" or "E go be!").`;
+Be encouraging and use some Nigerian Pidgin where it feels natural.`;
         userContent = message || "Please help me improve my dating profile";
         break;
 
@@ -78,11 +78,90 @@ Be encouraging and use some Nigerian Pidgin where it feels natural (e.g., "Your 
 3. Suggestions for expanding preferences
 4. Tips for getting more quality matches
 
-Be insightful but not judgmental. Use Nigerian slang naturally where appropriate.`;
+Be insightful but not judgmental.`;
         break;
 
+      case "analyze-image":
+        // Analyze an uploaded image
+        const analyzeResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${LOVABLE_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: "google/gemini-2.5-flash",
+            messages: [
+              {
+                role: "system",
+                content: "You are Meet&Fvck's AI photo analyst. Analyze dating profile photos and give constructive feedback on lighting, composition, expression, and how appealing it would be on a dating app. Be encouraging and specific. Use some Nigerian Pidgin naturally."
+              },
+              {
+                role: "user",
+                content: [
+                  { type: "text", text: message || "Analyze this photo for my dating profile. Give me honest feedback and tips." },
+                  { type: "image_url", image_url: { url: imageUrl } }
+                ]
+              }
+            ]
+          }),
+        });
+
+        if (!analyzeResponse.ok) {
+          const errorText = await analyzeResponse.text();
+          console.error("Image analysis error:", errorText);
+          throw new Error("Failed to analyze image");
+        }
+
+        const analyzeData = await analyzeResponse.json();
+        const analysisMessage = analyzeData.choices?.[0]?.message?.content || "I couldn't analyze that image. Try another one!";
+
+        return new Response(
+          JSON.stringify({ success: true, message: analysisMessage, type: "analyze-image" }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+
+      case "generate-image":
+        // Generate an illustration
+        const genResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${LOVABLE_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: "google/gemini-2.5-flash-image",
+            messages: [
+              {
+                role: "user",
+                content: message || "Generate a beautiful romantic illustration with warm colors, showing a couple silhouette at sunset. Modern flat illustration style with vibrant gradients."
+              }
+            ],
+            modalities: ["image", "text"]
+          }),
+        });
+
+        if (!genResponse.ok) {
+          const errorText = await genResponse.text();
+          console.error("Image generation error:", errorText);
+          throw new Error("Failed to generate image");
+        }
+
+        const genData = await genResponse.json();
+        const generatedImage = genData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+        const genText = genData.choices?.[0]?.message?.content || "Here's your illustration!";
+
+        return new Response(
+          JSON.stringify({
+            success: true,
+            imageUrl: generatedImage,
+            message: genText,
+            type: "generate-image"
+          }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+
       case "style-image":
-        // For image styling, we use the image generation model
         const stylePrompts: Record<string, string> = {
           "anime": "Transform this photo into a beautiful anime style portrait, Studio Ghibli inspired, with big expressive eyes and soft shading",
           "ghibli": "Transform into a Studio Ghibli movie character, hand-drawn animation style, warm colors, dreamy atmosphere",
@@ -121,14 +200,14 @@ Be insightful but not judgmental. Use Nigerian slang naturally where appropriate
         }
 
         const imageData = await imageResponse.json();
-        const generatedImage = imageData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+        const styledImage = imageData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
 
         return new Response(
           JSON.stringify({
             success: true,
-            imageUrl: generatedImage,
+            imageUrl: styledImage,
             style: style,
-            message: `Na wa o! Your ${style} style don ready! 🎨`
+            message: `Your ${style} style is ready!`
           }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
@@ -159,13 +238,13 @@ Be insightful but not judgmental. Use Nigerian slang naturally where appropriate
     if (!response.ok) {
       if (response.status === 429) {
         return new Response(
-          JSON.stringify({ error: "Rate limit exceeded. Abeg try again later!" }),
+          JSON.stringify({ error: "Rate limit exceeded. Please try again later!" }),
           { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
       if (response.status === 402) {
         return new Response(
-          JSON.stringify({ error: "AI credits don finish. Top up your workspace!" }),
+          JSON.stringify({ error: "AI credits exhausted. Please top up your workspace!" }),
           { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
@@ -173,7 +252,7 @@ Be insightful but not judgmental. Use Nigerian slang naturally where appropriate
     }
 
     const data = await response.json();
-    const assistantMessage = data.choices?.[0]?.message?.content || "I no fit respond now. Abeg try again!";
+    const assistantMessage = data.choices?.[0]?.message?.content || "I couldn't respond right now. Please try again!";
 
     return new Response(
       JSON.stringify({
@@ -188,7 +267,7 @@ Be insightful but not judgmental. Use Nigerian slang naturally where appropriate
     console.error("AI Assistant error:", error);
     return new Response(
       JSON.stringify({
-        error: error instanceof Error ? error.message : "Something go wrong. Abeg try again!",
+        error: error instanceof Error ? error.message : "Something went wrong. Please try again!",
         success: false
       }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }

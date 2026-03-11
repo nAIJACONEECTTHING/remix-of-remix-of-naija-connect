@@ -23,22 +23,37 @@ const Login = () => {
     e.preventDefault();
     setIsLoading(true);
 
-    const { error } = await signIn(formData.email, formData.password);
-    
-    if (error) {
+    try {
+      const { error } = await signIn(formData.email, formData.password);
+      
+      if (error) {
+        setIsLoading(false);
+        let description = error.message;
+        if (error.message.includes("Invalid login credentials")) {
+          description = "Wrong email or password. Please check and try again.";
+        } else if (error.message.includes("Email not confirmed")) {
+          description = "Your email hasn't been confirmed yet. Please check your inbox.";
+        }
+        toast({
+          title: "Login failed",
+          description,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      toast({
+        title: "Welcome back!",
+        description: "Taking you to discover new connections...",
+      });
+    } catch (err: any) {
       setIsLoading(false);
       toast({
         title: "Login failed",
-        description: error.message,
+        description: err?.message || "Something went wrong. Please try again.",
         variant: "destructive",
       });
-      return;
     }
-
-    toast({
-      title: "Welcome back!",
-      description: "Taking you to discover new connections...",
-    });
   };
 
   return (

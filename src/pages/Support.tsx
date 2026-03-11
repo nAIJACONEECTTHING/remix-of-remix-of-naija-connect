@@ -221,7 +221,7 @@ const Support = () => {
           <h2 className="text-lg font-semibold text-foreground mb-4">Other Ways to Reach Us</h2>
           <div className="space-y-2">
             <a 
-              href="mailto:support@linkup.ng"
+              href="mailto:ASAPWAVY100@gmail.com"
               className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border"
             >
               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
@@ -229,7 +229,7 @@ const Support = () => {
               </div>
               <div className="flex-1">
                 <h3 className="font-medium text-foreground">Email Support</h3>
-                <p className="text-sm text-muted-foreground">support@linkup.ng</p>
+                <p className="text-sm text-muted-foreground">ASAPWAVY100@gmail.com</p>
               </div>
               <ExternalLink className="h-5 w-5 text-muted-foreground" />
             </a>

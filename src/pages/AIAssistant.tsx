@@ -1,15 +1,16 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  ChevronLeft, Send, Sparkles, Image, Palette, User, 
-  MessageCircle, Loader2, Bot, Camera, Wand2, RefreshCw
+import {
+  ChevronLeft, Send, Sparkles, Image, Palette, User, Heart,
+  MessageCircle, Loader2, Bot, Wand2, RefreshCw, Shield,
+  Lightbulb, BookOpen, Flame, HeartHandshake, Camera, ImagePlus
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useProfile, useUserPhotos } from "@/hooks/useProfile";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 
 interface ChatMessage {
   id: string;
@@ -21,34 +22,39 @@ interface ChatMessage {
 
 type StyleOption = "anime" | "ghibli" | "lego" | "simpsons" | "pixar" | "cartoon" | "oil-painting";
 
-const styleOptions: { id: StyleOption; label: string; emoji: string }[] = [
-  { id: "anime", label: "Anime", emoji: "🎌" },
-  { id: "ghibli", label: "Ghibli", emoji: "🏯" },
-  { id: "lego", label: "Lego", emoji: "🧱" },
-  { id: "simpsons", label: "Simpsons", emoji: "💛" },
-  { id: "pixar", label: "Pixar", emoji: "🎬" },
-  { id: "cartoon", label: "Cartoon", emoji: "🎨" },
-  { id: "oil-painting", label: "Oil Painting", emoji: "🖼️" },
+const styleOptions: { id: StyleOption; label: string; description: string }[] = [
+  { id: "ghibli", label: "Ghibli", description: "Studio Ghibli dreamy watercolor" },
+  { id: "pixar", label: "Pixar", description: "Pixar 3D character render" },
+  { id: "anime", label: "Anime", description: "Japanese anime style" },
+  { id: "cartoon", label: "Cartoon", description: "Fun cartoon illustration" },
+  { id: "lego", label: "Lego", description: "Lego minifigure style" },
+  { id: "simpsons", label: "Simpsons", description: "The Simpsons character" },
+  { id: "oil-painting", label: "Oil Painting", description: "Classical oil painting" },
 ];
 
 const quickActions = [
-  { id: "profile", label: "Improve my profile", icon: User },
-  { id: "bio", label: "Write my bio", icon: MessageCircle },
-  { id: "style", label: "Style my photo", icon: Palette },
-  { id: "analyze", label: "Analyze my swipes", icon: Sparkles },
+  { id: "advice", label: "Relationship Advice", icon: HeartHandshake, color: "text-secondary" },
+  { id: "opener", label: "Conversation Opener", icon: MessageCircle, color: "text-primary" },
+  { id: "profile", label: "Improve Profile", icon: User, color: "text-tertiary" },
+  { id: "bio", label: "Write My Bio", icon: BookOpen, color: "text-amber-400" },
+  { id: "generateImage", label: "Generate Image", icon: ImagePlus, color: "text-primary" },
+  { id: "style", label: "Style My Photo", icon: Palette, color: "text-secondary" },
+  { id: "redflags", label: "Red Flag Check", icon: Shield, color: "text-destructive" },
+  { id: "dateIdeas", label: "Date Ideas", icon: Lightbulb, color: "text-success" },
 ];
 
 const AIAssistant = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { user } = useAuth();
   const { data: profile } = useProfile();
   const { data: photos } = useUserPhotos();
-  
+
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
       role: "assistant",
-      content: "Hey there! 👋 I'm your LinkUp AI assistant. I dey here to help you level up your dating game! \n\nWetin you wan do today? You fit ask me to:\n• Improve your profile\n• Write a fire bio 🔥\n• Transform your photo to different styles (Anime, Ghibli, Lego, etc.)\n• Analyze your swipe patterns\n\nJust ask, and e go be! 💪",
+      content: "Hey! I'm your Meet&Fvck AI — your personal relationship coach and creative assistant.\n\nI can help you with:\n• Relationship advice & dating tips\n• Transform your photos into art styles\n• Generate custom illustrations\n• Write killer bios and openers\n• Red flag detection & date ideas\n\nWhat's on your mind?",
       timestamp: new Date()
     }
   ]);
@@ -56,9 +62,11 @@ const AIAssistant = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showStyles, setShowStyles] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
-  
+  const [uploadingImage, setUploadingImage] = useState(false);
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -79,18 +87,17 @@ const AIAssistant = () => {
   const sendMessage = async (messageText?: string, type: string = "chat") => {
     const text = messageText || input.trim();
     if (!text && type === "chat") return;
-    
+
     if (type === "chat") {
       addMessage("user", text);
       setInput("");
     }
-    
-    setIsLoading(true);
 
+    setIsLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("ai-assistant", {
         body: {
-          type: type === "profile" ? "profile-help" : type === "analyze" ? "analyze-swipes" : "chat",
+          type: type === "profile" ? "profile-help" : type === "analyze" ? "analyze-swipes" : type === "generate-image" ? "generate-image" : "chat",
           message: text,
           messages: messages.filter(m => m.id !== "welcome").map(m => ({
             role: m.role,
@@ -106,27 +113,71 @@ const AIAssistant = () => {
 
       if (error) throw error;
 
-      addMessage("assistant", data.message || "I no fit respond now. Abeg try again!");
+      if (data.imageUrl) {
+        addMessage("assistant", data.message || "Here's what I created!", data.imageUrl);
+      } else {
+        addMessage("assistant", data.message || "I couldn't process that. Try again!");
+      }
     } catch (error: any) {
       console.error("AI Assistant error:", error);
-      toast({
-        title: "AI Error",
-        description: error.message || "Something went wrong",
-        variant: "destructive"
-      });
-      addMessage("assistant", "Wahala dey o! Something go wrong. Abeg try again. 🙏");
+      toast({ title: "AI Error", description: error.message || "Something went wrong", variant: "destructive" });
+      addMessage("assistant", "Sorry, something went wrong. Please try again!");
     } finally {
       setIsLoading(false);
     }
   };
 
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+
+    if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
+      toast({ title: "Invalid file", description: "Please upload an image or video", variant: "destructive" });
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      toast({ title: "File too large", description: "Max 10MB", variant: "destructive" });
+      return;
+    }
+
+    setUploadingImage(true);
+    try {
+      const ext = file.name.split('.').pop();
+      const path = `ai-uploads/${user.id}/${Date.now()}.${ext}`;
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from("user-photos")
+        .upload(path, file, { cacheControl: "3600" });
+
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = supabase.storage.from("user-photos").getPublicUrl(uploadData.path);
+      const publicUrl = urlData.publicUrl;
+
+      addMessage("user", "Analyze this image", publicUrl);
+
+      // Send to AI for analysis
+      const { data, error } = await supabase.functions.invoke("ai-assistant", {
+        body: {
+          type: "analyze-image",
+          imageUrl: publicUrl,
+          message: "Analyze this image and provide feedback"
+        }
+      });
+
+      if (error) throw error;
+      addMessage("assistant", data.message || "Here's my analysis of the image.");
+    } catch (error: any) {
+      toast({ title: "Upload failed", description: error.message, variant: "destructive" });
+    } finally {
+      setUploadingImage(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
   const handleStylePhoto = async (style: StyleOption) => {
     if (!selectedPhoto) {
-      toast({
-        title: "No photo selected",
-        description: "Pick a photo to transform",
-        variant: "destructive"
-      });
+      toast({ title: "No photo selected", description: "Pick a photo to transform", variant: "destructive" });
       return;
     }
 
@@ -136,28 +187,18 @@ const AIAssistant = () => {
 
     try {
       const { data, error } = await supabase.functions.invoke("ai-assistant", {
-        body: {
-          type: "style-image",
-          imageUrl: selectedPhoto,
-          style: style
-        }
+        body: { type: "style-image", imageUrl: selectedPhoto, style }
       });
 
       if (error) throw error;
-
       if (data.imageUrl) {
         addMessage("assistant", data.message || `Your ${style} style is ready!`, data.imageUrl);
       } else {
         throw new Error("No image returned");
       }
     } catch (error: any) {
-      console.error("Style error:", error);
-      toast({
-        title: "Styling failed",
-        description: error.message || "Could not transform photo",
-        variant: "destructive"
-      });
-      addMessage("assistant", "E no work o! The photo styling fail. Make you try another photo or style. 🎨");
+      toast({ title: "Styling failed", description: error.message, variant: "destructive" });
+      addMessage("assistant", "Photo styling failed. Try another photo or style.");
     } finally {
       setIsLoading(false);
       setSelectedPhoto(null);
@@ -166,56 +207,82 @@ const AIAssistant = () => {
 
   const handleQuickAction = (actionId: string) => {
     switch (actionId) {
+      case "advice":
+        sendMessage("Give me relationship advice. How to build a healthy connection with someone I'm dating.", "chat");
+        break;
+      case "opener":
+        sendMessage("Help me write a great conversation opener for a dating app match.", "chat");
+        break;
       case "profile":
         sendMessage("Please analyze and improve my dating profile", "profile");
         break;
       case "bio":
-        sendMessage("Help me write an amazing bio for my dating profile", "chat");
+        sendMessage("Help me write an amazing, authentic bio for my dating profile", "chat");
+        break;
+      case "generateImage":
+        sendMessage("Generate a beautiful romantic illustration that I could use as a conversation starter", "generate-image");
         break;
       case "style":
         if (photos && photos.length > 0) {
           setSelectedPhoto(photos[0].photo_url);
           setShowStyles(true);
         } else {
-          toast({
-            title: "No photos",
-            description: "Upload a profile photo first",
-            variant: "destructive"
-          });
+          toast({ title: "No photos", description: "Upload a profile photo first", variant: "destructive" });
         }
         break;
-      case "analyze":
-        sendMessage("Analyze my swipe patterns and preferences", "analyze");
+      case "redflags":
+        sendMessage("What are the biggest red flags to watch for when dating someone new?", "chat");
+        break;
+      case "dateIdeas":
+        sendMessage("Give me creative and unique date ideas. Mix of budget-friendly and special occasions.", "chat");
         break;
     }
+  };
+
+  const renderMessageContent = (content: string) => {
+    // Simple markdown-like rendering
+    return content.split('\n').map((line, i) => {
+      let processedLine = line
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+      if (line.startsWith('• ') || line.startsWith('- ')) {
+        processedLine = `<span class="text-primary mr-1">•</span>${processedLine.slice(2)}`;
+      }
+
+      return (
+        <span key={i} className="block" dangerouslySetInnerHTML={{ __html: processedLine || '&nbsp;' }} />
+      );
+    });
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-background" style={{ paddingBottom: "calc(80px + env(safe-area-inset-bottom))" }}>
       {/* Header */}
-      <header className="flex items-center gap-3 px-4 py-3 border-b border-border bg-background/95 backdrop-blur-xl sticky top-0 z-10">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+      <header className="flex items-center gap-3 px-4 py-3 border-b border-border/30 sticky top-0 z-10"
+        style={{ background: "linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background) / 0.95) 100%)", backdropFilter: "blur(20px)" }}>
+        <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="rounded-full">
           <ChevronLeft className="h-5 w-5" />
         </Button>
         <div className="flex items-center gap-3 flex-1">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center">
-            <Bot className="h-5 w-5 text-white" />
+          <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "var(--gradient-primary)" }}>
+            <Sparkles className="h-5 w-5 text-white" />
           </div>
           <div>
-            <h1 className="font-semibold text-foreground">LinkUp AI</h1>
+            <h1 className="font-semibold text-foreground">Meet&Fvck AI Coach</h1>
             <p className="text-xs text-success flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-              Online
+              Always available
             </p>
           </div>
         </div>
-        <Button variant="ghost" size="icon" onClick={() => setMessages([messages[0]])}>
-          <RefreshCw className="h-5 w-5" />
+        <Button variant="ghost" size="icon" onClick={() => setMessages([messages[0]])} className="rounded-full">
+          <RefreshCw className="h-4 w-4 text-muted-foreground" />
         </Button>
       </header>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 space-y-3">
         <AnimatePresence>
           {messages.map((msg) => (
             <motion.div
@@ -225,19 +292,18 @@ const AIAssistant = () => {
               className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
             >
               <div className={`max-w-[85%] ${
-                msg.role === "user" 
-                  ? "bg-primary text-primary-foreground rounded-2xl rounded-br-sm" 
-                  : "bg-muted text-foreground rounded-2xl rounded-bl-sm"
-              } px-4 py-3`}>
+                msg.role === "user"
+                  ? "rounded-2xl rounded-br-sm px-4 py-3"
+                  : "bg-muted/60 text-foreground rounded-2xl rounded-bl-sm px-4 py-3"
+              }`}
+              style={msg.role === "user" ? { background: "var(--gradient-primary)", color: "white" } : undefined}>
                 {msg.imageUrl && (
-                  <img 
-                    src={msg.imageUrl} 
-                    alt="Generated" 
-                    className="rounded-xl mb-2 max-w-full"
-                  />
+                  <img src={msg.imageUrl} alt="AI Generated" className="rounded-xl mb-2 max-w-full" />
                 )}
-                <p className="whitespace-pre-wrap text-sm">{msg.content}</p>
-                <span className={`text-[10px] ${msg.role === "user" ? "text-primary-foreground/60" : "text-muted-foreground"} mt-1 block`}>
+                <div className="text-sm leading-relaxed">
+                  {renderMessageContent(msg.content)}
+                </div>
+                <span className={`text-[10px] ${msg.role === "user" ? "text-white/50" : "text-muted-foreground"} mt-1 block`}>
                   {msg.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 </span>
               </div>
@@ -246,14 +312,14 @@ const AIAssistant = () => {
         </AnimatePresence>
 
         {isLoading && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex justify-start"
-          >
-            <div className="bg-muted rounded-2xl rounded-bl-sm px-4 py-3">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex justify-start">
+            <div className="bg-muted/60 rounded-2xl rounded-bl-sm px-4 py-3">
               <div className="flex items-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                <div className="flex gap-1">
+                  <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                  <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                  <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                </div>
                 <span className="text-sm text-muted-foreground">Thinking...</span>
               </div>
             </div>
@@ -266,60 +332,43 @@ const AIAssistant = () => {
       {/* Style Picker Modal */}
       <AnimatePresence>
         {showStyles && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/60 flex items-end"
-            onClick={() => setShowStyles(false)}
-          >
-            <motion.div
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full bg-background rounded-t-3xl p-6"
-            >
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end" onClick={() => setShowStyles(false)}>
+            <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
+              onClick={(e) => e.stopPropagation()} className="w-full bg-card rounded-t-3xl p-6 border-t border-border/30">
               <div className="w-12 h-1 bg-muted rounded-full mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-foreground mb-2">Choose a Style</h3>
-              <p className="text-sm text-muted-foreground mb-4">Transform your photo into different art styles</p>
-              
+              <h3 className="text-lg font-bold text-foreground mb-1">Transform Your Photo</h3>
+              <p className="text-sm text-muted-foreground mb-4">Choose an art style</p>
+
               {selectedPhoto && (
-                <div className="mb-4">
-                  <img 
-                    src={selectedPhoto} 
-                    alt="Selected" 
-                    className="w-24 h-24 rounded-xl object-cover mx-auto border-2 border-primary"
-                  />
+                <div className="mb-4 flex justify-center">
+                  <img src={selectedPhoto} alt="Selected" className="w-20 h-20 rounded-2xl object-cover ring-2 ring-primary/50" />
                 </div>
               )}
 
-              <div className="grid grid-cols-4 gap-3 mb-4">
+              <div className="grid grid-cols-2 gap-2 mb-4">
                 {styleOptions.map((style) => (
-                  <motion.button
-                    key={style.id}
-                    whileTap={{ scale: 0.95 }}
+                  <motion.button key={style.id} whileTap={{ scale: 0.95 }}
                     onClick={() => handleStylePhoto(style.id)}
-                    className="flex flex-col items-center p-3 rounded-xl bg-muted hover:bg-muted/80 transition-colors"
-                  >
-                    <span className="text-2xl mb-1">{style.emoji}</span>
-                    <span className="text-xs text-foreground">{style.label}</span>
+                    className="flex items-center gap-3 p-3 rounded-2xl bg-muted/30 hover:bg-muted border border-border/20 transition-colors text-left">
+                    <Palette className="h-4 w-4 text-primary shrink-0" />
+                    <div>
+                      <span className="text-sm font-medium text-foreground block">{style.label}</span>
+                      <span className="text-[10px] text-muted-foreground">{style.description}</span>
+                    </div>
                   </motion.button>
                 ))}
               </div>
 
               {photos && photos.length > 1 && (
-                <div className="mb-4">
-                  <p className="text-sm text-muted-foreground mb-2">Or pick another photo:</p>
-                  <div className="flex gap-2 overflow-x-auto pb-2">
+                <div>
+                  <p className="text-xs text-muted-foreground mb-2">Pick another photo:</p>
+                  <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
                     {photos.map((photo) => (
-                      <button
-                        key={photo.id}
-                        onClick={() => setSelectedPhoto(photo.photo_url)}
-                        className={`w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 ${
-                          selectedPhoto === photo.photo_url ? "ring-2 ring-primary" : ""
-                        }`}
-                      >
+                      <button key={photo.id} onClick={() => setSelectedPhoto(photo.photo_url)}
+                        className={`w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 transition-all ${
+                          selectedPhoto === photo.photo_url ? "ring-2 ring-primary scale-105" : "opacity-60"
+                        }`}>
                         <img src={photo.photo_url} alt="" className="w-full h-full object-cover" />
                       </button>
                     ))}
@@ -334,55 +383,60 @@ const AIAssistant = () => {
       {/* Quick Actions */}
       {messages.length <= 2 && (
         <div className="px-4 pb-2">
-          <div className="flex gap-2 overflow-x-auto pb-2">
+          <p className="text-xs text-muted-foreground mb-2 font-medium">Quick Actions</p>
+          <div className="grid grid-cols-2 gap-2">
             {quickActions.map((action) => (
               <motion.button
                 key={action.id}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => handleQuickAction(action.id)}
-                className="flex items-center gap-2 px-4 py-2 rounded-full bg-muted hover:bg-muted/80 text-sm font-medium text-foreground whitespace-nowrap"
+                className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-muted/30 hover:bg-muted border border-border/20 text-sm font-medium text-foreground transition-colors text-left"
               >
-                <action.icon className="h-4 w-4 text-primary" />
-                {action.label}
+                <action.icon className={`h-4 w-4 ${action.color} shrink-0`} />
+                <span className="truncate text-xs">{action.label}</span>
               </motion.button>
             ))}
           </div>
         </div>
       )}
 
-      {/* Input - positioned above bottom nav */}
-      <div className="p-4 border-t border-border bg-background sticky bottom-0 z-10" style={{ bottom: "calc(64px + env(safe-area-inset-bottom))" }}>
+      {/* Input */}
+      <div className="p-3 border-t border-border/30 bg-background sticky bottom-0 z-10" style={{ bottom: "calc(64px + env(safe-area-inset-bottom))" }}>
         <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => {
-              if (photos && photos.length > 0) {
-                setSelectedPhoto(photos[0].photo_url);
-                setShowStyles(true);
-              }
-            }}
-            className="shrink-0"
-          >
-            <Wand2 className="h-5 w-5 text-primary" />
+          <input
+            type="file"
+            ref={fileInputRef}
+            className="hidden"
+            accept="image/*,video/*"
+            onChange={handleImageUpload}
+          />
+          <Button variant="ghost" size="icon" className="shrink-0 h-10 w-10 rounded-full"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploadingImage}>
+            {uploadingImage ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-5 w-5 text-primary" />}
           </Button>
-          <Input
+          <Button variant="ghost" size="icon" className="shrink-0 h-10 w-10 rounded-full"
+            onClick={() => { if (photos && photos.length > 0) { setSelectedPhoto(photos[0].photo_url); setShowStyles(true); } }}>
+            <Wand2 className="h-5 w-5 text-secondary" />
+          </Button>
+          <input
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyPress={(e) => e.key === "Enter" && sendMessage()}
+            onKeyDown={(e) => e.key === "Enter" && sendMessage()}
             placeholder="Ask me anything..."
-            className="flex-1 rounded-full bg-muted border-0"
+            className="flex-1 px-4 py-2.5 rounded-full bg-muted/50 border border-border/20 text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
             disabled={isLoading}
           />
-          <Button
-            size="icon"
+          <motion.button
+            whileTap={{ scale: 0.9 }}
             onClick={() => sendMessage()}
             disabled={!input.trim() || isLoading}
-            className="shrink-0 rounded-full bg-primary hover:bg-primary/90"
+            className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center disabled:opacity-30"
+            style={{ background: "var(--gradient-primary)" }}
           >
-            <Send className="h-5 w-5" />
-          </Button>
+            <Send className="h-5 w-5 text-white" />
+          </motion.button>
         </div>
       </div>
     </div>

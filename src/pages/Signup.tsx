@@ -1,17 +1,20 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Mail, Lock, Eye, EyeOff, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { useCompleteReferral } from "@/hooks/useReferrals";
 
 const Signup = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const { signUp } = useAuth();
+  const completeReferral = useCompleteReferral();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -21,6 +24,14 @@ const Signup = () => {
     password: "",
     confirmPassword: "",
   });
+
+  // Capture referral code from URL
+  useEffect(() => {
+    const refCode = searchParams.get("ref");
+    if (refCode) {
+      localStorage.setItem("referral_code", refCode);
+    }
+  }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,22 +56,64 @@ const Signup = () => {
 
     setIsLoading(true);
 
-    const { error } = await signUp(formData.email, formData.password);
-    
-    if (error) {
+    try {
+      const result = await signUp(formData.email, formData.password);
+      
+      if (result.error) {
+        setIsLoading(false);
+        const msg = result.error.message;
+        // Provide user-friendly messages
+        let description = msg;
+        if (msg.includes("already registered") || msg.includes("already been registered")) {
+          description = "This email is already registered. Try logging in instead.";
+        } else if (msg.includes("valid email") || msg.includes("email_address_invalid") || msg.includes("invalid")) {
+          description = "Please enter a valid email address (e.g. yourname@gmail.com). Temporary or fake emails are not accepted.";
+        } else if (msg.includes("password")) {
+          description = "Password must be at least 6 characters.";
+        } else if (msg.includes("rate limit") || msg.includes("too many")) {
+          description = "Too many signup attempts. Please wait a few minutes and try again.";
+        }
+        toast({
+          title: "Signup failed",
+          description,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // With email confirmation disabled, user is auto-confirmed
+      // Process referral if present
+      const refCode = localStorage.getItem("referral_code");
+      if (refCode && result.error === null) {
+        // We need the new user's ID - it's set via onAuthStateChange
+        // Schedule referral completion after a short delay for auth state to update
+        setTimeout(async () => {
+          const { data: { user: newUser } } = await (await import("@/integrations/supabase/client")).supabase.auth.getUser();
+          if (newUser) {
+            try {
+              await completeReferral.mutateAsync({ referralCode: refCode, referredUserId: newUser.id });
+              localStorage.removeItem("referral_code");
+            } catch {}
+          }
+        }, 2000);
+      }
+
+      // Navigate directly to onboarding
+      toast({
+        title: "Account created! 🎉",
+        description: "Let's set up your profile.",
+      });
+      navigate("/onboarding");
+    } catch (err: any) {
       setIsLoading(false);
       toast({
         title: "Signup failed",
-        description: error.message,
+        description: err?.message || "Something went wrong. Please try again.",
         variant: "destructive",
       });
-      return;
+    } finally {
+      setIsLoading(false);
     }
-
-    toast({
-      title: "Account created!",
-      description: "Please check your email to confirm, then set up your profile.",
-    });
   };
 
   return (

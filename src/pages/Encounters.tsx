@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback, memo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useMotionValue, useTransform, PanInfo } from "framer-motion";
-import { X, Heart, Star, Zap, RotateCcw, Loader2, SlidersHorizontal, Send, BadgeCheck, ChevronLeft, ChevronUp, Clock } from "lucide-react";
+import { X, Heart, Star, Zap, RotateCcw, Loader2, SlidersHorizontal, Send, BadgeCheck, ChevronLeft, ChevronUp, Clock, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useDiscoveryProfiles, useSwipe, DiscoveryProfile } from "@/hooks/useDiscovery";
@@ -27,7 +27,8 @@ const preloadImage = (src: string) => {
 const Encounters = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { data: realProfiles, isLoading, refetch } = useDiscoveryProfiles();
+  const [showAlreadySwiped, setShowAlreadySwiped] = useState(false);
+  const { data: realProfiles, isLoading, refetch } = useDiscoveryProfiles(showAlreadySwiped);
   const { data: myProfile } = useProfile();
   const { user } = useAuth();
   const swipeMutation = useSwipe();
@@ -191,14 +192,25 @@ const Encounters = () => {
           </div>
         </div>
 
-        <Button 
-          variant="ghost" 
-          size="icon" 
-          onClick={() => navigate("/discovery-settings")}
-          className="text-muted-foreground hover:text-foreground"
-        >
-          <SlidersHorizontal className="h-5 w-5" />
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button
+            variant={showAlreadySwiped ? "default" : "ghost"}
+            size="icon"
+            onClick={() => setShowAlreadySwiped(!showAlreadySwiped)}
+            className="text-muted-foreground hover:text-foreground"
+            title={showAlreadySwiped ? "Showing all profiles" : "Show already swiped"}
+          >
+            <RefreshCw className={`h-4 w-4 ${showAlreadySwiped ? "text-primary-foreground" : ""}`} />
+          </Button>
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={() => navigate("/discovery-settings")}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <SlidersHorizontal className="h-5 w-5" />
+          </Button>
+        </div>
       </header>
 
       {/* Card Stack Container */}

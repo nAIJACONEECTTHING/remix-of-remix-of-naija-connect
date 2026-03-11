@@ -132,7 +132,7 @@ export const useNotifications = () => {
 
         // Show toast notification
         toast({
-          title: notification?.title || "LinkUp",
+          title: notification?.title || "Meet&Fvck",
           description: notification?.body || "You have a new notification",
         });
       });

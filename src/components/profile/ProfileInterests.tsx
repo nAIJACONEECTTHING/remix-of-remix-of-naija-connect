@@ -64,7 +64,6 @@ export function ProfileInterests({ interests }: ProfileInterestsProps) {
                     variant="secondary"
                     className="rounded-full px-3 py-1 text-xs font-medium"
                   >
-                    {interest.icon && <span className="mr-1">{interest.icon}</span>}
                     {interest.name}
                   </Badge>
                 </motion.div>

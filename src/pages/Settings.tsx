@@ -259,7 +259,7 @@ const Settings = () => {
             />
             <SettingItem
               icon={Crown}
-              label="LinkUp Premium"
+              label="Meet&Fvck Premium"
               description={profile?.subscription_tier === "free" ? "Upgrade now" : `${profile?.subscription_tier} member`}
               onClick={() => navigate("/premium")}
               isPremium

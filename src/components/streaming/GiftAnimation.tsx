@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  RoseGiftIcon, HeartGiftIcon, DiamondGiftIcon, CrownGiftIcon,
+  RocketGiftIcon, KissGiftIcon, RingGiftIcon, ChampagneGiftIcon,
+  GiftBoxIcon, StarIcon, FlameIcon,
+} from "@/components/icons/StreamIcons";
 
 interface GiftAnimationProps {
   gift: {
@@ -11,19 +16,19 @@ interface GiftAnimationProps {
   onComplete?: () => void;
 }
 
-const GIFT_EMOJIS: Record<string, { emoji: string; label: string }> = {
-  rose: { emoji: "🌹", label: "Rose" },
-  heart: { emoji: "💖", label: "Heart" },
-  diamond: { emoji: "💎", label: "Diamond" },
-  crown: { emoji: "👑", label: "Crown" },
-  fire: { emoji: "🔥", label: "Fire" },
-  star: { emoji: "⭐", label: "Star" },
-  kiss: { emoji: "💋", label: "Kiss" },
-  teddy: { emoji: "🧸", label: "Teddy Bear" },
-  cake: { emoji: "🎂", label: "Cake" },
-  ring: { emoji: "💍", label: "Ring" },
-  champagne: { emoji: "🍾", label: "Champagne" },
-  rocket: { emoji: "🚀", label: "Rocket" },
+const GIFT_ICONS: Record<string, { Icon: React.ComponentType<any>; label: string; color: string }> = {
+  rose: { Icon: RoseGiftIcon, label: "Rose", color: "text-secondary" },
+  heart: { Icon: HeartGiftIcon, label: "Heart", color: "text-secondary" },
+  diamond: { Icon: DiamondGiftIcon, label: "Diamond", color: "text-primary" },
+  crown: { Icon: CrownGiftIcon, label: "Crown", color: "text-amber-400" },
+  fire: { Icon: FlameIcon, label: "Fire", color: "text-secondary" },
+  star: { Icon: StarIcon, label: "Star", color: "text-amber-400" },
+  kiss: { Icon: KissGiftIcon, label: "Kiss", color: "text-secondary" },
+  teddy: { Icon: GiftBoxIcon, label: "Teddy Bear", color: "text-primary" },
+  cake: { Icon: GiftBoxIcon, label: "Cake", color: "text-secondary" },
+  ring: { Icon: RingGiftIcon, label: "Ring", color: "text-primary" },
+  champagne: { Icon: ChampagneGiftIcon, label: "Champagne", color: "text-amber-400" },
+  rocket: { Icon: RocketGiftIcon, label: "Rocket", color: "text-primary" },
 };
 
 export const GiftAnimation = ({ gift, onComplete }: GiftAnimationProps) => {
@@ -31,7 +36,6 @@ export const GiftAnimation = ({ gift, onComplete }: GiftAnimationProps) => {
 
   useEffect(() => {
     if (gift) {
-      // Generate random particles
       const newParticles = Array.from({ length: 12 }, (_, i) => ({
         id: i,
         x: Math.random() * 200 - 100,
@@ -47,7 +51,7 @@ export const GiftAnimation = ({ gift, onComplete }: GiftAnimationProps) => {
     }
   }, [gift, onComplete]);
 
-  const giftData = gift ? GIFT_EMOJIS[gift.type] || GIFT_EMOJIS.heart : null;
+  const giftData = gift ? GIFT_ICONS[gift.type] || GIFT_ICONS.heart : null;
 
   return (
     <AnimatePresence>
@@ -56,19 +60,19 @@ export const GiftAnimation = ({ gift, onComplete }: GiftAnimationProps) => {
           {/* Main gift animation */}
           <motion.div
             initial={{ y: "100%", scale: 0, opacity: 0 }}
-            animate={{ 
+            animate={{
               y: ["100%", "40%", "35%", "40%"],
               scale: [0, 1.2, 1, 1.1],
               opacity: [0, 1, 1, 0]
             }}
-            transition={{ 
+            transition={{
               duration: 2.5,
               times: [0, 0.2, 0.8, 1],
               ease: "easeOut"
             }}
             className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center"
           >
-            <span className="text-8xl drop-shadow-2xl">{giftData.emoji}</span>
+            <giftData.Icon size={72} className={`${giftData.color} drop-shadow-2xl`} />
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -84,28 +88,28 @@ export const GiftAnimation = ({ gift, onComplete }: GiftAnimationProps) => {
 
           {/* Floating particles */}
           {particles.map((particle) => (
-            <motion.span
+            <motion.div
               key={particle.id}
-              initial={{ 
-                y: "100vh", 
+              initial={{
+                y: "100vh",
                 x: `calc(50% + ${particle.x}px)`,
                 opacity: 0,
                 scale: 0.5
               }}
-              animate={{ 
+              animate={{
                 y: "-10vh",
                 opacity: [0, 1, 1, 0],
                 scale: [0.5, 1, 0.8]
               }}
-              transition={{ 
+              transition={{
                 duration: 2.5,
                 delay: particle.delay,
                 ease: "easeOut"
               }}
-              className="fixed text-4xl"
+              className="fixed"
             >
-              {giftData.emoji}
-            </motion.span>
+              <giftData.Icon size={28} className={giftData.color} />
+            </motion.div>
           ))}
 
           {/* Glow effect */}
@@ -124,8 +128,8 @@ export const GiftAnimation = ({ gift, onComplete }: GiftAnimationProps) => {
   );
 };
 
-export const AVAILABLE_GIFTS = Object.entries(GIFT_EMOJIS).map(([type, data]) => ({
+export const AVAILABLE_GIFTS = Object.entries(GIFT_ICONS).map(([type, data]) => ({
   type,
-  ...data,
+  label: data.label,
   price: type === "diamond" ? 100 : type === "ring" ? 50 : type === "crown" ? 30 : type === "champagne" ? 25 : type === "teddy" ? 20 : type === "rocket" ? 15 : type === "rose" ? 10 : 5,
 }));

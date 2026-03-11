@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      announcements: {
+        Row: {
+          content: string
+          created_at: string | null
+          created_by: string
+          expires_at: string | null
+          id: string
+          is_active: boolean | null
+          title: string
+          type: string | null
+        }
+        Insert: {
+          content: string
+          created_at?: string | null
+          created_by: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          title: string
+          type?: string | null
+        }
+        Update: {
+          content?: string
+          created_at?: string | null
+          created_by?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          title?: string
+          type?: string | null
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           action: string
@@ -541,6 +574,7 @@ export type Database = {
           is_active: boolean | null
           is_verified: boolean | null
           last_active_at: string | null
+          lifestyle: Json | null
           location_city: string | null
           location_lat: number | null
           location_lng: number | null
@@ -551,6 +585,7 @@ export type Database = {
           occupation: string | null
           profile_boost_active_until: string | null
           relationship_intent: string[] | null
+          relationship_status: string | null
           subscription_expires_at: string | null
           subscription_tier:
             | Database["public"]["Enums"]["subscription_tier"]
@@ -581,6 +616,7 @@ export type Database = {
           is_active?: boolean | null
           is_verified?: boolean | null
           last_active_at?: string | null
+          lifestyle?: Json | null
           location_city?: string | null
           location_lat?: number | null
           location_lng?: number | null
@@ -591,6 +627,7 @@ export type Database = {
           occupation?: string | null
           profile_boost_active_until?: string | null
           relationship_intent?: string[] | null
+          relationship_status?: string | null
           subscription_expires_at?: string | null
           subscription_tier?:
             | Database["public"]["Enums"]["subscription_tier"]
@@ -621,6 +658,7 @@ export type Database = {
           is_active?: boolean | null
           is_verified?: boolean | null
           last_active_at?: string | null
+          lifestyle?: Json | null
           location_city?: string | null
           location_lat?: number | null
           location_lng?: number | null
@@ -631,6 +669,7 @@ export type Database = {
           occupation?: string | null
           profile_boost_active_until?: string | null
           relationship_intent?: string[] | null
+          relationship_status?: string | null
           subscription_expires_at?: string | null
           subscription_tier?:
             | Database["public"]["Enums"]["subscription_tier"]
@@ -668,6 +707,39 @@ export type Database = {
           id?: string
           user_id?: string | null
           window_start?: string
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          coins_earned: number | null
+          completed_at: string | null
+          created_at: string | null
+          id: string
+          referral_code: string
+          referred_user_id: string | null
+          referrer_id: string
+          status: string | null
+        }
+        Insert: {
+          coins_earned?: number | null
+          completed_at?: string | null
+          created_at?: string | null
+          id?: string
+          referral_code: string
+          referred_user_id?: string | null
+          referrer_id: string
+          status?: string | null
+        }
+        Update: {
+          coins_earned?: number | null
+          completed_at?: string | null
+          created_at?: string | null
+          id?: string
+          referral_code?: string
+          referred_user_id?: string | null
+          referrer_id?: string
+          status?: string | null
         }
         Relationships: []
       }

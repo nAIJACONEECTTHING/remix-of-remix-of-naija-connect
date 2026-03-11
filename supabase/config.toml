@@ -5,3 +5,9 @@ verify_jwt = false
 
 [functions.paystack-webhook]
 verify_jwt = false
+
+[functions.ai-match-insights]
+verify_jwt = false
+
+[functions.ai-assistant]
+verify_jwt = false

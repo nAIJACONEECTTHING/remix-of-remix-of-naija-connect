@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Camera, MapPin, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, MapPin, Check, Loader2, Navigation } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
@@ -20,6 +20,8 @@ interface ProfileFormData {
   occupation: string;
   education: string;
   location_city: string;
+  location_lat: number | undefined;
+  location_lng: number | undefined;
   looking_for: string[];
   relationship_intent: RelationshipIntent[];
   gender_preference: GenderType[];
@@ -40,6 +42,7 @@ const Onboarding = () => {
   
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [locationLoading, setLocationLoading] = useState(false);
   const [formData, setFormData] = useState<ProfileFormData>({
     display_name: "",
     date_of_birth: "",
@@ -48,6 +51,8 @@ const Onboarding = () => {
     occupation: "",
     education: "",
     location_city: "",
+    location_lat: undefined,
+    location_lng: undefined,
     looking_for: ["relationship"],
     relationship_intent: [],
     gender_preference: [],
@@ -73,6 +78,43 @@ const Onboarding = () => {
     }
   };
 
+  const requestLocation = () => {
+    setLocationLoading(true);
+    if (!navigator.geolocation) {
+      toast({ title: "Geolocation not supported", variant: "destructive" });
+      setLocationLoading(false);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        setFormData(prev => ({
+          ...prev,
+          location_lat: latitude,
+          location_lng: longitude,
+        }));
+        // Try reverse geocoding
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`
+          );
+          const data = await res.json();
+          const city = data.address?.city || data.address?.town || data.address?.village || data.address?.state || "";
+          if (city) {
+            setFormData(prev => ({ ...prev, location_city: city }));
+          }
+        } catch {}
+        toast({ title: "📍 Location detected!", description: "We'll show you people nearby." });
+        setLocationLoading(false);
+      },
+      () => {
+        toast({ title: "Location access denied", description: "You can set your city manually.", variant: "destructive" });
+        setLocationLoading(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
   const handleSubmit = async () => {
     if (!user) {
       toast({ title: "Not authenticated", variant: "destructive" });
@@ -95,6 +137,8 @@ const Onboarding = () => {
         occupation: formData.occupation || undefined,
         education: formData.education || undefined,
         location_city: formData.location_city || undefined,
+        location_lat: formData.location_lat,
+        location_lng: formData.location_lng,
         looking_for: formData.looking_for,
         relationship_intent: formData.relationship_intent.length > 0 ? formData.relationship_intent : undefined,
         gender_preference: formData.gender_preference,
@@ -175,7 +219,6 @@ const Onboarding = () => {
           <ArrowLeft className="h-6 w-6" />
         </Button>
         
-        {/* Progress */}
         <div className="flex gap-2">
           {Array.from({ length: totalSteps }).map((_, i) => (
             <div
@@ -204,7 +247,7 @@ const Onboarding = () => {
               What's your name?
             </h1>
             <p className="text-muted-foreground mb-8">
-              This is how you'll appear on LinkUp.
+              This is how you'll appear on Meet&Fvck.
             </p>
 
             <Input
@@ -229,7 +272,7 @@ const Onboarding = () => {
               When's your birthday?
             </h1>
             <p className="text-muted-foreground mb-8">
-              You must be 18+ to use LinkUp.
+              You must be 18+ to use Meet&Fvck.
             </p>
 
             <Input
@@ -245,10 +288,10 @@ const Onboarding = () => {
               <h2 className="font-semibold text-foreground mb-4">I am a...</h2>
               <div className="grid grid-cols-2 gap-3">
                 {[
-                  { value: "male" as GenderType, label: "Man" },
-                  { value: "female" as GenderType, label: "Woman" },
-                  { value: "non_binary" as GenderType, label: "Non-binary" },
-                  { value: "other" as GenderType, label: "Other" },
+                  { value: "male" as GenderType, label: "Man 🧔" },
+                  { value: "female" as GenderType, label: "Woman 👩" },
+                  { value: "non_binary" as GenderType, label: "Non-binary 🌈" },
+                  { value: "other" as GenderType, label: "Other ✨" },
                 ].map((option) => (
                   <button
                     key={option.value}
@@ -273,20 +316,21 @@ const Onboarding = () => {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
-            className="flex-1"
+            className="flex-1 overflow-y-auto"
           >
             <h1 className="font-display text-3xl font-bold text-foreground mb-2">
               Who are you looking for?
             </h1>
-            <p className="text-muted-foreground mb-8">
-              Select who you'd like to meet.
+            <p className="text-muted-foreground mb-6">
+              We're open to all sexualities 🏳️‍🌈
             </p>
 
             <div className="space-y-3 mb-8">
               {[
-                { value: "male" as GenderType, label: "Men" },
-                { value: "female" as GenderType, label: "Women" },
-                { value: "non_binary" as GenderType, label: "Non-binary" },
+                { value: "male" as GenderType, label: "Men 🧔" },
+                { value: "female" as GenderType, label: "Women 👩" },
+                { value: "non_binary" as GenderType, label: "Non-binary 🌈" },
+                { value: "other" as GenderType, label: "Everyone ✨" },
               ].map((option) => (
                 <button
                   key={option.value}
@@ -308,10 +352,12 @@ const Onboarding = () => {
             <h2 className="font-semibold text-foreground mb-4">What are you looking for?</h2>
             <div className="flex flex-wrap gap-2 mb-6">
               {[
-                { value: "relationship", label: "Relationship" },
-                { value: "casual", label: "Casual" },
-                { value: "friendship", label: "Friendship" },
-                { value: "networking", label: "Networking" },
+                { value: "relationship", label: "💕 Relationship" },
+                { value: "casual", label: "🔥 Casual" },
+                { value: "friendship", label: "🤝 Friendship" },
+                { value: "networking", label: "💼 Networking" },
+                { value: "hookup", label: "🌶️ Hook Up" },
+                { value: "meetup", label: "☕ Meet Up" },
               ].map((option) => (
                 <button
                   key={option.value}
@@ -331,11 +377,11 @@ const Onboarding = () => {
             <p className="text-sm text-muted-foreground mb-3">Let others know what you're looking for</p>
             <div className="flex flex-wrap gap-2">
               {[
-                { value: "casual" as RelationshipIntent, label: "🍃 Casual", desc: "Keeping it light" },
-                { value: "serious" as RelationshipIntent, label: "💕 Serious", desc: "Ready for commitment" },
-                { value: "long_term" as RelationshipIntent, label: "💍 Long-term", desc: "Looking for forever" },
-                { value: "friendship" as RelationshipIntent, label: "🤝 Friendship", desc: "Just friends" },
-                { value: "networking" as RelationshipIntent, label: "🌐 Networking", desc: "Professional connections" },
+                { value: "casual" as RelationshipIntent, label: "🍃 Casual" },
+                { value: "serious" as RelationshipIntent, label: "💕 Serious" },
+                { value: "long_term" as RelationshipIntent, label: "💍 Long-term" },
+                { value: "friendship" as RelationshipIntent, label: "🤝 Friendship" },
+                { value: "networking" as RelationshipIntent, label: "🌐 Networking" },
               ].map((option) => (
                 <button
                   key={option.value}
@@ -418,10 +464,38 @@ const Onboarding = () => {
               Almost done!
             </h1>
             <p className="text-muted-foreground mb-8">
-              Add a bio and some details about yourself.
+              Add a bio, location, and details about yourself.
             </p>
 
             <div className="space-y-6">
+              {/* Location Permission */}
+              <div className="p-4 rounded-2xl bg-primary/5 border border-primary/20">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Navigation className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-foreground text-sm">Enable Location</p>
+                    <p className="text-xs text-muted-foreground">Find people near you</p>
+                  </div>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full rounded-xl"
+                  onClick={requestLocation}
+                  disabled={locationLoading}
+                >
+                  {locationLoading ? (
+                    <><Loader2 className="h-4 w-4 animate-spin mr-2" />Detecting...</>
+                  ) : formData.location_lat ? (
+                    <><Check className="h-4 w-4 mr-2 text-success" />Location Set</>
+                  ) : (
+                    <><MapPin className="h-4 w-4 mr-2" />Allow Location Access</>
+                  )}
+                </Button>
+              </div>
+
               <div>
                 <label className="text-sm font-medium text-foreground mb-2 block">
                   Bio (optional)
@@ -452,7 +526,7 @@ const Onboarding = () => {
 
               <Input
                 variant="dating"
-                placeholder="Your city (e.g., Lagos, Abuja)"
+                placeholder="Your city (e.g., Lagos, New York)"
                 icon={<MapPin className="h-5 w-5" />}
                 value={formData.location_city}
                 onChange={(e) => setFormData({ ...formData, location_city: e.target.value })}
@@ -478,7 +552,7 @@ const Onboarding = () => {
           }
         >
           {isLoading ? "Creating profile..." : step === totalSteps ? "Let's Go!" : "Continue"}
-          {!isLoading && <ArrowRight className="h-5 w-5 ml-2" />}
+          {!isLoading && step < totalSteps && <ArrowRight className="ml-2 h-5 w-5" />}
         </Button>
       </div>
     </div>

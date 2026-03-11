@@ -1,288 +1,231 @@
-import { useState, useEffect } from "react";
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { 
-  Heart, 
-  Star, 
-  MessageCircle, 
-  Sparkles,
-  Crown,
-  Users,
-  Zap,
-  ChevronRight,
-  Bell,
-  Video
+import {
+  Heart, Sparkles, Crown, Coins, Bot, Radio,
+  ChevronRight, Eye, TrendingUp, Users, Flame,
+  Compass, MessageCircle, Zap
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useMatches, useLikes } from "@/hooks/useDiscovery";
-import { StoriesBar } from "@/components/stories/StoriesBar";
 import { useLiveStreams } from "@/hooks/useLiveStream";
-
-interface QuickMatch {
-  id: string;
-  name: string;
-  photo: string;
-  isNew: boolean;
-}
+import { useProfile, useUserPhotos } from "@/hooks/useProfile";
+import { useCredits } from "@/hooks/useCredits";
 
 const Discovery = () => {
   const navigate = useNavigate();
   const { data: matches } = useMatches();
   const { data: likesData } = useLikes();
   const { streams } = useLiveStreams();
-  const [showWelcome, setShowWelcome] = useState(true);
+  const { data: profile } = useProfile();
+  const { data: photos } = useUserPhotos();
+  const { balance: coinBalance } = useCredits();
 
   const likesCount = likesData?.count || 0;
   const matchCount = matches?.length || 0;
+  const primaryPhoto = photos?.find(p => p.is_primary) || photos?.[0];
 
-  useEffect(() => {
-    const timer = setTimeout(() => setShowWelcome(false), 3000);
-    return () => clearTimeout(timer);
+  const greeting = useMemo(() => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Good morning";
+    if (hour < 17) return "Good afternoon";
+    return "Good evening";
   }, []);
 
-  // Convert matches to quick matches format
-  const quickMatches: QuickMatch[] = (matches || []).slice(0, 10).map(match => ({
-    id: match.id,
-    name: match.display_name,
-    photo: match.photo || "/placeholder.svg",
-    isNew: new Date(match.matched_at).getTime() > Date.now() - 24 * 60 * 60 * 1000
-  }));
+  const firstName = profile?.display_name?.split(" ")[0] || "there";
 
   return (
     <div className="page-container bg-background">
-      {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-3">
-          <div 
-            className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg"
-            style={{ background: "var(--gradient-primary)" }}
-          >
-            {/* LinkUp interlocking rings */}
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" className="text-white">
-              <circle cx="9" cy="12" r="5" stroke="currentColor" strokeWidth="2.5" fill="none"/>
-              <circle cx="15" cy="12" r="5" stroke="currentColor" strokeWidth="2.5" fill="none"/>
-            </svg>
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-foreground">Meet&Fvck</h1>
-            <p className="text-xs text-muted-foreground">Discover your match</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button 
-            variant="ghost" 
-            size="icon"
-            className="relative"
-            onClick={() => navigate("/likes")}
-          >
-            <Bell className="h-5 w-5 text-muted-foreground" />
-            {likesCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-5 h-5 bg-primary rounded-full text-[10px] font-bold text-white flex items-center justify-center">
-                {likesCount > 99 ? "99+" : likesCount}
-              </span>
-            )}
-          </Button>
-          <Button 
-            variant="ghost" 
-            size="icon"
-            onClick={() => navigate("/premium")}
-          >
-            <Crown className="h-5 w-5 text-gold" />
-          </Button>
-        </div>
-      </header>
-
       <div className="flex-1 overflow-y-auto">
-        {/* Stories Bar */}
-        <StoriesBar />
-
-        {/* Main Action Cards */}
-        <div className="px-4 py-6 space-y-4">
-          {/* Start Swiping Card */}
-          <motion.button
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="w-full relative overflow-hidden rounded-3xl p-6 text-left"
-            style={{ background: "var(--gradient-primary)" }}
-            onClick={() => navigate("/encounters")}
-            whileTap={{ scale: 0.98 }}
-          >
-            <div className="relative z-10">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                  <Heart className="h-8 w-8 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-2xl font-bold text-white">Start Swiping</h3>
-                  <p className="text-white/80 text-sm">Find your next connection</p>
-                </div>
-              </div>
-              <div className="flex items-center justify-between mt-4">
-                <span className="text-white/70 text-sm">New profiles nearby</span>
-                <ChevronRight className="h-5 w-5 text-white" />
-              </div>
+        {/* Top Bar */}
+        <div className="px-5 pt-5 pb-3 flex items-center justify-between">
+          <motion.button whileTap={{ scale: 0.9 }} onClick={() => navigate("/profile")} className="shrink-0">
+            <div className="w-11 h-11 rounded-full p-0.5 bg-gradient-to-br from-primary to-secondary">
+              <img
+                src={primaryPhoto?.photo_url || "/placeholder.svg"}
+                alt=""
+                className="w-full h-full rounded-full object-cover border-2 border-background"
+              />
             </div>
-            <div className="absolute -top-20 -right-20 w-60 h-60 bg-white/10 rounded-full blur-3xl" />
-            <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-white/10 rounded-full blur-2xl" />
           </motion.button>
-
-          {/* Stats Row */}
-          <div className="grid grid-cols-2 gap-3">
-            {/* Likes Card */}
-            <motion.button
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.1 }}
-              className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-gold/20 to-amber-500/20 border border-gold/30 text-left"
-              onClick={() => navigate("/likes")}
-              whileTap={{ scale: 0.98 }}
-            >
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 rounded-xl bg-gold/20 flex items-center justify-center">
-                  <Heart className="h-5 w-5 text-gold fill-gold" />
-                </div>
-                <div>
-                  <span className="text-2xl font-bold text-foreground">{likesCount}</span>
-                  <p className="text-xs text-muted-foreground">Likes you</p>
-                </div>
-              </div>
-              {likesCount > 0 && (
-                <p className="text-xs text-gold">See who likes you →</p>
-              )}
-            </motion.button>
-
-            {/* Matches Card */}
-            <motion.button
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.1 }}
-              className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-success/20 to-emerald-500/20 border border-success/30 text-left"
-              onClick={() => navigate("/messages")}
-              whileTap={{ scale: 0.98 }}
-            >
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 rounded-xl bg-success/20 flex items-center justify-center">
-                  <MessageCircle className="h-5 w-5 text-success" />
-                </div>
-                <div>
-                  <span className="text-2xl font-bold text-foreground">{matchCount}</span>
-                  <p className="text-xs text-muted-foreground">Matches</p>
-                </div>
-              </div>
-              {matchCount > 0 && (
-                <p className="text-xs text-success">Start chatting →</p>
-              )}
+          <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+            Meet<span className="text-foreground">&</span>Fvck
+          </h1>
+          <div className="flex items-center gap-2">
+            <motion.button whileTap={{ scale: 0.9 }} onClick={() => navigate("/buy-coins")}
+              className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-500/15 to-yellow-500/10 border border-amber-500/25">
+              <Coins className="h-3.5 w-3.5 text-amber-400" />
+              <span className="text-xs font-bold text-amber-400">{coinBalance}</span>
             </motion.button>
           </div>
+        </div>
 
-          {/* Quick Matches */}
-          {quickMatches.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="bg-card rounded-2xl p-4 border border-border/50"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-semibold text-foreground">New Matches</h3>
-                <Button variant="ghost" size="sm" className="text-primary text-xs" onClick={() => navigate("/messages")}>
-                  View all
-                </Button>
-              </div>
-              <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1">
-                {quickMatches.map((match) => (
-                  <button
-                    key={match.id}
-                    onClick={() => navigate("/messages")}
-                    className="flex-shrink-0 text-center group"
-                  >
-                    <div className="relative">
-                      <div className={`w-16 h-16 rounded-full p-0.5 ${match.isNew ? 'bg-gradient-to-br from-primary to-secondary' : 'bg-border'}`}>
-                        <img
-                          src={match.photo}
-                          alt={match.name}
-                          className="w-full h-full rounded-full object-cover border-2 border-background"
-                        />
-                      </div>
-                      {match.isNew && (
-                        <div className="absolute -top-1 -right-1 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
-                          <Sparkles className="h-3 w-3 text-white" />
-                        </div>
-                      )}
-                    </div>
-                    <p className="text-xs text-foreground mt-2 truncate w-16">{match.name}</p>
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          )}
+        {/* Greeting */}
+        <div className="px-5 pb-4">
+          <p className="text-sm text-muted-foreground">{greeting},</p>
+          <h2 className="text-2xl font-bold text-foreground tracking-tight">{firstName}</h2>
+        </div>
 
-          {/* Watch Live Streams */}
+        {/* For You Hero Card */}
+        <div className="px-5 mb-5">
           <motion.button
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.25 }}
-            className="w-full relative overflow-hidden rounded-2xl p-4 text-left flex items-center gap-4"
-            style={{ background: "var(--gradient-live)" }}
-            onClick={() => navigate("/live")}
             whileTap={{ scale: 0.98 }}
+            onClick={() => navigate("/encounters")}
+            className="relative w-full aspect-[3/4] max-h-[55vh] rounded-3xl overflow-hidden"
           >
-            <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-              <Video className="h-6 w-6 text-white" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-semibold text-white">Watch Live Streams</h3>
-              <p className="text-sm text-white/80">
-                {streams.length > 0 ? `${streams.length} people streaming now` : "See who's live"}
-              </p>
-            </div>
-            {streams.length > 0 && (
-              <span className="px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold">
-                {streams.length} LIVE
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/30 via-muted to-secondary/30" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+            <div className="absolute top-4 left-4">
+              <span className="px-3 py-1 rounded-full text-xs font-bold text-white flex items-center gap-1.5"
+                style={{ background: "var(--gradient-primary)" }}>
+                <Sparkles className="h-3 w-3" /> For You
               </span>
-            )}
-            <ChevronRight className="h-5 w-5 text-white/60" />
+            </div>
+            <div className="absolute bottom-0 left-0 right-0 p-6">
+              <h3 className="text-2xl font-bold text-white mb-1">Start Swiping</h3>
+              <p className="text-white/60 text-sm mb-4">Discover people who match your vibe</p>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full flex items-center justify-center"
+                  style={{ background: "var(--gradient-primary)", boxShadow: "var(--shadow-glow-primary)" }}>
+                  <Heart className="h-6 w-6 text-white" />
+                </div>
+                <span className="text-white/80 text-sm font-medium">Tap to explore →</span>
+              </div>
+            </div>
           </motion.button>
+        </div>
 
-          {/* Explore Card */}
-          <motion.button
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="w-full rounded-2xl p-4 bg-card border border-border/50 text-left flex items-center gap-4"
-            onClick={() => navigate("/explore")}
-            whileTap={{ scale: 0.98 }}
-          >
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-tertiary/20 to-cyan-500/20 flex items-center justify-center">
-              <Users className="h-6 w-6 text-tertiary" />
+
+        {/* New Matches */}
+        {(matches || []).length > 0 && (
+          <section className="mb-5">
+            <div className="flex items-center justify-between px-5 mb-3">
+              <h2 className="text-sm font-bold text-foreground">New Matches</h2>
+              <button onClick={() => navigate("/messages")} className="text-xs text-primary font-medium">See all</button>
+            </div>
+            <div className="flex gap-3 overflow-x-auto px-5 pb-2 scrollbar-hide">
+              {(matches || []).slice(0, 10).map((match: any, i: number) => (
+                <motion.button
+                  key={match.id}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: i * 0.04 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => navigate("/messages")}
+                  className="flex-shrink-0 text-center"
+                >
+                  <div className="relative">
+                    <div className="w-16 h-16 rounded-full p-[2px] bg-gradient-to-br from-primary to-secondary">
+                      <img src={match.photo || "/placeholder.svg"} alt={match.display_name}
+                        className="w-full h-full rounded-full object-cover border-2 border-background" />
+                    </div>
+                    {new Date(match.matched_at).getTime() > Date.now() - 86400000 && (
+                      <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
+                        <Sparkles className="h-2.5 w-2.5 text-white" />
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-foreground mt-1.5 truncate w-16 font-medium">{match.display_name?.split(" ")[0]}</p>
+                </motion.button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Live Now */}
+        {streams.length > 0 && (
+          <section className="mb-5">
+            <div className="flex items-center justify-between px-5 mb-3">
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-bold text-foreground">Live Now</h2>
+                <span className="px-2 py-0.5 rounded-full bg-destructive/20 text-destructive text-[10px] font-bold flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-destructive animate-pulse" />
+                  {streams.length}
+                </span>
+              </div>
+              <button onClick={() => navigate("/live")} className="text-xs text-primary font-medium">View all</button>
+            </div>
+            <div className="flex gap-3 overflow-x-auto px-5 pb-2 scrollbar-hide">
+              {streams.slice(0, 4).map((stream: any) => (
+                <motion.button key={stream.id} whileTap={{ scale: 0.95 }} onClick={() => navigate("/live")}
+                  className="flex-shrink-0 relative w-28 aspect-[3/4] rounded-2xl overflow-hidden bg-muted border border-border/20">
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-muted to-secondary/20" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                  <div className="absolute top-2 left-2 flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-destructive/90">
+                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                    <span className="text-[9px] text-white font-bold">LIVE</span>
+                  </div>
+                  <div className="absolute bottom-2 left-2 right-2">
+                    <p className="text-white text-xs font-medium truncate">{stream.title || "Live Stream"}</p>
+                    <p className="text-white/60 text-[10px] flex items-center gap-0.5">
+                      <Eye className="h-3 w-3" /> {stream.viewer_count || 0}
+                    </p>
+                  </div>
+                </motion.button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Quick Stats */}
+        <div className="px-5 mb-5">
+          <div className="flex gap-2">
+            <motion.button whileTap={{ scale: 0.97 }} onClick={() => navigate("/messages")}
+              className="flex-1 p-3.5 rounded-2xl bg-card border border-border/30 text-center">
+              <span className="text-xl font-bold text-foreground block">{matchCount}</span>
+              <span className="text-[10px] text-muted-foreground">Matches</span>
+            </motion.button>
+            <motion.button whileTap={{ scale: 0.97 }} onClick={() => navigate("/likes")}
+              className="flex-1 p-3.5 rounded-2xl bg-card border border-border/30 text-center">
+              <span className="text-xl font-bold text-foreground block">{likesCount}</span>
+              <span className="text-[10px] text-muted-foreground">Likes</span>
+            </motion.button>
+            <motion.button whileTap={{ scale: 0.97 }} onClick={() => navigate("/buy-coins")}
+              className="flex-1 p-3.5 rounded-2xl bg-card border border-border/30 text-center">
+              <span className="text-xl font-bold text-amber-400 block">{coinBalance}</span>
+              <span className="text-[10px] text-muted-foreground">Coins</span>
+            </motion.button>
+          </div>
+        </div>
+
+        {/* Earn Coins Banner */}
+        <div className="px-5 mb-5">
+          <motion.button whileTap={{ scale: 0.98 }} onClick={() => navigate("/messages")}
+            className="w-full rounded-2xl p-4 text-left flex items-center gap-3 bg-gradient-to-r from-amber-500/10 to-yellow-500/5 border border-amber-500/20">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
+              <TrendingUp className="h-5 w-5 text-white" />
             </div>
             <div className="flex-1">
-              <h3 className="font-semibold text-foreground">Explore Interests</h3>
-              <p className="text-sm text-muted-foreground">Find people by what they love</p>
+              <h3 className="font-bold text-foreground text-sm">Earn Coins Chatting</h3>
+              <p className="text-xs text-muted-foreground">1 coin every 3 messages</p>
             </div>
-            <ChevronRight className="h-5 w-5 text-muted-foreground" />
+            <ChevronRight className="h-4 w-4 text-muted-foreground" />
           </motion.button>
+        </div>
 
-          {/* Boost Card */}
-          <motion.button
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="w-full rounded-2xl p-4 bg-gradient-to-br from-secondary/10 to-purple-500/10 border border-secondary/30 text-left flex items-center gap-4"
-            onClick={() => navigate("/premium")}
-            whileTap={{ scale: 0.98 }}
-          >
-            <div className="w-12 h-12 rounded-xl bg-secondary/20 flex items-center justify-center">
-              <Zap className="h-6 w-6 text-secondary" />
+        {/* Explore & Premium */}
+        <div className="px-5 space-y-2.5 pb-8">
+          <motion.button whileTap={{ scale: 0.98 }} onClick={() => navigate("/explore")}
+            className="w-full rounded-2xl p-4 bg-card border border-border/30 text-left flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-tertiary/15 flex items-center justify-center">
+              <Users className="h-5 w-5 text-tertiary" />
             </div>
             <div className="flex-1">
-              <h3 className="font-semibold text-foreground">Boost Your Profile</h3>
-              <p className="text-sm text-muted-foreground">Get 10x more views for 30 min</p>
+              <h3 className="font-semibold text-foreground text-sm">Explore Interests</h3>
+              <p className="text-xs text-muted-foreground">Find people by what they love</p>
             </div>
-            <span className="text-xs font-semibold text-secondary bg-secondary/20 px-3 py-1 rounded-full">
-              Upgrade
-            </span>
+            <ChevronRight className="h-4 w-4 text-muted-foreground" />
+          </motion.button>
+
+          <motion.button whileTap={{ scale: 0.98 }} onClick={() => navigate("/premium")}
+            className="w-full rounded-2xl p-4 bg-gradient-to-r from-secondary/10 to-primary/10 border border-secondary/20 text-left flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-secondary/15 flex items-center justify-center">
+              <Crown className="h-5 w-5 text-secondary" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-semibold text-foreground text-sm">Go Premium</h3>
+              <p className="text-xs text-muted-foreground">Unlimited likes, see who likes you</p>
+            </div>
+            <span className="text-xs font-bold text-secondary bg-secondary/15 px-3 py-1 rounded-full">Upgrade</span>
           </motion.button>
         </div>
       </div>

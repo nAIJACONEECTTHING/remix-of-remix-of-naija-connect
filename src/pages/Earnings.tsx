@@ -12,16 +12,16 @@ import { useNavigate } from "react-router-dom";
 import { useCredits, useTransactions, useWithdrawals, useRequestWithdrawal, usePendingWithdrawalTotal } from "@/hooks/useEarnings";
 import { useToast } from "@/hooks/use-toast";
 
-const CONVERSION_RATE = 0.01; // 1 coin = $0.01 USD
-const MIN_WITHDRAWAL = 1000; // Minimum 1000 coins = $10
+const CONVERSION_RATE = 1.50; // 1 coin = $1.50 USD
+const MIN_WITHDRAWAL = 0; // No minimum withdrawal
 
 const earningOpportunities = [
-  { icon: Heart, title: "Get Likes", description: "Earn 5 coins per like", coins: 5, color: "text-rose-500", bg: "bg-rose-500/10", route: "/discover" },
-  { icon: Users, title: "Match", description: "Earn 20 coins per match", coins: 20, color: "text-green-500", bg: "bg-green-500/10", route: "/discover" },
-  { icon: MessageCircle, title: "Messages", description: "Earn 1 coin per message", coins: 1, color: "text-blue-500", bg: "bg-blue-500/10", route: "/messages" },
-  { icon: Gift, title: "Receive Gifts", description: "Earn coins from stream gifts", coins: null, color: "text-purple-500", bg: "bg-purple-500/10", route: "/live" },
-  { icon: Video, title: "Go Live", description: "Earn 70% of all gifts received", coins: null, color: "text-red-500", bg: "bg-red-500/10", route: "/live" },
-  { icon: Star, title: "Daily Streak", description: "Earn bonus for daily logins", coins: 50, color: "text-amber-500", bg: "bg-amber-500/10", route: "/discover" },
+  { icon: MessageCircle, title: "Chat & Earn", description: "Earn 1 coin per 5 messages ($0.30/msg)", coins: 1, color: "text-blue-500", bg: "bg-blue-500/10", route: "/messages" },
+  { icon: Video, title: "Go Live", description: "Earn 2 coins per 5 mins streaming", coins: 2, color: "text-red-500", bg: "bg-red-500/10", route: "/live" },
+  { icon: Gift, title: "Receive Gifts", description: "Earn 80% of gift value", coins: null, color: "text-purple-500", bg: "bg-purple-500/10", route: "/live" },
+  { icon: Users, title: "Refer Friends", description: "Earn 10 coins per referral ($15)", coins: 10, color: "text-green-500", bg: "bg-green-500/10", route: "/profile" },
+  { icon: Heart, title: "Get Likes", description: "Earn 1 coin per like received", coins: 1, color: "text-rose-500", bg: "bg-rose-500/10", route: "/discover" },
+  { icon: Star, title: "Daily Login", description: "Earn 2 coins daily ($3/day)", coins: 2, color: "text-amber-500", bg: "bg-amber-500/10", route: "/discover" },
 ];
 
 const paymentMethods = [
@@ -62,11 +62,11 @@ const Earnings = () => {
   };
 
   const handleWithdraw = () => {
-    const amount = parseInt(withdrawAmount);
-    if (isNaN(amount) || amount < MIN_WITHDRAWAL) {
+    const amount = parseFloat(withdrawAmount);
+    if (isNaN(amount) || amount <= 0) {
       toast({
         title: "Invalid amount",
-        description: `Minimum withdrawal is ${MIN_WITHDRAWAL} coins ($${(MIN_WITHDRAWAL * CONVERSION_RATE).toFixed(2)})`,
+        description: "Please enter a valid coin amount to withdraw",
         variant: "destructive",
       });
       return;
@@ -357,7 +357,7 @@ const Earnings = () => {
                     <div className="text-center py-12 text-muted-foreground">
                       <Wallet className="h-12 w-12 mx-auto mb-3 opacity-30" />
                       <p>No withdrawals yet</p>
-                      <p className="text-sm">Earn at least {MIN_WITHDRAWAL} coins to withdraw</p>
+                      <p className="text-sm">Start earning to make your first withdrawal</p>
                     </div>
                   ) : (
                     <div className="space-y-2">
