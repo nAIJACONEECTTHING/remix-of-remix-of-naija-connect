@@ -128,17 +128,6 @@ const Earnings = () => {
         <h1 className="text-xl font-bold text-foreground">Earnings</h1>
       </header>
 
-      {/* Sticky Withdraw Button above nav */}
-      <div className="fixed bottom-20 left-0 right-0 z-40 px-4 pb-3" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 0.75rem)" }}>
-        <Button
-          className="w-full h-12 shadow-lg"
-          style={{ background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))" }}
-          onClick={() => setShowWithdrawModal(true)}
-        >
-          <Wallet className="h-5 w-5 mr-2 text-white" />
-          <span className="text-white font-semibold">Withdraw Earnings</span>
-        </Button>
-      </div>
 
       <div className="flex-1 overflow-y-auto pb-40">
         {isLoading ? (
