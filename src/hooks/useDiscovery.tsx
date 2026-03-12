@@ -72,9 +72,38 @@ export const useDiscoveryProfiles = (showAlreadySwiped: boolean = false) => {
       const { data: profiles, error } = await query.limit(100);
       if (error) throw error;
 
-      const filteredProfiles = (profiles || []).filter(
-        (p: any) => !blocked.includes(p.user_id) && (showAlreadySwiped || !alreadySwiped.includes(p.user_id))
-      );
+      // Calculate distance between two lat/lng points (Haversine)
+      const calcDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLng = (lng2 - lng1) * Math.PI / 180;
+        const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLng/2)**2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      };
+
+      const myAge = myProfile.date_of_birth ? Math.floor((Date.now() - new Date(myProfile.date_of_birth).getTime()) / (365.25 * 24 * 60 * 60 * 1000)) : null;
+
+      const filteredProfiles = (profiles || []).filter((p: any) => {
+        if (blocked.includes(p.user_id)) return false;
+        if (!showAlreadySwiped && alreadySwiped.includes(p.user_id)) return false;
+
+        // Age preference filtering
+        if (p.date_of_birth) {
+          const theirAge = Math.floor((Date.now() - new Date(p.date_of_birth).getTime()) / (365.25 * 24 * 60 * 60 * 1000));
+          const minAge = myProfile.min_age_preference || 18;
+          const maxAge = myProfile.max_age_preference || 50;
+          if (theirAge < minAge || theirAge > maxAge) return false;
+        }
+
+        // Distance filtering
+        if (myProfile.location_lat && myProfile.location_lng && p.location_lat && p.location_lng) {
+          const dist = calcDistance(myProfile.location_lat, myProfile.location_lng, p.location_lat, p.location_lng);
+          const maxDist = myProfile.max_distance_km || 50;
+          if (dist > maxDist) return false;
+        }
+
+        return true;
+      });
 
       // Get my interests for scoring
       const { data: myInterests } = await supabase

@@ -128,19 +128,8 @@ const Earnings = () => {
         <h1 className="text-xl font-bold text-foreground">Earnings</h1>
       </header>
 
-      {/* Sticky Withdraw Button above nav */}
-      <div className="fixed bottom-20 left-0 right-0 z-40 px-4 pb-3" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 0.75rem)" }}>
-        <Button
-          className="w-full h-12 shadow-lg"
-          style={{ background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))" }}
-          onClick={() => setShowWithdrawModal(true)}
-        >
-          <Wallet className="h-5 w-5 mr-2 text-white" />
-          <span className="text-white font-semibold">Withdraw Earnings</span>
-        </Button>
-      </div>
 
-      <div className="flex-1 overflow-y-auto pb-40">
+      <div className="flex-1 overflow-y-auto pb-24">
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -169,18 +158,18 @@ const Earnings = () => {
                     ≈ ${usdBalance} USD
                   </div>
 
-                  <div className="flex gap-3 mt-6">
+                  <div className="flex gap-3 mt-4">
                     <Button 
                       variant="secondary" 
-                      className="flex-1 bg-white/20 hover:bg-white/30 text-white border-0"
+                      className="flex-1 bg-white/20 hover:bg-white/30 text-white border-0 h-12 text-base font-bold"
                       onClick={() => setShowWithdrawModal(true)}
                     >
-                      <Wallet className="h-4 w-4 mr-2" />
+                      <Wallet className="h-5 w-5 mr-2" />
                       Withdraw
                     </Button>
                     <Button 
                       variant="secondary"
-                      className="flex-1 bg-white/20 hover:bg-white/30 text-white border-0"
+                      className="flex-1 bg-white/20 hover:bg-white/30 text-white border-0 h-12"
                       onClick={() => setActiveTab("history")}
                     >
                       <TrendingUp className="h-4 w-4 mr-2" />
