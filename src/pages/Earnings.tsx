@@ -158,18 +158,18 @@ const Earnings = () => {
                     ≈ ${usdBalance} USD
                   </div>
 
-                  <div className="flex gap-3 mt-6">
+                  <div className="flex gap-3 mt-4">
                     <Button 
                       variant="secondary" 
-                      className="flex-1 bg-white/20 hover:bg-white/30 text-white border-0"
+                      className="flex-1 bg-white/20 hover:bg-white/30 text-white border-0 h-12 text-base font-bold"
                       onClick={() => setShowWithdrawModal(true)}
                     >
-                      <Wallet className="h-4 w-4 mr-2" />
+                      <Wallet className="h-5 w-5 mr-2" />
                       Withdraw
                     </Button>
                     <Button 
                       variant="secondary"
-                      className="flex-1 bg-white/20 hover:bg-white/30 text-white border-0"
+                      className="flex-1 bg-white/20 hover:bg-white/30 text-white border-0 h-12"
                       onClick={() => setActiveTab("history")}
                     >
                       <TrendingUp className="h-4 w-4 mr-2" />

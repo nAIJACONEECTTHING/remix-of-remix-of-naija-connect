@@ -7,7 +7,9 @@ import { BottomNav } from "@/components/BottomNav";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ProtectedRoute, AuthRoute } from "@/components/ProtectedRoute";
 import { GlobalCallListener } from "@/components/GlobalCallListener";
+import { BugReportButton } from "@/components/BugReportButton";
 import { usePresence } from "@/hooks/usePresence";
+import { useGeolocation } from "@/hooks/useGeolocation";
 import { AnimatePresence } from "framer-motion";
 import { AnimatedPage } from "@/components/AnimatedPage";
 
@@ -50,6 +52,7 @@ const queryClient = new QueryClient();
 
 function PresenceTracker() {
   usePresence();
+  useGeolocation();
   return null;
 }
 
@@ -113,6 +116,7 @@ const App = () => (
           <div className="bg-background" style={{ minHeight: "100dvh" }}>
             <AnimatedRoutes />
             <BottomNav />
+            <BugReportButton />
           </div>
         </BrowserRouter>
       </TooltipProvider>

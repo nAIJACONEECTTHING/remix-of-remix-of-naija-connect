@@ -540,6 +540,33 @@ const Admin = () => {
           </motion.div>
         )}
 
+        {/* Bug Reports */}
+        {activeTab === "bugs" && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="bg-card border border-border rounded-2xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-muted/50"><tr><th className="text-left p-4 text-sm font-medium text-muted-foreground">Description</th><th className="text-left p-4 text-sm font-medium text-muted-foreground">Page</th><th className="text-left p-4 text-sm font-medium text-muted-foreground">Severity</th><th className="text-left p-4 text-sm font-medium text-muted-foreground">Status</th><th className="text-left p-4 text-sm font-medium text-muted-foreground">Actions</th></tr></thead>
+                  <tbody>
+                    {bugReports?.map((bug: any) => (
+                      <tr key={bug.id} className="border-t border-border hover:bg-muted/30">
+                        <td className="p-4 text-sm text-foreground max-w-xs truncate">{bug.description}</td>
+                        <td className="p-4 text-sm text-muted-foreground">{bug.page_url}</td>
+                        <td className="p-4"><span className={`px-2 py-1 rounded-full text-xs ${bug.severity === "high" ? "bg-destructive/20 text-destructive" : bug.severity === "medium" ? "bg-amber-500/20 text-amber-400" : "bg-blue-500/20 text-blue-400"}`}>{bug.severity}</span></td>
+                        <td className="p-4"><span className={`px-2 py-1 rounded-full text-xs ${bug.status === "open" ? "bg-amber-500/20 text-amber-400" : bug.status === "fixed" ? "bg-success/20 text-success" : "bg-muted text-muted-foreground"}`}>{bug.status}</span></td>
+                        <td className="p-4"><div className="flex items-center gap-2">
+                          {bug.status === "open" && <><Button variant="ghost" size="sm" onClick={() => handleBugAction(bug.id, "in_progress")}><Eye className="h-4 w-4 mr-1" />Review</Button><Button variant="ghost" size="sm" onClick={() => handleBugAction(bug.id, "fixed")}><CheckCircle className="h-4 w-4 mr-1" />Fixed</Button></>}
+                        </div></td>
+                      </tr>
+                    ))}
+                    {(!bugReports || bugReports.length === 0) && <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">No bug reports</td></tr>}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
         {/* Analytics */}
         {activeTab === "analytics" && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">

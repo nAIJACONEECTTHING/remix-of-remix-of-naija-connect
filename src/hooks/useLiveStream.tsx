@@ -200,6 +200,19 @@ export const useLiveStream = (streamId?: string) => {
     setStream(null);
   }, [streamId]);
 
+  // Auto-end stream on browser close (host only)
+  useEffect(() => {
+    if (!streamId || !user || stream?.host_id !== user.id) return;
+    const handleUnload = () => {
+      navigator.sendBeacon?.(
+        `https://qbvihwwenwpikxxbezmm.supabase.co/rest/v1/live_streams?id=eq.${streamId}`,
+        JSON.stringify({ status: "ended", ended_at: new Date().toISOString() })
+      );
+    };
+    window.addEventListener("beforeunload", handleUnload);
+    return () => window.removeEventListener("beforeunload", handleUnload);
+  }, [streamId, user, stream?.host_id]);
+
   // Send a gift
   const sendGift = useCallback(async (giftType: string, creditValue: number) => {
     if (!user || !streamId) return false;
