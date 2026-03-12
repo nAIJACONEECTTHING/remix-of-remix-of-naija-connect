@@ -129,6 +129,23 @@ const Admin = () => {
     enabled: activeTab === "announcements",
   });
 
+  // Bug reports
+  const { data: bugReports } = useQuery({
+    queryKey: ["admin-bugs"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("bug_reports" as any).select("*").order("created_at", { ascending: false }).limit(100);
+      if (error) throw error;
+      return data as any[];
+    },
+    enabled: activeTab === "bugs",
+  });
+
+  const handleBugAction = async (id: string, status: string) => {
+    await supabase.from("bug_reports" as any).update({ status } as any).eq("id", id);
+    queryClient.invalidateQueries({ queryKey: ["admin-bugs"] });
+    toast({ title: `Bug marked as ${status}` });
+  };
+
   // Analytics
   const { data: analyticsData } = useQuery({
     queryKey: ["admin-analytics"],
