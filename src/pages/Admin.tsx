@@ -14,7 +14,7 @@ import { format } from "date-fns";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from "recharts";
 import { useAuth } from "@/hooks/useAuth";
 
-type TabType = "overview" | "users" | "reports" | "moderation" | "revenue" | "verification" | "streams" | "announcements" | "analytics";
+type TabType = "overview" | "users" | "reports" | "moderation" | "revenue" | "verification" | "streams" | "announcements" | "analytics" | "bugs";
 
 const Admin = () => {
   const { toast } = useToast();
