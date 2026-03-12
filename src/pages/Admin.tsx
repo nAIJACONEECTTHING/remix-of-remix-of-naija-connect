@@ -262,6 +262,7 @@ const Admin = () => {
     { id: "moderation" as TabType, label: "Moderation", icon: Shield },
     { id: "announcements" as TabType, label: "Announcements", icon: Megaphone },
     { id: "analytics" as TabType, label: "Analytics", icon: BarChart3 },
+    { id: "bugs" as TabType, label: "Bugs", icon: AlertTriangle },
   ];
 
   return (
