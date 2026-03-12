@@ -280,53 +280,48 @@ export const useLiveStreams = () => {
   const [streams, setStreams] = useState<(LiveStream & { hostProfile?: { display_name: string; } })[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchStreams = async () => {
-      const { data, error } = await supabase
-        .from("live_streams")
-        .select("*")
-        .eq("status", "live")
-        .order("viewer_count", { ascending: false });
+  const fetchStreams = useCallback(async () => {
+    const { data, error } = await supabase
+      .from("live_streams")
+      .select("*")
+      .eq("status", "live")
+      .order("viewer_count", { ascending: false });
 
-      if (error) {
-        console.error("Error fetching streams:", error);
-      } else {
-        // Fetch host profiles separately
-        const streamData = data || [];
-        const hostIds = [...new Set(streamData.map(s => s.host_id))];
-        const { data: profiles } = await supabase.from("profiles").select("user_id, display_name").in("user_id", hostIds.length > 0 ? hostIds : ["none"]);
-        const profileMap = new Map((profiles || []).map(p => [p.user_id, p]));
-        const transformedStreams = streamData.map(stream => ({
-          ...stream,
-          hostProfile: profileMap.get(stream.host_id) ? { display_name: profileMap.get(stream.host_id)!.display_name } : undefined,
-        }));
-        setStreams(transformedStreams);
-      }
-      setIsLoading(false);
-    };
-
-    fetchStreams();
-
-    // Subscribe to new streams
-    const channel = supabase
-      .channel("live-streams")
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "live_streams",
-        },
-        () => {
-          fetchStreams();
+    if (error) {
+      console.error("Error fetching streams:", error);
+    } else {
+      const streamData = (data || []).filter(s => {
+        // Filter out stale streams (older than 12 hours)
+        if (s.started_at) {
+          const age = Date.now() - new Date(s.started_at).getTime();
+          if (age > 12 * 60 * 60 * 1000) return false;
         }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+        return true;
+      });
+      const hostIds = [...new Set(streamData.map(s => s.host_id))];
+      const { data: profiles } = await supabase.from("profiles").select("user_id, display_name").in("user_id", hostIds.length > 0 ? hostIds : ["none"]);
+      const profileMap = new Map((profiles || []).map(p => [p.user_id, p]));
+      const transformedStreams = streamData.map(stream => ({
+        ...stream,
+        hostProfile: profileMap.get(stream.host_id) ? { display_name: profileMap.get(stream.host_id)!.display_name } : undefined,
+      }));
+      setStreams(transformedStreams);
+    }
+    setIsLoading(false);
   }, []);
 
-  return { streams, isLoading };
+  useEffect(() => {
+    fetchStreams();
+
+    const channel = supabase
+      .channel("live-streams")
+      .on("postgres_changes", { event: "*", schema: "public", table: "live_streams" }, () => {
+        fetchStreams();
+      })
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, [fetchStreams]);
+
+  return { streams, isLoading, refetch: fetchStreams };
 };
