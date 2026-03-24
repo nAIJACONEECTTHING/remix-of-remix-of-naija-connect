@@ -214,7 +214,7 @@ const DiscoverySettings = () => {
         </motion.section>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 p-4 bg-background border-t border-border">
+      <div className="fixed bottom-20 left-0 right-0 p-4 bg-background/90 backdrop-blur-xl border-t border-border z-40">
         <Button variant="hero" size="xl" className="w-full" onClick={handleSave} disabled={updateProfile.isPending}>
           {updateProfile.isPending ? <><Loader2 className="h-5 w-5 animate-spin mr-2" />Saving...</> : "Save Preferences"}
         </Button>

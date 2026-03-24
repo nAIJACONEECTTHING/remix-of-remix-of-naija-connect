@@ -232,6 +232,30 @@
   }
 
   /* ============================================
+     GLASS-MORPHISM
+     ============================================ */
+  .glass {
+    background: hsl(var(--card) / 0.6);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid hsl(var(--border) / 0.5);
+  }
+
+  .glass-heavy {
+    background: hsl(var(--card) / 0.8);
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+    border: 1px solid hsl(var(--border) / 0.3);
+  }
+
+  .glass-light {
+    background: hsla(0, 0%, 100%, 0.05);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid hsla(0, 0%, 100%, 0.08);
+  }
+
+  /* ============================================
      CARD STYLES
      ============================================ */
   .glass-card {
@@ -243,13 +267,24 @@
     box-shadow: var(--shadow-md);
   }
 
+  .card-hover {
+    @apply transition-all duration-200;
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .card-hover:active {
+    transform: scale(0.98);
+  }
+
   /* ============================================
      SWIPE CARDS
      ============================================ */
   .swipe-card {
     @apply absolute overflow-hidden;
-    border-radius: 20px;
-    box-shadow: var(--shadow-lg);
+    border-radius: 24px;
+    box-shadow: 0 20px 60px hsla(0, 0%, 0%, 0.6), 0 0 40px hsla(270, 80%, 55%, 0.1);
     transform-origin: bottom center;
   }
 
@@ -270,29 +305,32 @@
   }
 
   .swipe-stamp {
-    @apply absolute px-4 py-2 rounded-lg border-4 text-2xl font-bold uppercase;
+    @apply absolute px-5 py-2.5 rounded-xl border-[5px] text-3xl font-black uppercase tracking-wider;
     backdrop-filter: blur(8px);
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
   }
   .swipe-stamp-like {
-    @apply border-success text-success top-20 right-8 rotate-12;
-    background: hsla(160, 70%, 45%, 0.2);
+    @apply border-success text-success top-16 right-6;
+    transform: rotate(15deg);
+    background: hsla(160, 70%, 45%, 0.15);
   }
   .swipe-stamp-nope {
-    @apply border-destructive text-destructive top-20 left-8 -rotate-12;
-    background: hsla(0, 72%, 55%, 0.2);
+    @apply border-destructive text-destructive top-16 left-6;
+    transform: rotate(-15deg);
+    background: hsla(0, 72%, 55%, 0.15);
   }
   .swipe-stamp-superlike {
-    @apply border-tertiary text-tertiary top-20 left-1/2 -translate-x-1/2;
-    background: hsla(185, 80%, 50%, 0.2);
+    @apply border-tertiary text-tertiary top-16 left-1/2 -translate-x-1/2;
+    background: hsla(185, 80%, 50%, 0.15);
   }
 
   .photo-indicator {
-    @apply h-1 flex-1 rounded-full transition-colors duration-200;
-    background: hsla(0, 0%, 100%, 0.3);
+    @apply h-[3px] flex-1 rounded-full transition-all duration-300;
+    background: hsla(0, 0%, 100%, 0.25);
   }
   .photo-indicator-active {
     background: white;
-    box-shadow: 0 0 8px rgba(255,255,255,0.8);
+    box-shadow: 0 0 12px rgba(255,255,255,0.9);
   }
 
   /* ============================================
@@ -305,11 +343,11 @@
     border: 2px solid hsl(var(--border));
   }
   .fab:hover:not(:disabled) {
-    transform: scale(1.05);
+    transform: scale(1.08);
     box-shadow: var(--shadow-glow-sm);
   }
   .fab:active {
-    transform: scale(0.92);
+    transform: scale(0.9);
   }
   .fab:disabled {
     @apply opacity-40 cursor-not-allowed;
@@ -477,6 +515,22 @@
     animation: shimmer 1.5s infinite;
   }
 
+  @keyframes shimmer-glow {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+  .shimmer-glow {
+    animation: shimmer-glow 2s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+
   @keyframes confetti-fall {
     0% { opacity: 1; transform: translateY(-100vh) rotate(0deg); }
     100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
@@ -526,6 +580,15 @@
   .animate-ring {
     animation: ring-animation 1.5s ease-out infinite;
   }
+
+  @keyframes gradient-shift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  .animate-gradient {
+    background-size: 200% 200%;
+    animation: gradient-shift 4s ease infinite;
+  }
 }
 
 @layer utilities {
@@ -565,5 +628,9 @@
 
   .glow-gold {
     box-shadow: var(--shadow-glow-gold);
+  }
+
+  .glow-secondary {
+    box-shadow: var(--shadow-glow-secondary);
   }
 }
