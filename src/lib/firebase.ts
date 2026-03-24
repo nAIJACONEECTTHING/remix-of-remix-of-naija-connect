@@ -3,9 +3,9 @@
 
 export const FIREBASE_CONFIG = {
   apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "linkup-dating.firebaseapp.com",
-  projectId: "linkup-dating",
-  storageBucket: "linkup-dating.appspot.com",
+  authDomain: "meetandfvck.firebaseapp.com",
+  projectId: "meetandfvck",
+  storageBucket: "meetandfvck.appspot.com",
   messagingSenderId: "YOUR_SENDER_ID",
   appId: "YOUR_APP_ID",
   measurementId: "YOUR_MEASUREMENT_ID"

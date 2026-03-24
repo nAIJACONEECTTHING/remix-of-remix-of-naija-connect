@@ -19,7 +19,7 @@ const PrivacyPolicy = () => {
         <div className="max-w-2xl mx-auto space-y-6">
           <div className="p-4 rounded-xl bg-primary/10 border border-primary/30">
             <p className="text-sm text-foreground">
-              <strong>NDPA Compliant:</strong> LinkUp is fully compliant with the Nigeria Data 
+              <strong>NDPA Compliant:</strong> Meet&Fvck is fully compliant with the Nigeria Data 
               Protection Act (NDPA) 2023. Your privacy and data security are our top priorities.
             </p>
           </div>
@@ -143,7 +143,7 @@ const PrivacyPolicy = () => {
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-foreground">9. Children's Privacy</h2>
             <p className="text-muted-foreground leading-relaxed">
-              LinkUp is strictly for users 18 years and older. We do not knowingly collect 
+              Meet&Fvck is strictly for users 18 years and older. We do not knowingly collect 
               data from minors. If we discover a user is under 18, their account will be 
               immediately terminated.
             </p>
@@ -153,7 +153,7 @@ const PrivacyPolicy = () => {
             <h2 className="text-xl font-bold text-foreground">10. Changes to This Policy</h2>
             <p className="text-muted-foreground leading-relaxed">
               We may update this policy periodically. We will notify you of significant 
-              changes through the app or email. Continued use of LinkUp after changes 
+              changes through the app or email. Continued use of Meet&Fvck after changes 
               constitutes acceptance of the updated policy.
             </p>
           </section>
@@ -163,9 +163,9 @@ const PrivacyPolicy = () => {
             <p className="text-muted-foreground leading-relaxed">
               For privacy-related questions or to exercise your rights:
             </p>
-            <p className="text-primary font-medium">privacy@linkup.ng</p>
+            <p className="text-primary font-medium">privacy@meetandfvck.com</p>
             <p className="text-muted-foreground leading-relaxed mt-2">
-              Data Protection Officer: dpo@linkup.ng
+              Data Protection Officer: dpo@meetandfvck.com
             </p>
           </section>
         </div>
