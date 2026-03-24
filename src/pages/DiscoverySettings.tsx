@@ -104,7 +104,7 @@ const DiscoverySettings = () => {
   if (isLoading) return <div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
 
   return (
-    <div className="min-h-screen flex flex-col bg-background pb-24">
+    <div className="min-h-screen flex flex-col bg-background pb-32">
       <header className="px-4 py-4 pt-safe flex items-center gap-4 border-b border-border">
         <Button variant="ghost" size="icon-sm" onClick={() => navigate(-1)}><ChevronLeft className="h-5 w-5" /></Button>
         <h1 className="font-display text-lg font-bold text-foreground flex-1">Discovery Settings</h1>
