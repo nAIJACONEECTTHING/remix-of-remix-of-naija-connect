@@ -8,7 +8,7 @@ const navItems = [
   { path: "/discover", icon: Home, label: "Home" },
   { path: "/explore", icon: Compass, label: "Explore" },
   { path: "/live", icon: Radio, label: "Live", isLive: true },
-  { path: "/messages", icon: MessageCircle, label: "Messages" },
+  { path: "/messages", icon: MessageCircle, label: "Chats" },
   { path: "/profile", icon: User, label: "Profile" },
 ];
 
@@ -25,9 +25,9 @@ export function BottomNav() {
   const hasActiveStreams = streams.length > 0;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background border-t border-border/20"
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-2xl border-t border-border/15"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-      <div className="flex items-center justify-around h-16 max-w-lg mx-auto">
+      <div className="flex items-center justify-around h-14 max-w-lg mx-auto">
         {navItems.map(item => {
           const isActive = location.pathname === item.path;
           const Icon = item.icon;
@@ -37,37 +37,26 @@ export function BottomNav() {
           return (
             <motion.button key={item.path} onClick={() => navigate(item.path)}
               className="relative flex flex-col items-center justify-center flex-1 h-full"
-              whileTap={{ scale: 0.9 }}>
+              whileTap={{ scale: 0.85 }}>
               <div className="relative">
-                {isActive && (
-                  <motion.div layoutId="nav-indicator"
-                    className="absolute -inset-3 rounded-xl bg-primary/10"
-                    transition={{ type: "spring", bounce: 0.15, duration: 0.5 }} />
-                )}
+                <Icon className={`h-5 w-5 transition-colors duration-200 ${isActive ? "text-primary" : "text-muted-foreground/60"}`}
+                  strokeWidth={isActive ? 2.5 : 1.8} />
 
-                <Icon className={`relative z-10 h-[22px] w-[22px] transition-colors duration-200 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
-
-                {/* Live pulsing dot */}
                 {isLiveTab && hasActiveStreams && (
-                  <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-destructive z-20">
+                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-destructive">
                     <span className="absolute inset-0 rounded-full bg-destructive animate-ping" />
                   </span>
                 )}
 
                 {isMessages && likesCount > 0 && (
-                  <span className="absolute -top-1 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center z-20">
+                  <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[9px] font-bold flex items-center justify-center">
                     {likesCount > 99 ? "99+" : likesCount}
                   </span>
                 )}
               </div>
-              <span className={`mt-1 text-[10px] font-medium transition-colors duration-200 ${isActive ? "text-primary" : "text-muted-foreground"}`}>
+              <span className={`mt-0.5 text-[9px] font-medium transition-colors duration-200 ${isActive ? "text-primary" : "text-muted-foreground/50"}`}>
                 {item.label}
               </span>
-              {/* Active dot indicator */}
-              {isActive && (
-                <motion.div layoutId="nav-dot" className="absolute bottom-1.5 w-1 h-1 rounded-full bg-primary"
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.4 }} />
-              )}
             </motion.button>
           );
         })}

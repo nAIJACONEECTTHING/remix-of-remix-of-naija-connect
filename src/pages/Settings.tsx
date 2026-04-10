@@ -63,7 +63,7 @@ const SettingItem = ({
 }: SettingItemProps) => {
   const content = (
     <>
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+      <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${
         danger ? "bg-destructive/10" : isPremium ? "bg-secondary/10" : "bg-muted"
       }`}>
         <Icon className={`h-5 w-5 ${
@@ -225,7 +225,7 @@ const Settings = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background pb-32">
+    <div className="min-h-screen flex flex-col bg-background pb-28">
       {/* Header */}
       <header className="px-4 py-4 pt-safe flex items-center gap-4 border-b border-border">
         <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
