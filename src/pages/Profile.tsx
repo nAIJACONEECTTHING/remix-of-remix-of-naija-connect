@@ -2,27 +2,16 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  Settings, Crown, Loader2, Star, Coins, Edit, Share2, Heart,
+  Settings, Crown, Loader2, Coins, Edit, Heart,
   LogOut, ChevronRight, MapPin, Briefcase, GraduationCap, Sparkles,
-  Camera, Shield, TrendingUp, Wallet, Languages, Dog, Wine,
-  Dumbbell, Eye
+  Camera, Shield, Eye, Wallet, Check
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile, useUserPhotos, useUserInterests, useInterests } from "@/hooks/useProfile";
 import { useRealTimeProfile } from "@/hooks/useRealTimeProfile";
 import { useCredits } from "@/hooks/useCredits";
 import { useMatches, useLikes } from "@/hooks/useDiscovery";
-
-const LIFESTYLE_ICONS: Record<string, any> = {
-  zodiac: Sparkles,
-  languages: Languages,
-  pets: Dog,
-  smoking: Eye,
-  drinking: Wine,
-  workout: Dumbbell,
-};
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -59,216 +48,186 @@ const Profile = () => {
     const birthDate = new Date(dob);
     const today = new Date();
     let age = today.getFullYear() - birthDate.getFullYear();
-    const monthDiff = today.getMonth() - birthDate.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) age--;
+    const m = today.getMonth() - birthDate.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
     return age;
   };
 
   if (profileLoading) {
     return (
       <div className="page-container items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <div className="w-10 h-10 rounded-full border-2 border-muted border-t-primary animate-spin" />
       </div>
     );
   }
 
   if (!profile) {
     return (
-      <div className="page-container items-center justify-center px-4 text-center">
-        <h2 className="font-display text-xl font-bold text-foreground mb-2">Profile not found</h2>
-        <p className="text-muted-foreground mb-4">Please complete your profile setup.</p>
-        <Button onClick={() => navigate("/onboarding")}>Set Up Profile</Button>
+      <div className="page-container items-center justify-center px-6 text-center">
+        {/* Empty profile SVG */}
+        <svg width="100" height="100" viewBox="0 0 100 100" fill="none" className="mb-6 opacity-50">
+          <circle cx="50" cy="36" r="16" stroke="hsl(var(--muted-foreground))" strokeWidth="1.5" fill="none" />
+          <path d="M22 82c0-15.464 12.536-28 28-28s28 12.536 28 28" stroke="hsl(var(--muted-foreground))" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          <path d="M70 20l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="hsl(var(--primary) / 0.3)" />
+        </svg>
+        <h2 className="text-lg font-semibold text-foreground mb-1">Set up your profile</h2>
+        <p className="text-sm text-muted-foreground/60 mb-5">Complete your profile to start matching</p>
+        <button onClick={() => navigate("/onboarding")} className="px-6 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-medium">
+          Get Started
+        </button>
       </div>
     );
   }
 
   const primaryPhoto = photos?.find(p => p.is_primary) || photos?.[0];
-  const otherPhotos = photos?.filter(p => p.id !== primaryPhoto?.id) || [];
   const allPhotos = photos || [];
   const age = calculateAge(profile.date_of_birth);
   const matchCount = matches?.length || 0;
   const likesCount = likesData?.count || 0;
-  const lifestyle = (profile as any).lifestyle || {};
-  const lifestyleEntries = Object.entries(lifestyle).filter(([, v]) => v);
+
+  const statItems = [
+    { label: "Coins", value: coinBalance, icon: Coins, color: "text-amber-400", action: () => navigate("/buy-coins") },
+    { label: "Likes", value: likesCount, icon: Heart, color: "text-primary", action: () => navigate("/likes") },
+    { label: "Matches", value: matchCount, icon: Sparkles, color: "text-secondary", action: () => navigate("/messages") },
+    { label: "Views", value: stats?.profileViews || 0, icon: Eye, color: "text-tertiary", action: () => {} },
+  ];
 
   return (
     <div className="page-container bg-background">
-      <div className="flex-1 overflow-y-auto">
-        {/* Hero Banner - Full bleed */}
-        <div className="relative h-[50vh] min-h-[360px]">
+      <div className="flex-1 overflow-y-auto pb-28">
+        {/* Hero — Cleaner, lighter overlay */}
+        <div className="relative h-[44vh] min-h-[320px]">
           <img
             src={primaryPhoto?.photo_url || "/placeholder.svg"}
             alt={profile.display_name}
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+          {/* Lighter gradient */}
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
 
-          {/* Top actions */}
-          <div className="absolute top-0 left-0 right-0 flex items-center justify-between p-4" style={{ paddingTop: "calc(env(safe-area-inset-top) + 16px)" }}>
-            <Button variant="ghost" size="icon" className="w-10 h-10 rounded-full bg-black/30 backdrop-blur-sm text-white" onClick={() => navigate("/settings")}>
-              <Settings className="h-5 w-5" />
-            </Button>
-            <Button variant="ghost" size="icon" className="w-10 h-10 rounded-full bg-black/30 backdrop-blur-sm text-white" onClick={() => navigate("/premium")}>
-              <Crown className="h-5 w-5" />
-            </Button>
+          {/* Top Buttons — thinner, glass */}
+          <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-5" style={{ paddingTop: "calc(env(safe-area-inset-top) + 12px)" }}>
+            <motion.button whileTap={{ scale: 0.9 }} onClick={() => navigate("/settings")}
+              className="w-9 h-9 rounded-full flex items-center justify-center bg-black/20 backdrop-blur-md">
+              <Settings className="h-[18px] w-[18px] text-white/90" strokeWidth={1.5} />
+            </motion.button>
+            <motion.button whileTap={{ scale: 0.9 }} onClick={() => navigate("/premium")}
+              className="w-9 h-9 rounded-full flex items-center justify-center bg-black/20 backdrop-blur-md">
+              <Crown className="h-[18px] w-[18px] text-amber-300" strokeWidth={1.5} />
+            </motion.button>
           </div>
 
-          {/* Profile Info */}
-          <div className="absolute bottom-0 left-0 right-0 p-5 pb-6">
-            <div className="flex items-end justify-between">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <h1 className="text-3xl font-bold text-white tracking-tight">{profile.display_name}, {age}</h1>
-                  {profile.is_verified && (
-                    <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
-                      <Star className="h-3.5 w-3.5 text-white fill-white" />
-                    </div>
-                  )}
+          {/* Name + Info */}
+          <div className="absolute bottom-6 left-6 right-6">
+            <div className="flex items-center gap-2 mb-1">
+              <h1 className="text-2xl font-bold text-white tracking-tight">{profile.display_name}, {age}</h1>
+              {profile.is_verified && (
+                <div className="w-5 h-5 rounded-full bg-primary/90 flex items-center justify-center">
+                  <Check className="h-3 w-3 text-white" strokeWidth={3} />
                 </div>
-                <div className="flex items-center gap-3">
-                  {profile.location_city && (
-                    <p className="text-white/70 text-sm flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5" /> {profile.location_city}
-                    </p>
-                  )}
-                  {profile.occupation && (
-                    <p className="text-white/60 text-sm flex items-center gap-1">
-                      <Briefcase className="h-3.5 w-3.5" /> {profile.occupation}
-                    </p>
-                  )}
-                </div>
-              </div>
+              )}
+            </div>
+            <div className="flex items-center gap-3 text-white/60 text-[13px]">
+              {profile.location_city && (
+                <span className="flex items-center gap-1">
+                  <MapPin className="h-3 w-3" strokeWidth={1.5} /> {profile.location_city}
+                </span>
+              )}
+              {profile.occupation && (
+                <span className="flex items-center gap-1">
+                  <Briefcase className="h-3 w-3" strokeWidth={1.5} /> {profile.occupation}
+                </span>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Floating Action Row */}
-        <div className="px-5 -mt-5 relative z-10 flex justify-center gap-4 mb-4">
-          <motion.button whileTap={{ scale: 0.9 }} onClick={() => navigate("/edit-profile")}
-            className="w-12 h-12 rounded-full flex items-center justify-center bg-card border border-border/50 shadow-lg">
-            <Edit className="h-5 w-5 text-foreground" />
-          </motion.button>
-          <motion.button whileTap={{ scale: 0.9 }}
-            onClick={() => {
-              if (navigator.share) navigator.share({ title: profile.display_name, url: window.location.origin }).catch(() => {});
-              else { navigator.clipboard.writeText(window.location.origin); toast({ title: "Link copied!" }); }
-            }}
-            className="w-12 h-12 rounded-full flex items-center justify-center bg-card border border-border/50 shadow-lg">
-            <Share2 className="h-5 w-5 text-foreground" />
-          </motion.button>
-          <motion.button whileTap={{ scale: 0.9 }} onClick={() => navigate("/settings")}
-            className="w-12 h-12 rounded-full flex items-center justify-center bg-card border border-border/50 shadow-lg">
-            <Settings className="h-5 w-5 text-foreground" />
-          </motion.button>
+        {/* Action Row */}
+        <div className="flex justify-center gap-3 -mt-5 relative z-10 px-6">
+          {[
+            { icon: Edit, label: "Edit", action: () => navigate("/edit-profile") },
+            { icon: Camera, label: "Photos", action: () => navigate("/edit-profile") },
+            { icon: Shield, label: "Verify", action: () => navigate("/verification") },
+          ].map(btn => (
+            <motion.button
+              key={btn.label}
+              whileTap={{ scale: 0.9 }}
+              onClick={btn.action}
+              className="flex flex-col items-center gap-1"
+            >
+              <div className="w-11 h-11 rounded-full flex items-center justify-center bg-card border border-border/30 shadow-sm">
+                <btn.icon className="h-[18px] w-[18px] text-foreground/70" strokeWidth={1.5} />
+              </div>
+              <span className="text-[10px] text-muted-foreground/60 font-medium">{btn.label}</span>
+            </motion.button>
+          ))}
         </div>
 
-        {/* Stats Ribbon */}
-        <div className="px-5 mb-5">
-          <div className="rounded-2xl bg-card/80 backdrop-blur-xl border border-border/30 p-1 flex gap-1">
-            <motion.button whileTap={{ scale: 0.97 }} onClick={() => navigate("/buy-coins")}
-              className="flex-1 py-3 rounded-xl text-center hover:bg-muted/30 transition-colors">
-              <Coins className="h-4 w-4 text-amber-400 mx-auto mb-0.5" />
-              <span className="text-lg font-bold text-foreground block">{coinBalance}</span>
-              <span className="text-[10px] text-muted-foreground">Coins</span>
-            </motion.button>
-            <motion.button whileTap={{ scale: 0.97 }} onClick={() => navigate("/likes")}
-              className="flex-1 py-3 rounded-xl text-center hover:bg-muted/30 transition-colors">
-              <Heart className="h-4 w-4 text-secondary mx-auto mb-0.5" />
-              <span className="text-lg font-bold text-foreground block">{likesCount}</span>
-              <span className="text-[10px] text-muted-foreground">Likes</span>
-            </motion.button>
-            <motion.button whileTap={{ scale: 0.97 }} onClick={() => navigate("/messages")}
-              className="flex-1 py-3 rounded-xl text-center hover:bg-muted/30 transition-colors">
-              <Star className="h-4 w-4 text-tertiary mx-auto mb-0.5" />
-              <span className="text-lg font-bold text-foreground block">{matchCount}</span>
-              <span className="text-[10px] text-muted-foreground">Matches</span>
-            </motion.button>
-            <motion.button whileTap={{ scale: 0.97 }}
-              className="flex-1 py-3 rounded-xl text-center hover:bg-muted/30 transition-colors">
-              <Eye className="h-4 w-4 text-primary mx-auto mb-0.5" />
-              <span className="text-lg font-bold text-foreground block">{stats?.profileViews || 0}</span>
-              <span className="text-[10px] text-muted-foreground">Views</span>
-            </motion.button>
+        {/* Stats — Ultra minimal grid */}
+        <div className="px-6 mt-5">
+          <div className="grid grid-cols-4 gap-2">
+            {statItems.map(stat => (
+              <motion.button
+                key={stat.label}
+                whileTap={{ scale: 0.95 }}
+                onClick={stat.action}
+                className="flex flex-col items-center py-3 rounded-2xl bg-card/50 border border-border/20"
+              >
+                <stat.icon className={`h-4 w-4 ${stat.color} mb-1`} strokeWidth={1.5} />
+                <span className="text-lg font-bold text-foreground leading-none">{stat.value}</span>
+                <span className="text-[9px] text-muted-foreground/50 mt-0.5 font-medium">{stat.label}</span>
+              </motion.button>
+            ))}
           </div>
         </div>
 
-        {/* About Me Card */}
-        <div className="px-5 mb-5">
-          <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-3">About Me</h2>
-          <div className="rounded-2xl bg-card border border-border/30 p-5 space-y-4">
+        {/* Bio */}
+        <div className="px-6 mt-6">
+          <span className="text-[11px] font-semibold text-muted-foreground/50 uppercase tracking-widest">About</span>
+          <div className="mt-2">
             {profile.bio ? (
-              <p className="text-sm text-foreground leading-relaxed">{profile.bio}</p>
+              <p className="text-sm text-foreground/70 leading-relaxed">{profile.bio}</p>
             ) : (
               <button onClick={() => navigate("/edit-profile")} className="text-sm text-primary font-medium">
-                Add your bio →
+                Add a bio →
               </button>
             )}
+          </div>
 
-            {/* Details grid */}
-            <div className="grid grid-cols-2 gap-3">
-              {profile.occupation && (
-                <div className="flex items-center gap-2.5 p-3 rounded-xl bg-muted/30">
-                  <Briefcase className="h-4 w-4 text-primary shrink-0" />
-                  <span className="text-sm text-foreground truncate">{profile.occupation}</span>
-                </div>
-              )}
-              {profile.education && (
-                <div className="flex items-center gap-2.5 p-3 rounded-xl bg-muted/30">
-                  <GraduationCap className="h-4 w-4 text-tertiary shrink-0" />
-                  <span className="text-sm text-foreground truncate">{profile.education}</span>
-                </div>
-              )}
-              {profile.height_cm && (
-                <div className="flex items-center gap-2.5 p-3 rounded-xl bg-muted/30">
-                  <span className="text-sm text-primary font-bold">📏</span>
-                  <span className="text-sm text-foreground">{profile.height_cm}cm</span>
-                </div>
-              )}
-              {profile.location_city && (
-                <div className="flex items-center gap-2.5 p-3 rounded-xl bg-muted/30">
-                  <MapPin className="h-4 w-4 text-secondary shrink-0" />
-                  <span className="text-sm text-foreground truncate">{profile.location_city}</span>
-                </div>
-              )}
-            </div>
-
-            {/* Lifestyle details */}
-            {lifestyleEntries.length > 0 && (
-              <div className="pt-2 border-t border-border/20">
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Lifestyle</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {lifestyleEntries.map(([key, value]) => {
-                    const Icon = LIFESTYLE_ICONS[key] || Sparkles;
-                    return (
-                      <div key={key} className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/20">
-                        <Icon className="h-3.5 w-3.5 text-primary shrink-0" />
-                        <div className="min-w-0">
-                          <p className="text-[10px] text-muted-foreground capitalize">{key}</p>
-                          <p className="text-xs text-foreground font-medium truncate">{value as string}</p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+          {/* Details */}
+          <div className="flex flex-wrap gap-2 mt-3">
+            {profile.occupation && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-muted/20 text-foreground/60">
+                <Briefcase className="h-3 w-3" strokeWidth={1.5} /> {profile.occupation}
+              </span>
+            )}
+            {profile.education && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-muted/20 text-foreground/60">
+                <GraduationCap className="h-3 w-3" strokeWidth={1.5} /> {profile.education}
+              </span>
+            )}
+            {profile.height_cm && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-muted/20 text-foreground/60">
+                📏 {profile.height_cm}cm
+              </span>
             )}
           </div>
         </div>
 
-        {/* My Vibe - Interests */}
+        {/* Interests */}
         {userInterestNames.length > 0 && (
-          <div className="px-5 mb-5">
-            <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-3">My Vibe</h2>
-            <div className="flex flex-wrap gap-2">
+          <div className="px-6 mt-6">
+            <span className="text-[11px] font-semibold text-muted-foreground/50 uppercase tracking-widest">Interests</span>
+            <div className="flex flex-wrap gap-1.5 mt-2">
               {userInterestNames.map((interest: any, i: number) => (
                 <motion.span
                   key={interest.id}
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: i * 0.03 }}
-                  className="px-4 py-2 rounded-full text-sm font-medium bg-gradient-to-r from-primary/15 to-secondary/10 text-foreground border border-primary/20"
+                  className="px-3 py-1.5 rounded-full text-xs font-medium bg-primary/8 text-primary/80 border border-primary/10"
                 >
-                  {interest.icon && <span className="mr-1">{interest.icon}</span>}
+                  {interest.icon && <span className="mr-0.5">{interest.icon}</span>}
                   {interest.name}
                 </motion.span>
               ))}
@@ -276,14 +235,13 @@ const Profile = () => {
           </div>
         )}
 
-        {/* Relationship Goals */}
+        {/* Relationship Intent */}
         {(profile.relationship_intent || []).length > 0 && (
-          <div className="px-5 mb-5">
-            <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-3">Looking For</h2>
-            <div className="flex flex-wrap gap-2">
+          <div className="px-6 mt-6">
+            <span className="text-[11px] font-semibold text-muted-foreground/50 uppercase tracking-widest">Looking For</span>
+            <div className="flex flex-wrap gap-1.5 mt-2">
               {(profile.relationship_intent || []).map((intent: string) => (
-                <span key={intent} className="px-4 py-2 rounded-full text-sm font-medium capitalize"
-                  style={{ background: "var(--gradient-primary)", color: "white" }}>
+                <span key={intent} className="px-3 py-1.5 rounded-full text-xs font-medium bg-secondary/10 text-secondary capitalize border border-secondary/15">
                   {intent.replace("_", " ")}
                 </span>
               ))}
@@ -291,96 +249,71 @@ const Profile = () => {
           </div>
         )}
 
-        {/* Photo Grid - Staggered */}
+        {/* Photo Grid — Clean masonry */}
         {allPhotos.length > 1 && (
-          <div className="px-5 mb-5">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">My Photos</h2>
-              <button onClick={() => navigate("/edit-profile")} className="text-xs text-primary font-medium flex items-center gap-1">
-                <Camera className="h-3 w-3" /> Manage
+          <div className="px-6 mt-6">
+            <div className="flex items-center justify-between mb-2.5">
+              <span className="text-[11px] font-semibold text-muted-foreground/50 uppercase tracking-widest">Photos</span>
+              <button onClick={() => navigate("/edit-profile")} className="text-[11px] text-primary font-medium">
+                Manage
               </button>
             </div>
-            <div className="space-y-2">
-              {/* Staggered layout */}
-              <div className="grid grid-cols-2 gap-2">
-                {allPhotos.slice(0, 2).map((photo) => (
-                  <div key={photo.id} className="aspect-[3/4] rounded-2xl overflow-hidden">
-                    <img src={photo.photo_url} alt="" className="w-full h-full object-cover" />
-                  </div>
-                ))}
-              </div>
-              {allPhotos.length > 2 && (
-                <div className="aspect-[2/1] rounded-2xl overflow-hidden">
-                  <img src={allPhotos[2].photo_url} alt="" className="w-full h-full object-cover" />
-                </div>
-              )}
-              {allPhotos.length > 3 && (
-                <div className="grid grid-cols-3 gap-2">
-                  {allPhotos.slice(3, 6).map((photo) => (
-                    <div key={photo.id} className="aspect-square rounded-xl overflow-hidden">
-                      <img src={photo.photo_url} alt="" className="w-full h-full object-cover" />
-                    </div>
-                  ))}
-                </div>
-              )}
+            <div className="grid grid-cols-3 gap-1.5">
+              {allPhotos.slice(0, 6).map((photo, i) => (
+                <motion.div
+                  key={photo.id}
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: i * 0.04 }}
+                  className={`overflow-hidden rounded-xl ${i === 0 ? "col-span-2 row-span-2 aspect-square" : "aspect-[3/4]"}`}
+                >
+                  <img src={photo.photo_url} alt="" className="w-full h-full object-cover" />
+                </motion.div>
+              ))}
             </div>
           </div>
         )}
 
-        {/* Action Cards */}
-        <div className="px-5 mt-2 space-y-2.5">
-          <motion.button whileTap={{ scale: 0.98 }} onClick={() => navigate("/earnings")}
-            className="w-full rounded-2xl p-4 bg-gradient-to-r from-amber-500/10 to-yellow-500/5 border border-amber-500/20 flex items-center gap-4 text-left">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
-              <Wallet className="h-5 w-5 text-white" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-semibold text-foreground text-sm">My Earnings</h3>
-              <p className="text-xs text-muted-foreground">Withdraw your coins</p>
-            </div>
-            <ChevronRight className="h-4 w-4 text-muted-foreground" />
-          </motion.button>
-
-          <motion.button whileTap={{ scale: 0.98 }} onClick={() => navigate("/ai-assistant")}
-            className="w-full rounded-2xl p-4 bg-gradient-to-r from-tertiary/10 to-primary/5 border border-tertiary/20 flex items-center gap-4 text-left">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-tertiary to-primary flex items-center justify-center">
-              <Sparkles className="h-5 w-5 text-white" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-semibold text-foreground text-sm">AI Profile Tips</h3>
-              <p className="text-xs text-muted-foreground">Get advice from your AI coach</p>
-            </div>
-            <ChevronRight className="h-4 w-4 text-muted-foreground" />
-          </motion.button>
-
-          <motion.button whileTap={{ scale: 0.98 }} onClick={() => navigate("/verification")}
-            className="w-full rounded-2xl p-4 bg-card border border-border/30 flex items-center gap-4 text-left">
-            <div className="w-11 h-11 rounded-xl bg-primary/15 flex items-center justify-center">
-              <Shield className="h-5 w-5 text-primary" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-semibold text-foreground text-sm">
-                {profile.is_verified ? "Verified ✓" : "Get Verified"}
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                {profile.is_verified ? "Your profile is verified" : "Earn 10 bonus coins"}
-              </p>
-            </div>
-            {!profile.is_verified && <ChevronRight className="h-4 w-4 text-muted-foreground" />}
-          </motion.button>
+        {/* Quick Links — clean list */}
+        <div className="px-6 mt-8 space-y-1.5">
+          {[
+            { icon: Wallet, label: "My Earnings", desc: "Withdraw your coins", action: () => navigate("/earnings"), gradient: false },
+            { icon: Sparkles, label: "AI Coach", desc: "Get profile tips", action: () => navigate("/ai-assistant"), gradient: false },
+            { icon: Shield, label: profile.is_verified ? "Verified ✓" : "Get Verified", desc: profile.is_verified ? "Your profile is verified" : "Build trust with verification", action: () => navigate("/verification"), gradient: false },
+          ].map(link => (
+            <motion.button
+              key={link.label}
+              whileTap={{ scale: 0.98 }}
+              onClick={link.action}
+              className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-card/30 border border-border/15 text-left hover:bg-muted/20 transition-colors"
+            >
+              <div className="w-9 h-9 rounded-xl bg-muted/30 flex items-center justify-center shrink-0">
+                <link.icon className="h-[18px] w-[18px] text-foreground/50" strokeWidth={1.5} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-sm font-medium text-foreground">{link.label}</h3>
+                <p className="text-[11px] text-muted-foreground/50">{link.desc}</p>
+              </div>
+              <ChevronRight className="h-4 w-4 text-muted-foreground/30 shrink-0" strokeWidth={1.5} />
+            </motion.button>
+          ))}
         </div>
 
         {/* Sign Out */}
-        <div className="px-5 py-8">
-          <Button
-            variant="ghost"
-            className="w-full justify-center text-destructive hover:text-destructive hover:bg-destructive/10"
+        <div className="px-6 mt-8 mb-4">
+          <button
             onClick={handleSignOut}
             disabled={isSigningOut}
+            className="w-full py-3 rounded-2xl text-sm font-medium text-destructive/60 hover:bg-destructive/5 transition-colors"
           >
-            {isSigningOut ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : <LogOut className="h-5 w-5 mr-2" />}
-            Sign Out
-          </Button>
+            {isSigningOut ? (
+              <Loader2 className="h-4 w-4 animate-spin mx-auto" />
+            ) : (
+              <span className="flex items-center justify-center gap-2">
+                <LogOut className="h-4 w-4" strokeWidth={1.5} /> Sign Out
+              </span>
+            )}
+          </button>
         </div>
       </div>
     </div>
