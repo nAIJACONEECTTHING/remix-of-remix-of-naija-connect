@@ -180,7 +180,7 @@ const Messages = () => {
                           />
                         </div>
                         {online && (
-                          <div className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-background" />
+                          <div className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success border-2 border-background" />
                         )}
                       </div>
                       <span className="text-[10px] font-medium text-foreground/70 truncate max-w-[56px]">
@@ -241,7 +241,7 @@ const Messages = () => {
                           className="w-[50px] h-[50px] rounded-full object-cover"
                         />
                         {online && (
-                          <div className="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-[2px] border-background" />
+                          <div className="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full bg-success border-[2px] border-background" />
                         )}
                       </div>
 

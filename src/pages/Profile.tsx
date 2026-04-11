@@ -129,7 +129,7 @@ const Profile = () => {
             </div>
             <div className="flex items-center gap-3 text-white/60 text-[13px]">
               {profile.location_city && (
-                <span className="flex items-center gap-1">
+              <span className="flex items-center gap-1 text-foreground/60">
                   <MapPin className="h-3 w-3" strokeWidth={1.5} /> {profile.location_city}
                 </span>
               )}
