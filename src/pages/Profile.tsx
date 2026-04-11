@@ -113,7 +113,7 @@ const Profile = () => {
             </motion.button>
             <motion.button whileTap={{ scale: 0.9 }} onClick={() => navigate("/premium")}
               className="w-9 h-9 rounded-full flex items-center justify-center bg-black/20 backdrop-blur-md">
-              <Crown className="h-[18px] w-[18px] text-amber-300" strokeWidth={1.5} />
+              <Crown className="h-[18px] w-[18px] text-gold" strokeWidth={1.5} />
             </motion.button>
           </div>
 
