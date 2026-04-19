@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal, Users } from "lucide-react";
 import { WhatsAppChatRoom } from "@/components/WhatsAppChatRoom";
 import { useConversations } from "@/hooks/useMessages";
 import { useMatches } from "@/hooks/useDiscovery";
@@ -67,8 +67,22 @@ const Messages = () => {
       {/* Status bar spacer */}
       <div className="h-12 pt-safe" />
 
+      {/* Header — title + Groups button */}
+      <div className="flex items-center justify-between px-5 pt-1 pb-3">
+        <h1 className="text-[26px] font-bold text-white tracking-tight">Chats</h1>
+        <motion.button
+          whileTap={{ scale: 0.92 }}
+          onClick={() => navigate("/groups")}
+          className="flex items-center gap-1.5 px-3.5 h-10 rounded-full"
+          style={{ background: "var(--gradient-primary)", boxShadow: "0 6px 18px hsl(var(--primary) / 0.4)" }}
+        >
+          <Users className="h-4 w-4 text-white" strokeWidth={2.4} />
+          <span className="text-[12px] font-bold text-white">Groups</span>
+        </motion.button>
+      </div>
+
       {/* Search bar — glass pill */}
-      <div className="px-5 pt-2 pb-4">
+      <div className="px-5 pb-4">
         <div className="relative flex items-center h-12 rounded-full bg-white/8 backdrop-blur-2xl border border-white/10 shadow-lg">
           <Search className="absolute left-4 h-[18px] w-[18px] text-white/50" strokeWidth={2} />
           <input

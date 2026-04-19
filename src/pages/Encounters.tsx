@@ -1,8 +1,7 @@
 import { useState, useMemo, useCallback, memo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useMotionValue, useTransform, PanInfo } from "framer-motion";
-import { X, Heart, Star, RotateCcw, Loader2, SlidersHorizontal, Send, BadgeCheck, ChevronLeft, ChevronUp, RefreshCw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { X, Heart, Star, RotateCcw, SlidersHorizontal, BadgeCheck, ChevronLeft, ChevronUp, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useDiscoveryProfiles, useSwipe, DiscoveryProfile } from "@/hooks/useDiscovery";
 import { useProfile } from "@/hooks/useProfile";
@@ -20,8 +19,7 @@ const preloadImage = (src: string) => { const img = new Image(); img.src = src; 
 const Encounters = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [showAlreadySwiped, setShowAlreadySwiped] = useState(false);
-  const { data: realProfiles, isLoading, refetch } = useDiscoveryProfiles(showAlreadySwiped);
+  const { data: realProfiles, isLoading, refetch } = useDiscoveryProfiles(false);
   const { data: myProfile } = useProfile();
   const { user } = useAuth();
   const swipeMutation = useSwipe();
@@ -57,17 +55,16 @@ const Encounters = () => {
     }
   }, [remainingProfiles, swipeMutation, toast]);
 
-  const handleAction = useCallback(async (action: "undo" | "dislike" | "superlike" | "like" | "boost" | "message") => {
+  const handleAction = useCallback(async (action: "undo" | "dislike" | "superlike" | "like" | "boost") => {
     if (action === "undo") { if (lastSwipedId) { setSwipedIds(p => p.filter(id => id !== lastSwipedId)); setLastSwipedId(null); } return; }
-    if (action === "message") { toast({ title: "Send a message", description: "Upgrade to Platinum to message before matching" }); return; }
     if (remainingProfiles.length === 0) return;
     switch (action) {
       case "dislike": await handleSwipe("left"); break;
       case "like": await handleSwipe("right"); break;
       case "superlike": await handleSwipe("up"); break;
-      case "boost": toast({ title: "Boost activated! ⚡", description: "Your profile is now more visible for 30 minutes." }); break;
+      case "boost": navigate("/premium"); break;
     }
-  }, [lastSwipedId, remainingProfiles.length, handleSwipe, toast]);
+  }, [lastSwipedId, remainingProfiles.length, handleSwipe, navigate]);
 
   const calculateAge = useCallback((dob: string) => {
     const b = new Date(dob), t = new Date();
@@ -78,15 +75,18 @@ const Encounters = () => {
 
   if (isLoading) {
     return (
-      <div className="page-container items-center justify-center">
-        <div className="dots-loader flex gap-2"><span /><span /><span /></div>
-        <p className="mt-4 text-sm text-muted-foreground">Finding people near you...</p>
+      <div className="min-h-screen flex flex-col items-center justify-center" style={{ background: "var(--gradient-hero)" }}>
+        <div className="w-10 h-10 rounded-full border-2 border-white/10 border-t-primary animate-spin" />
+        <p className="mt-4 text-sm text-white/55">Finding people near you...</p>
       </div>
     );
   }
 
   return (
-    <div className="page-container bg-background">
+    <div
+      className="fixed inset-0 flex flex-col"
+      style={{ background: "linear-gradient(180deg, hsl(285 60% 12%) 0%, hsl(265 30% 6%) 60%, hsl(260 30% 4%) 100%)" }}
+    >
       <MatchModal isOpen={showMatchModal} onClose={() => setShowMatchModal(false)}
         onSendMessage={() => { setShowMatchModal(false); navigate("/messages"); }}
         onKeepSwiping={() => setShowMatchModal(false)}
@@ -94,45 +94,45 @@ const Encounters = () => {
         matchedUserPhoto={matchedProfile?.photos?.[0]?.photo_url || "/placeholder.svg"}
         matchedUserName={matchedProfile?.display_name || "Someone"} />
 
-      {/* Header — Minimal */}
-      <header className="flex items-center justify-between px-4 py-2.5 relative z-20">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/discover")} className="text-muted-foreground w-9 h-9">
-          <ChevronLeft className="h-5 w-5" />
-        </Button>
-        <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-gradient-primary">
-          <Heart className="h-4 w-4 text-white" />
+      {/* Minimal header */}
+      <header className="flex items-center justify-between px-4 pb-2 z-20" style={{ paddingTop: "calc(env(safe-area-inset-top) + 10px)" }}>
+        <motion.button whileTap={{ scale: 0.92 }} onClick={() => navigate("/discover")}
+          className="w-10 h-10 rounded-full bg-white/8 backdrop-blur-xl flex items-center justify-center">
+          <ChevronLeft className="h-5 w-5 text-white" strokeWidth={2} />
+        </motion.button>
+        <div className="flex items-center gap-1.5 px-3 h-9 rounded-full" style={{ background: "var(--gradient-primary)", boxShadow: "0 4px 18px hsl(var(--primary) / 0.4)" }}>
+          <Heart className="h-3.5 w-3.5 text-white fill-white" strokeWidth={2} />
+          <span className="text-[12px] font-bold text-white tracking-wide">ENCOUNTERS</span>
         </div>
-        <div className="flex items-center gap-1">
-          <Button variant={showAlreadySwiped ? "default" : "ghost"} size="icon"
-            onClick={() => setShowAlreadySwiped(!showAlreadySwiped)}
-            className="w-9 h-9 text-muted-foreground">
-            <RefreshCw className={`h-4 w-4 ${showAlreadySwiped ? "text-primary-foreground" : ""}`} />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => navigate("/discovery-settings")} className="w-9 h-9 text-muted-foreground">
-            <SlidersHorizontal className="h-4 w-4" />
-          </Button>
-        </div>
+        <motion.button whileTap={{ scale: 0.92 }} onClick={() => navigate("/discovery-settings")}
+          className="w-10 h-10 rounded-full bg-white/8 backdrop-blur-xl flex items-center justify-center">
+          <SlidersHorizontal className="h-[18px] w-[18px] text-white" strokeWidth={2} />
+        </motion.button>
       </header>
 
-      {/* Card Stack */}
+      {/* Card stack — full bleed */}
       <div className="flex-1 relative px-3 overflow-hidden">
-        <div className="relative w-full max-w-[400px] mx-auto" style={{ height: "calc(100dvh - 180px)", maxHeight: "680px" }}>
+        <div className="relative w-full h-full mx-auto">
           <AnimatePresence mode="popLayout">
             {remainingProfiles.length === 0 ? (
               <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
                 className="absolute inset-0 flex flex-col items-center justify-center text-center px-8">
-                <div className="w-20 h-20 rounded-2xl bg-muted/20 flex items-center justify-center mb-5 animate-float">
-                  <Heart className="h-8 w-8 text-muted-foreground/30" />
+                <div className="w-20 h-20 rounded-3xl flex items-center justify-center mb-5"
+                  style={{ background: "var(--gradient-primary)", boxShadow: "var(--shadow-glow-primary)" }}>
+                  <Heart className="h-9 w-9 text-white" strokeWidth={2} />
                 </div>
-                <h3 className="text-lg font-bold text-foreground mb-1.5">No one here yet</h3>
-                <p className="text-muted-foreground text-sm max-w-[240px] mb-5">Be the first to join and start matching!</p>
-                <Button onClick={() => refetch()} className="rounded-full px-6 bg-gradient-primary text-white border-0">Refresh</Button>
+                <h3 className="text-lg font-bold text-white mb-1.5">You're all caught up</h3>
+                <p className="text-sm text-white/55 max-w-[260px] mb-6">Check back soon for new people near you</p>
+                <button onClick={() => refetch()} className="px-8 py-3.5 rounded-full text-sm font-bold text-white"
+                  style={{ background: "var(--gradient-primary)", boxShadow: "var(--shadow-glow-primary)" }}>
+                  Refresh
+                </button>
               </motion.div>
             ) : (
               <>
                 {remainingProfiles.slice(1, 3).map((profile, index) => (
-                  <div key={profile.user_id} className="swipe-card inset-3"
-                    style={{ zIndex: 3 - index, transform: `scale(${1 - (index + 1) * 0.03}) translateY(${(index + 1) * 8}px)`, opacity: 1 - (index + 1) * 0.2 }}>
+                  <div key={profile.user_id} className="absolute inset-0 rounded-[28px] overflow-hidden"
+                    style={{ zIndex: 3 - index, transform: `scale(${1 - (index + 1) * 0.04}) translateY(${(index + 1) * 10}px)`, opacity: 1 - (index + 1) * 0.25 }}>
                     <img src={profile.photos?.[0]?.photo_url || "/placeholder.svg"} alt="" className="w-full h-full object-cover" />
                   </div>
                 ))}
@@ -151,31 +151,44 @@ const Encounters = () => {
         </div>
       </div>
 
-      {/* Action Buttons — Clean */}
-      <div className="px-4 py-3 relative z-20">
-        <div className="flex items-center justify-center gap-3 max-w-[280px] mx-auto">
-          <motion.button whileTap={{ scale: 0.8 }} onClick={() => handleAction("undo")}
-            disabled={!lastSwipedId || swipeMutation.isPending} className="fab fab-sm">
-            <RotateCcw className="h-4 w-4 text-gold" />
+      {/* Action bar — Tinder-style with neon violet gradient buttons */}
+      <div className="px-4 z-20" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 100px)", paddingTop: "16px" }}>
+        <div className="flex items-center justify-center gap-3.5 max-w-[360px] mx-auto">
+          {/* Undo */}
+          <motion.button whileTap={{ scale: 0.85 }} onClick={() => handleAction("undo")}
+            disabled={!lastSwipedId || swipeMutation.isPending}
+            className="w-12 h-12 rounded-full flex items-center justify-center bg-white/8 backdrop-blur-xl border border-white/15 disabled:opacity-30">
+            <RotateCcw className="h-5 w-5 text-gold" strokeWidth={2.4} />
           </motion.button>
-          <motion.button whileTap={{ scale: 0.8 }} onClick={() => handleAction("dislike")}
+
+          {/* Dislike — large white circle with magenta X */}
+          <motion.button whileTap={{ scale: 0.85 }} onClick={() => handleAction("dislike")}
             disabled={remainingProfiles.length === 0 || swipeMutation.isPending}
-            className="fab fab-lg border-destructive/20">
-            <X className="h-7 w-7 text-destructive" strokeWidth={2.5} />
+            className="w-16 h-16 rounded-full flex items-center justify-center bg-white/8 backdrop-blur-xl border-2 border-destructive/40 disabled:opacity-30"
+            style={{ boxShadow: "0 6px 22px hsl(var(--destructive) / 0.25)" }}>
+            <X className="h-8 w-8 text-destructive" strokeWidth={3} />
           </motion.button>
-          <motion.button whileTap={{ scale: 0.8 }} onClick={() => handleAction("superlike")}
+
+          {/* Super Like — coral-orange gradient */}
+          <motion.button whileTap={{ scale: 0.85 }} onClick={() => handleAction("superlike")}
             disabled={remainingProfiles.length === 0 || swipeMutation.isPending || (myProfile?.daily_super_likes_remaining || 0) <= 0}
-            className="fab fab-sm border-tertiary/20">
-            <Star className="h-4 w-4 text-tertiary fill-tertiary" />
+            className="w-12 h-12 rounded-full flex items-center justify-center disabled:opacity-30"
+            style={{ background: "linear-gradient(135deg, hsl(15 90% 60%), hsl(45 95% 55%))", boxShadow: "0 6px 20px hsl(15 90% 60% / 0.4)" }}>
+            <Star className="h-5 w-5 text-white fill-white" strokeWidth={2.4} />
           </motion.button>
-          <motion.button whileTap={{ scale: 0.8 }} onClick={() => handleAction("like")}
+
+          {/* Like — magenta-violet primary gradient */}
+          <motion.button whileTap={{ scale: 0.85 }} onClick={() => handleAction("like")}
             disabled={remainingProfiles.length === 0 || swipeMutation.isPending || (myProfile?.daily_swipes_remaining || 0) <= 0}
-            className="fab fab-lg border-success/20">
-            <Heart className="h-7 w-7 text-success fill-success" />
+            className="w-16 h-16 rounded-full flex items-center justify-center disabled:opacity-30"
+            style={{ background: "var(--gradient-primary)", boxShadow: "0 8px 28px hsl(var(--primary) / 0.5)" }}>
+            <Heart className="h-8 w-8 text-white fill-white" strokeWidth={2.4} />
           </motion.button>
-          <motion.button whileTap={{ scale: 0.8 }} onClick={() => handleAction("message")}
-            disabled={remainingProfiles.length === 0} className="fab fab-sm border-secondary/20">
-            <Send className="h-4 w-4 text-secondary" />
+
+          {/* Boost */}
+          <motion.button whileTap={{ scale: 0.85 }} onClick={() => handleAction("boost")}
+            className="w-12 h-12 rounded-full flex items-center justify-center bg-white/8 backdrop-blur-xl border border-secondary/30">
+            <Zap className="h-5 w-5 text-secondary fill-secondary" strokeWidth={2} />
           </motion.button>
         </div>
       </div>
@@ -203,7 +216,6 @@ const SwipeCard = memo(function SwipeCard({ profile, onSwipe, onExpand, currentP
   const photoCount = profile.photos?.length || 1;
   const currentPhoto = profile.photos?.[currentPhotoIndex] || profile.photos?.[0];
   const photoUrl = currentPhoto?.photo_url || "/placeholder.svg";
-  const distance = (profile as any).distance_km || Math.floor(Math.random() * 15) + 1;
 
   const handleDragEnd = useCallback((_: any, info: PanInfo) => {
     const { offset, velocity } = info;
@@ -216,15 +228,15 @@ const SwipeCard = memo(function SwipeCard({ profile, onSwipe, onExpand, currentP
     const rect = e.currentTarget.getBoundingClientRect();
     const tapX = e.clientX - rect.left;
     const tapY = e.clientY - rect.top;
-    if (tapY > rect.height * 0.75) { onExpand(); return; }
+    if (tapY > rect.height * 0.78) { onExpand(); return; }
     if (tapX < rect.width * 0.3 && currentPhotoIndex > 0) onPhotoChange(currentPhotoIndex - 1);
     else if (tapX > rect.width * 0.7 && currentPhotoIndex < photoCount - 1) onPhotoChange(currentPhotoIndex + 1);
   }, [currentPhotoIndex, onExpand, onPhotoChange, photoCount]);
 
   return (
     <motion.div
-      className="swipe-card inset-3 cursor-grab active:cursor-grabbing will-change-transform"
-      style={{ x, y, rotate, zIndex: 10 }}
+      className="absolute inset-0 rounded-[28px] overflow-hidden cursor-grab active:cursor-grabbing will-change-transform"
+      style={{ x, y, rotate, zIndex: 10, boxShadow: "0 20px 60px hsla(260, 50%, 2%, 0.7)" }}
       drag dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
       dragElastic={0.7} dragTransition={{ bounceStiffness: 300, bounceDamping: 20 }}
       onDragEnd={handleDragEnd} whileTap={{ scale: 1.005 }}
@@ -234,50 +246,44 @@ const SwipeCard = memo(function SwipeCard({ profile, onSwipe, onExpand, currentP
       <img src={photoUrl} alt={profile.display_name} className="w-full h-full object-cover" draggable={false} loading="eager" />
 
       {photoCount > 1 && (
-        <div className="absolute top-3 left-3 right-3 flex gap-0.5 z-20">
+        <div className="absolute top-3 left-3 right-3 flex gap-1 z-20">
           {Array.from({ length: photoCount }).map((_, i) => (
-            <div key={i} className={`photo-indicator ${i === currentPhotoIndex ? "photo-indicator-active" : ""}`} />
+            <div key={i} className={`flex-1 h-[3px] rounded-full transition-all ${i === currentPhotoIndex ? "bg-white" : "bg-white/30"}`} />
           ))}
         </div>
       )}
 
-      <motion.div className="absolute inset-0 swipe-overlay-like z-10 pointer-events-none" style={{ opacity: likeOpacity }} />
-      <motion.div className="absolute inset-0 swipe-overlay-nope z-10 pointer-events-none" style={{ opacity: nopeOpacity }} />
-      <motion.div className="absolute inset-0 swipe-overlay-superlike z-10 pointer-events-none" style={{ opacity: superlikeOpacity }} />
+      <motion.div className="absolute inset-0 z-10 pointer-events-none" style={{ opacity: likeOpacity, background: "linear-gradient(135deg, hsl(var(--primary) / 0.4), transparent)" }} />
+      <motion.div className="absolute inset-0 z-10 pointer-events-none" style={{ opacity: nopeOpacity, background: "linear-gradient(135deg, hsl(var(--destructive) / 0.4), transparent)" }} />
+      <motion.div className="absolute inset-0 z-10 pointer-events-none" style={{ opacity: superlikeOpacity, background: "linear-gradient(135deg, hsl(var(--tertiary) / 0.4), transparent)" }} />
 
-      <motion.div className="swipe-stamp swipe-stamp-like z-30" style={{ opacity: likeOpacity }}>LIKE</motion.div>
-      <motion.div className="swipe-stamp swipe-stamp-nope z-30" style={{ opacity: nopeOpacity }}>NOPE</motion.div>
-      <motion.div className="swipe-stamp swipe-stamp-superlike z-30" style={{ opacity: superlikeOpacity }}>SUPER</motion.div>
+      <motion.div className="absolute top-12 left-6 z-30 px-4 py-1.5 rounded-lg border-[3px] border-primary text-primary text-2xl font-black tracking-wider rotate-[-12deg]"
+        style={{ opacity: likeOpacity, textShadow: "0 0 12px hsl(var(--primary) / 0.6)" }}>LIKE</motion.div>
+      <motion.div className="absolute top-12 right-6 z-30 px-4 py-1.5 rounded-lg border-[3px] border-destructive text-destructive text-2xl font-black tracking-wider rotate-[12deg]"
+        style={{ opacity: nopeOpacity }}>NOPE</motion.div>
+      <motion.div className="absolute top-20 left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-lg border-[3px] border-tertiary text-tertiary text-2xl font-black tracking-wider"
+        style={{ opacity: superlikeOpacity }}>SUPER</motion.div>
 
-      {/* Info Overlay — Clean */}
-      <div className="absolute bottom-0 left-0 right-0 p-4 z-20 pointer-events-none">
-        <div className="flex items-center gap-2 mb-2">
-          <h2 className="text-white text-2xl font-bold">{profile.display_name}</h2>
-          <span className="text-white/70 text-xl font-light">{calculateAge(profile.date_of_birth)}</span>
-          {profile.is_verified && <BadgeCheck className="h-5 w-5 text-tertiary" />}
+      {/* Bottom info — strong gradient */}
+      <div className="absolute bottom-0 left-0 right-0 pt-20 pb-5 px-5 z-20 pointer-events-none"
+        style={{ background: "linear-gradient(180deg, transparent, hsla(260, 40%, 3%, 0.95))" }}>
+        <div className="flex items-end gap-2 mb-2">
+          <h2 className="text-white text-[28px] font-bold leading-none">{profile.display_name}</h2>
+          <span className="text-white/85 text-[24px] font-light leading-none">{calculateAge(profile.date_of_birth)}</span>
+          {profile.is_verified && <BadgeCheck className="h-5 w-5 text-primary mb-0.5" strokeWidth={2.5} />}
         </div>
 
         {(profile.occupation || profile.education) && (
-          <p className="text-white/60 text-xs mb-1.5">
+          <p className="text-white/70 text-[13px] mb-2">
             {[profile.occupation, profile.education].filter(Boolean).join(" · ")}
           </p>
         )}
 
         {profile.bio && (
-          <p className="text-white/50 text-xs mb-2 line-clamp-2">{profile.bio}</p>
+          <p className="text-white/60 text-[12px] mb-2 line-clamp-2">{profile.bio}</p>
         )}
 
-        {profile.interests && profile.interests.length > 0 && (
-          <div className="flex flex-wrap gap-1 mb-2">
-            {profile.interests.slice(0, 3).map(interest => (
-              <span key={interest.id} className="px-2 py-0.5 rounded-full bg-white/10 text-white/70 text-[10px] font-medium">
-                {interest.name}
-              </span>
-            ))}
-          </div>
-        )}
-
-        <div className="flex items-center justify-center gap-1 text-white/30 text-[10px]">
+        <div className="flex items-center justify-center gap-1 text-white/40 text-[10px] mt-1">
           <ChevronUp className="h-3 w-3 animate-bounce" />
           <span>Tap for more</span>
         </div>
