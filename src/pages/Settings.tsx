@@ -1,29 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ChevronLeft,
-  ChevronRight,
-  Bell,
-  Shield,
-  Eye,
-  HelpCircle,
-  FileText,
-  Trash2,
-  LogOut,
-  Crown,
-  User,
-  MapPin,
-  Lock,
-  Smartphone,
-  Loader2,
-  Sparkles,
-  Brain,
-  BrainCircuit,
-  UserX,
-  Palette,
-  Moon,
-  Languages,
+  ChevronLeft, ChevronRight, Bell, Shield, Eye, HelpCircle, FileText,
+  Trash2, LogOut, Crown, User, MapPin, Lock, Smartphone, Loader2, Sparkles,
+  Brain, BrainCircuit, UserX, Palette, Languages,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -34,112 +15,91 @@ import { useAIPreferences, AIPreferenceLevel } from "@/hooks/useAIPreferences";
 import { useBlockedUsers, useUnblockUser } from "@/hooks/useBlocking";
 import { supabase } from "@/integrations/supabase/client";
 
-interface SettingItemProps {
+interface RowProps {
   icon: any;
   label: string;
   description?: string;
   onClick?: () => void;
   hasSwitch?: boolean;
   switchValue?: boolean;
-  onSwitchChange?: (value: boolean) => void;
+  onSwitchChange?: (v: boolean) => void;
   isPremium?: boolean;
   danger?: boolean;
-  children?: React.ReactNode;
-  disabled?: boolean;
+  iconColor?: string;
+  iconBg?: string;
 }
 
-const SettingItem = ({
-  icon: Icon,
-  label,
-  description,
-  onClick,
-  hasSwitch,
-  switchValue,
-  onSwitchChange,
-  isPremium,
-  danger,
-  children,
-  disabled,
-}: SettingItemProps) => {
-  const content = (
-    <>
-      <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-        danger ? "bg-destructive/10" : isPremium ? "bg-secondary/10" : "bg-muted"
-      }`}>
-        <Icon className={`h-5 w-5 ${
-          danger ? "text-destructive" : isPremium ? "text-secondary" : "text-muted-foreground"
-        }`} />
-      </div>
-      <div className="flex-1 text-left">
-        <div className="flex items-center gap-2">
-          <span className={`font-medium ${danger ? "text-destructive" : "text-foreground"}`}>
-            {label}
-          </span>
-          {isPremium && <span className="px-2 py-0.5 text-[10px] font-bold bg-secondary/20 text-secondary rounded-full">Premium</span>}
-        </div>
-        {description && (
-          <p className="text-sm text-muted-foreground">{description}</p>
-        )}
-        {children && <div className="mt-2">{children}</div>}
-      </div>
-      {!children && (
-        hasSwitch ? (
-          <Switch checked={switchValue} onCheckedChange={onSwitchChange} disabled={disabled} />
-        ) : (
-          <ChevronRight className="h-5 w-5 text-muted-foreground" />
-        )
-      )}
-    </>
-  );
-
-  if (children) {
-    return (
-      <div className={`w-full flex items-start gap-4 p-4 rounded-2xl transition-colors ${
-        danger ? "hover:bg-destructive/10" : "hover:bg-muted/50"
-      }`}>
-        {content}
-      </div>
-    );
-  }
-
-  return (
-    <motion.button
-      whileTap={{ scale: 0.98 }}
-      onClick={onClick}
-      disabled={disabled}
-      className={`w-full flex items-center gap-4 p-4 rounded-2xl transition-colors ${
-        danger ? "hover:bg-destructive/10" : "hover:bg-muted/50"
-      } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
+const Row = ({ icon: Icon, label, description, onClick, hasSwitch, switchValue, onSwitchChange, isPremium, danger, iconColor, iconBg }: RowProps) => (
+  <motion.button
+    whileTap={{ scale: hasSwitch ? 1 : 0.98 }}
+    onClick={onClick}
+    className="w-full flex items-center gap-3.5 px-4 py-3.5 active:bg-white/5 transition-colors"
+  >
+    <div
+      className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+      style={{
+        background: danger
+          ? "hsl(var(--destructive) / 0.15)"
+          : iconBg || "linear-gradient(135deg, hsl(320 85% 62% / 0.18), hsl(275 80% 60% / 0.12))",
+      }}
     >
-      {content}
-    </motion.button>
-  );
-};
+      <Icon className="h-[18px] w-[18px]" strokeWidth={2}
+        style={{ color: danger ? "hsl(var(--destructive))" : iconColor || "hsl(var(--primary-glow))" }}
+      />
+    </div>
+    <div className="flex-1 text-left min-w-0">
+      <div className="flex items-center gap-2">
+        <span className={`text-[14px] font-semibold ${danger ? "text-destructive" : "text-white"}`}>{label}</span>
+        {isPremium && (
+          <span className="px-1.5 py-0.5 text-[9px] font-bold rounded-full text-gold-foreground" style={{ background: "var(--gradient-gold)" }}>
+            PRO
+          </span>
+        )}
+      </div>
+      {description && <p className="text-[12px] text-white/45 mt-0.5 truncate">{description}</p>}
+    </div>
+    {hasSwitch ? (
+      <Switch checked={switchValue} onCheckedChange={onSwitchChange} />
+    ) : (
+      <ChevronRight className="h-4 w-4 text-white/30 shrink-0" strokeWidth={2} />
+    )}
+  </motion.button>
+);
 
-// AI Preference Level Selector
+const Group = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <div className="px-5 mb-5">
+    <h2 className="text-[11px] font-bold text-white/35 uppercase tracking-[0.15em] mb-2.5 px-1">{title}</h2>
+    <div className="rounded-3xl bg-white/[0.03] backdrop-blur-xl border border-white/8 overflow-hidden divide-y divide-white/5">
+      {children}
+    </div>
+  </div>
+);
+
 const AILevelSelector = ({ value, onChange }: { value: AIPreferenceLevel; onChange: (v: AIPreferenceLevel) => void }) => {
-  const levels: { value: AIPreferenceLevel; label: string; icon: any; description: string }[] = [
-    { value: "active", label: "Active", icon: BrainCircuit, description: "AI always suggests" },
-    { value: "normal", label: "Normal", icon: Brain, description: "On-demand AI help" },
-    { value: "off", label: "Off", icon: Sparkles, description: "No AI features" },
+  const levels: { value: AIPreferenceLevel; label: string; icon: any }[] = [
+    { value: "active", label: "Active", icon: BrainCircuit },
+    { value: "normal", label: "Normal", icon: Brain },
+    { value: "off", label: "Off", icon: Sparkles },
   ];
-
   return (
-    <div className="flex gap-2 mt-2">
-      {levels.map((level) => (
-        <button
-          key={level.value}
-          onClick={() => onChange(level.value)}
-          className={`flex-1 p-2 rounded-xl border text-center transition-all ${
-            value === level.value
-              ? "border-primary bg-primary/10 text-primary"
-              : "border-border bg-muted/50 text-muted-foreground"
-          }`}
-        >
-          <level.icon className="h-4 w-4 mx-auto mb-1" />
-          <span className="text-xs font-medium block">{level.label}</span>
-        </button>
-      ))}
+    <div className="px-5 mb-5">
+      <h2 className="text-[11px] font-bold text-white/35 uppercase tracking-[0.15em] mb-2.5 px-1">AI Level</h2>
+      <div className="flex gap-2">
+        {levels.map(l => {
+          const active = value === l.value;
+          return (
+            <button key={l.value} onClick={() => onChange(l.value)}
+              className="flex-1 flex flex-col items-center py-3.5 rounded-2xl"
+              style={active
+                ? { background: "var(--gradient-primary)", boxShadow: "0 6px 18px hsl(var(--primary) / 0.35)" }
+                : { background: "hsl(var(--card) / 0.5)", border: "1px solid hsl(var(--border) / 0.4)" }}
+            >
+              <l.icon className={`h-4 w-4 mb-1 ${active ? "text-white" : "text-white/55"}`} strokeWidth={2} />
+              <span className={`text-[12px] font-semibold ${active ? "text-white" : "text-white/65"}`}>{l.label}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 };
@@ -149,45 +109,26 @@ const Settings = () => {
   const { toast } = useToast();
   const { signOut, user } = useAuth();
   const { data: profile } = useProfile();
-  const { mutate: updateProfile, isPending: updatingProfile } = useUpdateProfile();
+  const { mutate: updateProfile } = useUpdateProfile();
   const { level: aiLevel, setLevel: setAILevel } = useAIPreferences();
   const { data: blockedUsers, isLoading: blockedLoading } = useBlockedUsers();
   const { mutate: unblockUser } = useUnblockUser();
-  
+
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [showBlockedModal, setShowBlockedModal] = useState(false);
-  const [notifications, setNotifications] = useState({
-    matches: true,
-    messages: true,
-    likes: true,
-    promotions: false,
-  });
+  const [notifications, setNotifications] = useState({ matches: true, messages: true, likes: true, promotions: false });
 
-  // Privacy settings from profile
   const handlePrivacyChange = async (key: string, value: boolean) => {
     if (!user) return;
-
     try {
       if (key === "showOnlineStatus") {
-        // Update last_active_at to null to hide online status
-        await supabase
-          .from("profiles")
-          .update({ last_active_at: value ? new Date().toISOString() : null })
-          .eq("user_id", user.id);
+        await supabase.from("profiles").update({ last_active_at: value ? new Date().toISOString() : null }).eq("user_id", user.id);
       } else if (key === "isActive") {
         updateProfile({ is_active: value });
       }
-      
-      toast({
-        title: "Setting updated",
-        description: "Your privacy settings have been saved",
-      });
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Could not update setting",
-        variant: "destructive",
-      });
+      toast({ title: "Setting updated" });
+    } catch {
+      toast({ title: "Error", variant: "destructive" });
     }
   };
 
@@ -196,322 +137,138 @@ const Settings = () => {
     try {
       await signOut();
       navigate("/");
-    } catch (error) {
-      toast({
-        title: "Error signing out",
-        variant: "destructive",
-      });
+    } catch {
+      toast({ title: "Error signing out", variant: "destructive" });
     } finally {
       setIsSigningOut(false);
     }
   };
 
-  const handleDeleteAccount = () => {
-    toast({
-      title: "Delete Account",
-      description: "Please contact support to delete your account.",
-    });
-  };
-
-  const handleUnblock = (blockedId: string, name: string) => {
-    unblockUser(blockedId, {
-      onSuccess: () => {
-        toast({
-          title: "User unblocked",
-          description: `${name} has been unblocked`,
-        });
-      },
-    });
-  };
-
   return (
-    <div className="min-h-screen flex flex-col bg-background pb-28">
+    <div
+      className="min-h-screen pb-28"
+      style={{ background: "linear-gradient(180deg, hsl(285 60% 12%) 0%, hsl(265 30% 6%) 40%, hsl(260 30% 4%) 100%)" }}
+    >
       {/* Header */}
-      <header className="px-4 py-4 pt-safe flex items-center gap-4 border-b border-border">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
-          <ChevronLeft className="h-5 w-5" />
-        </Button>
-        <h1 className="font-display text-lg font-bold text-foreground">Settings</h1>
+      <header className="flex items-center gap-3 px-4 pb-4" style={{ paddingTop: "calc(env(safe-area-inset-top) + 12px)" }}>
+        <motion.button whileTap={{ scale: 0.92 }} onClick={() => navigate(-1)}
+          className="w-10 h-10 rounded-full bg-white/8 backdrop-blur-xl flex items-center justify-center">
+          <ChevronLeft className="h-5 w-5 text-white" strokeWidth={2} />
+        </motion.button>
+        <h1 className="text-[20px] font-bold text-white tracking-tight">Settings</h1>
       </header>
 
-      <div className="flex-1 overflow-y-auto">
-        {/* Account Section */}
-        <section className="p-4">
-          <h2 className="text-sm font-medium text-muted-foreground mb-2 px-4">Account</h2>
-          <div className="space-y-1">
-            <SettingItem
-              icon={User}
-              label="Edit Profile"
-              description="Update your photos, bio, and interests"
-              onClick={() => navigate("/profile")}
-            />
-            <SettingItem
-              icon={MapPin}
-              label="Discovery Settings"
-              description="Location, age range, and preferences"
-              onClick={() => navigate("/discovery-settings")}
-            />
-            <SettingItem
-              icon={Shield}
-              label="Verification"
-              description={profile?.is_verified ? "Verified ✓" : "Get verified badge"}
-              onClick={() => navigate("/verification")}
-            />
-            <SettingItem
-              icon={Crown}
-              label="Meet&Fvck Premium"
-              description={profile?.subscription_tier === "free" ? "Upgrade now" : `${profile?.subscription_tier} member`}
-              onClick={() => navigate("/premium")}
-              isPremium
-            />
+      {/* Profile mini-card */}
+      <motion.button
+        whileTap={{ scale: 0.98 }}
+        onClick={() => navigate("/profile")}
+        className="mx-5 mb-5 w-[calc(100%-2.5rem)] flex items-center gap-3.5 p-3.5 rounded-3xl border border-white/10 backdrop-blur-xl"
+        style={{ background: "linear-gradient(135deg, hsl(320 85% 62% / 0.12), hsl(275 80% 60% / 0.08))" }}
+      >
+        <div className="w-14 h-14 rounded-full p-[2.5px]" style={{ background: "var(--gradient-ring)" }}>
+          <div className="w-full h-full rounded-full p-[2px] bg-background/40">
+            <div className="w-full h-full rounded-full bg-muted overflow-hidden flex items-center justify-center">
+              {profile?.display_name ? (
+                <span className="text-lg font-bold text-white">{profile.display_name[0]}</span>
+              ) : (
+                <User className="h-6 w-6 text-white/60" />
+              )}
+            </div>
           </div>
-        </section>
+        </div>
+        <div className="flex-1 text-left min-w-0">
+          <p className="text-[15px] font-bold text-white truncate">{profile?.display_name || "Your Profile"}</p>
+          <p className="text-[12px] text-white/55 truncate">{profile?.is_verified ? "Verified ✓" : "Tap to view profile"}</p>
+        </div>
+        <ChevronRight className="h-5 w-5 text-white/40" strokeWidth={2} />
+      </motion.button>
 
-        {/* Notifications Section */}
-        <section className="p-4">
-          <h2 className="text-sm font-medium text-muted-foreground mb-2 px-4">Notifications</h2>
-          <div className="space-y-1">
-            <SettingItem
-              icon={Bell}
-              label="New Matches"
-              hasSwitch
-              switchValue={notifications.matches}
-              onSwitchChange={(value) => setNotifications({ ...notifications, matches: value })}
-            />
-            <SettingItem
-              icon={Bell}
-              label="Messages"
-              hasSwitch
-              switchValue={notifications.messages}
-              onSwitchChange={(value) => setNotifications({ ...notifications, messages: value })}
-            />
-            <SettingItem
-              icon={Bell}
-              label="Likes"
-              hasSwitch
-              switchValue={notifications.likes}
-              onSwitchChange={(value) => setNotifications({ ...notifications, likes: value })}
-            />
-            <SettingItem
-              icon={Bell}
-              label="Promotions & Tips"
-              hasSwitch
-              switchValue={notifications.promotions}
-              onSwitchChange={(value) => setNotifications({ ...notifications, promotions: value })}
-            />
-          </div>
-        </section>
+      <Group title="Account">
+        <Row icon={User} label="Edit Profile" description="Photos, bio, interests" onClick={() => navigate("/edit-profile")} />
+        <Row icon={MapPin} label="Discovery" description="Location & preferences" onClick={() => navigate("/discovery-settings")} />
+        <Row icon={Shield} label="Verification" description={profile?.is_verified ? "Verified ✓" : "Get verified badge"} onClick={() => navigate("/verification")} />
+        <Row icon={Crown} label="Premium" description={profile?.subscription_tier === "free" ? "Upgrade now" : `${profile?.subscription_tier} member`} onClick={() => navigate("/premium")} isPremium />
+      </Group>
 
-        {/* AI Assistant Section */}
-        <section className="p-4">
-          <h2 className="text-sm font-medium text-muted-foreground mb-2 px-4">AI Assistant</h2>
-          <div className="space-y-1">
-            <SettingItem
-              icon={Sparkles}
-              label="AI Assistance Level"
-              description="Control how AI helps you"
-            >
-              <AILevelSelector value={aiLevel} onChange={setAILevel} />
-            </SettingItem>
-            <SettingItem
-              icon={Brain}
-              label="AI Chat Assistant"
-              description="Profile tips, image styles, match analysis"
-              onClick={() => navigate("/ai-assistant")}
-            />
-          </div>
-        </section>
+      <Group title="Notifications">
+        <Row icon={Bell} label="New Matches" hasSwitch switchValue={notifications.matches} onSwitchChange={v => setNotifications({ ...notifications, matches: v })} />
+        <Row icon={Bell} label="Messages" hasSwitch switchValue={notifications.messages} onSwitchChange={v => setNotifications({ ...notifications, messages: v })} />
+        <Row icon={Bell} label="Likes" hasSwitch switchValue={notifications.likes} onSwitchChange={v => setNotifications({ ...notifications, likes: v })} />
+        <Row icon={Bell} label="Promotions" hasSwitch switchValue={notifications.promotions} onSwitchChange={v => setNotifications({ ...notifications, promotions: v })} />
+      </Group>
 
-        {/* Privacy Section */}
-        <section className="p-4">
-          <h2 className="text-sm font-medium text-muted-foreground mb-2 px-4">Privacy</h2>
-          <div className="space-y-1">
-            <SettingItem
-              icon={Eye}
-              label="Show Online Status"
-              description="Let others see when you're active"
-              hasSwitch
-              switchValue={profile?.last_active_at !== null}
-              onSwitchChange={(value) => handlePrivacyChange("showOnlineStatus", value)}
-            />
-            <SettingItem
-              icon={MapPin}
-              label="Show in Discovery"
-              description="Appear in other users' swipe deck"
-              hasSwitch
-              switchValue={profile?.is_active !== false}
-              onSwitchChange={(value) => handlePrivacyChange("isActive", value)}
-            />
-            <SettingItem
-              icon={Lock}
-              label="Incognito Mode"
-              description="Browse without being seen"
-              hasSwitch
-              switchValue={false}
-              onSwitchChange={() => navigate("/premium")}
-              isPremium
-            />
-            <SettingItem
-              icon={UserX}
-              label="Blocked Users"
-              description={`${blockedUsers?.length || 0} users blocked`}
-              onClick={() => setShowBlockedModal(true)}
-            />
-          </div>
-        </section>
+      <AILevelSelector value={aiLevel} onChange={setAILevel} />
 
-        {/* Appearance Section */}
-        <section className="p-4">
-          <h2 className="text-sm font-medium text-muted-foreground mb-2 px-4">Appearance</h2>
-          <div className="space-y-1">
-            <SettingItem
-              icon={Palette}
-              label="Theme"
-              description="System default"
-              onClick={() => navigate("/appearance-settings")}
-            />
-            <SettingItem
-              icon={Languages}
-              label="Language"
-              description="English"
-              onClick={() => navigate("/appearance-settings")}
-            />
-          </div>
-        </section>
+      <Group title="Privacy">
+        <Row icon={Eye} label="Show Online Status" description="Let others see when active"
+          hasSwitch switchValue={profile?.last_active_at !== null}
+          onSwitchChange={v => handlePrivacyChange("showOnlineStatus", v)} />
+        <Row icon={MapPin} label="Show in Discovery" description="Appear in swipe deck"
+          hasSwitch switchValue={profile?.is_active !== false}
+          onSwitchChange={v => handlePrivacyChange("isActive", v)} />
+        <Row icon={Lock} label="Incognito Mode" description="Browse without being seen"
+          hasSwitch switchValue={false} onSwitchChange={() => navigate("/premium")} isPremium />
+        <Row icon={UserX} label="Blocked Users" description={`${blockedUsers?.length || 0} blocked`} onClick={() => setShowBlockedModal(true)} />
+      </Group>
 
-        {/* Support Section */}
-        <section className="p-4">
-          <h2 className="text-sm font-medium text-muted-foreground mb-2 px-4">Support</h2>
-          <div className="space-y-1">
-            <SettingItem
-              icon={Shield}
-              label="Safety Center"
-              description="Tips, emergency contacts, quick exit"
-              onClick={() => navigate("/safety")}
-            />
-            <SettingItem
-              icon={HelpCircle}
-              label="Help & Support"
-              description="FAQs, contact us, submit ticket"
-              onClick={() => navigate("/support")}
-            />
-            <SettingItem
-              icon={FileText}
-              label="Terms of Service"
-              onClick={() => navigate("/terms")}
-            />
-            <SettingItem
-              icon={Shield}
-              label="Privacy Policy"
-              description="NDPA Compliant"
-              onClick={() => navigate("/privacy")}
-            />
-            <SettingItem
-              icon={Smartphone}
-              label="App Version"
-              description="2.0.0"
-            />
-          </div>
-        </section>
+      <Group title="Appearance">
+        <Row icon={Palette} label="Theme" description="System default" onClick={() => navigate("/appearance-settings")} />
+        <Row icon={Languages} label="Language" description="English" onClick={() => navigate("/appearance-settings")} />
+      </Group>
 
-        {/* Danger Zone */}
-        <section className="p-4">
-          <h2 className="text-sm font-medium text-destructive mb-2 px-4">Danger Zone</h2>
-          <div className="space-y-1">
-            <SettingItem
-              icon={LogOut}
-              label="Sign Out"
-              onClick={handleSignOut}
-              danger
-            />
-            <SettingItem
-              icon={Trash2}
-              label="Delete Account"
-              description="Permanently delete your data"
-              onClick={handleDeleteAccount}
-              danger
-            />
-          </div>
-        </section>
-      </div>
+      <Group title="Support">
+        <Row icon={Shield} label="Safety Center" description="Tips & emergency exit" onClick={() => navigate("/safety")} />
+        <Row icon={HelpCircle} label="Help & Support" onClick={() => navigate("/support")} />
+        <Row icon={FileText} label="Terms of Service" onClick={() => navigate("/terms")} />
+        <Row icon={Shield} label="Privacy Policy" onClick={() => navigate("/privacy")} />
+        <Row icon={Smartphone} label="App Version" description="2.0.0" />
+      </Group>
+
+      <Group title="Account Actions">
+        <Row icon={LogOut} label="Sign Out" onClick={handleSignOut} danger />
+        <Row icon={Trash2} label="Delete Account" description="Permanently delete data" onClick={() => toast({ title: "Contact support to delete your account" })} danger />
+      </Group>
 
       {/* Blocked Users Modal */}
       <AnimatePresence>
         {showBlockedModal && (
           <>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50" onClick={() => setShowBlockedModal(false)} />
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/60 z-50"
-              onClick={() => setShowBlockedModal(false)}
-            />
-            <motion.div
-              initial={{ opacity: 0, y: "100%" }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: "100%" }}
-              className="fixed bottom-0 left-0 right-0 z-50 bg-background rounded-t-3xl p-6 max-h-[70vh] overflow-y-auto"
+              initial={{ opacity: 0, y: "100%" }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: "100%" }}
+              transition={{ type: "spring", damping: 28, stiffness: 300 }}
+              className="fixed bottom-0 left-0 right-0 z-50 rounded-t-3xl p-6 max-h-[70vh] overflow-y-auto border-t border-white/10"
+              style={{ background: "linear-gradient(180deg, hsl(265 30% 10%), hsl(260 30% 5%))" }}
             >
-              <div className="w-12 h-1 bg-muted rounded-full mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-foreground mb-4">Blocked Users</h3>
-              
+              <div className="w-12 h-1 bg-white/20 rounded-full mx-auto mb-4" />
+              <h3 className="text-lg font-bold text-white mb-4">Blocked Users</h3>
               {blockedLoading ? (
-                <div className="flex justify-center py-8">
-                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                </div>
+                <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
               ) : (blockedUsers || []).length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
+                <div className="text-center py-10 text-white/55">
                   <UserX className="h-12 w-12 mx-auto mb-3 opacity-30" />
                   <p>No blocked users</p>
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {(blockedUsers || []).map((blocked) => (
-                    <div 
-                      key={blocked.id}
-                      className="flex items-center gap-3 p-3 rounded-xl bg-muted"
-                    >
-                      <img
-                        src={blocked.profile?.photo_url || "/placeholder.svg"}
-                        alt={blocked.profile?.display_name}
-                        className="w-12 h-12 rounded-full object-cover"
-                      />
+                  {(blockedUsers || []).map(b => (
+                    <div key={b.id} className="flex items-center gap-3 p-3 rounded-2xl bg-white/5">
+                      <img src={b.profile?.photo_url || "/placeholder.svg"} alt="" className="w-12 h-12 rounded-full object-cover" />
                       <div className="flex-1">
-                        <p className="font-medium text-foreground">{blocked.profile?.display_name}</p>
-                        <p className="text-xs text-muted-foreground">
-                          Blocked on {new Date(blocked.created_at).toLocaleDateString()}
-                        </p>
+                        <p className="font-semibold text-white">{b.profile?.display_name}</p>
+                        <p className="text-xs text-white/45">Blocked {new Date(b.created_at).toLocaleDateString()}</p>
                       </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleUnblock(blocked.blocked_id, blocked.profile?.display_name || "User")}
-                      >
-                        Unblock
-                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => unblockUser(b.blocked_id)}>Unblock</Button>
                     </div>
                   ))}
                 </div>
               )}
-
-              <Button
-                variant="outline"
-                className="w-full mt-4"
-                onClick={() => setShowBlockedModal(false)}
-              >
-                Close
-              </Button>
+              <Button variant="outline" className="w-full mt-4" onClick={() => setShowBlockedModal(false)}>Close</Button>
             </motion.div>
           </>
         )}
       </AnimatePresence>
-
-      {/* Loading overlay for sign out */}
-      {isSigningOut && (
-        <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
-      )}
     </div>
   );
 };
