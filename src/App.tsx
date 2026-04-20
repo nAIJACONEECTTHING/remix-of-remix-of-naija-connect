@@ -49,6 +49,7 @@ import Referrals from "./pages/Referrals";
 import EditProfile from "./pages/EditProfile";
 import Groups from "./pages/Groups";
 import GroupChat from "./pages/GroupChat";
+import SwipeHistory from "./pages/SwipeHistory";
 
 const queryClient = new QueryClient();
 
@@ -101,6 +102,7 @@ function AnimatedRoutes() {
         <Route path="/edit-profile" element={<ProtectedRoute><AnimatedPage><EditProfile /></AnimatedPage></ProtectedRoute>} />
         <Route path="/groups" element={<ProtectedRoute><AnimatedPage><Groups /></AnimatedPage></ProtectedRoute>} />
         <Route path="/groups/:id" element={<ProtectedRoute><AnimatedPage><GroupChat /></AnimatedPage></ProtectedRoute>} />
+        <Route path="/swipe-history" element={<ProtectedRoute><AnimatedPage><SwipeHistory /></AnimatedPage></ProtectedRoute>} />
         
         <Route path="*" element={<AnimatedPage><NotFound /></AnimatedPage>} />
       </Routes>

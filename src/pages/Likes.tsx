@@ -58,12 +58,13 @@ const Likes = () => {
   ];
 
   return (
-    <div className="page-container bg-background">
-      {/* Header with Logo */}
-      <header className="px-4 py-3">
+    <div className="page-container" style={{ background: "linear-gradient(180deg, hsl(285 60% 12%) 0%, hsl(265 30% 6%) 50%, hsl(260 30% 4%) 100%)" }}>
+      {/* Header */}
+      <header className="px-4 py-4">
         <div className="flex items-center justify-center">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center">
-            <span className="text-white text-sm font-bold">L</span>
+          <div className="w-9 h-9 rounded-full flex items-center justify-center"
+            style={{ background: "var(--gradient-primary)", boxShadow: "0 0 20px hsl(var(--primary) / 0.5)" }}>
+            <Heart className="h-4 w-4 text-white fill-white" />
           </div>
         </div>
       </header>
@@ -177,9 +178,10 @@ const Likes = () => {
                 ))}
               </div>
 
-              {/* CTA Button - Gold Style */}
+              {/* CTA Button - Magenta gradient */}
               <Button 
-                className="w-full rounded-full py-6 text-lg font-bold bg-gradient-to-r from-gold to-gold-glow text-gold-foreground hover:opacity-90"
+                className="w-full rounded-full py-6 text-lg font-bold text-white border-0 hover:opacity-95"
+                style={{ background: "var(--gradient-primary)", boxShadow: "0 0 32px hsl(var(--primary) / 0.55), 0 8px 24px hsl(var(--primary) / 0.4)" }}
                 onClick={() => navigate("/premium")}
               >
                 <Crown className="h-5 w-5 mr-2" />
@@ -259,18 +261,22 @@ const Likes = () => {
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="w-20 h-20 rounded-full bg-gold/10 flex items-center justify-center mb-4"
+            className="w-24 h-24 rounded-full p-[3px] mb-5"
+            style={{ background: "var(--gradient-ring)", boxShadow: "0 0 32px hsl(var(--primary) / 0.45)" }}
           >
-            <Crown className="h-10 w-10 text-gold" />
+            <div className="w-full h-full rounded-full bg-background/50 flex items-center justify-center">
+              <Crown className="h-10 w-10" style={{ color: "hsl(var(--primary-glow))" }} />
+            </div>
           </motion.div>
           <h2 className="font-display text-xl font-bold text-foreground mb-2">
             Top Picks
           </h2>
           <p className="text-muted-foreground max-w-xs mb-6">
-            Get curated profiles selected just for you every day with LinkUp Gold.
+            Get curated profiles selected just for you every day with Premium.
           </p>
           <Button 
-            className="rounded-full px-8 bg-gradient-to-r from-gold to-gold-glow text-gold-foreground hover:opacity-90"
+            className="rounded-full px-8 text-white border-0 hover:opacity-95"
+            style={{ background: "var(--gradient-primary)", boxShadow: "0 0 24px hsl(var(--primary) / 0.5)" }}
             onClick={() => navigate("/premium")}
           >
             Unlock Top Picks

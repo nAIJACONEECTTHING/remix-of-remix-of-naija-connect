@@ -1252,6 +1252,10 @@ export type Database = {
         Args: { stream_uuid: string }
         Returns: undefined
       }
+      is_group_member: {
+        Args: { _group_id: string; _user_id: string }
+        Returns: boolean
+      }
       reset_daily_swipes: { Args: { _user_id: string }; Returns: undefined }
       spend_credits: {
         Args: {

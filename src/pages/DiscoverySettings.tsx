@@ -113,6 +113,25 @@ const DiscoverySettings = () => {
         </Button>
       </header>
 
+      {/* Quick action: review already-swiped */}
+      <div className="px-4 pt-4">
+        <motion.button
+          whileTap={{ scale: 0.98 }}
+          onClick={() => navigate("/swipe-history")}
+          className="w-full flex items-center gap-3 p-4 rounded-2xl border border-white/10"
+          style={{ background: "linear-gradient(135deg, hsla(320,85%,62%,0.12), hsla(275,80%,60%,0.08))" }}
+        >
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "var(--gradient-primary)" }}>
+            <HeartIcon size={18} className="text-white" />
+          </div>
+          <div className="flex-1 text-left">
+            <p className="text-sm font-bold text-foreground">Review past swipes</p>
+            <p className="text-xs text-muted-foreground">Change your mind on people you passed or liked</p>
+          </div>
+          <ChevronLeft className="h-4 w-4 text-muted-foreground rotate-180" />
+        </motion.button>
+      </div>
+
       <div className="flex-1 overflow-y-auto px-4 py-6 space-y-8">
         {/* Country */}
         <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
