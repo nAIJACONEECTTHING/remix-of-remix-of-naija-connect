@@ -226,15 +226,17 @@ export const HostStreamView = ({ streamId, onEnd }: HostStreamViewProps) => {
       {/* Top bar */}
       <div className="absolute top-0 left-0 right-0 p-3 z-10" style={{ paddingTop: "calc(env(safe-area-inset-top) + 8px)" }}>
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 px-2 py-1 rounded-full bg-black/40 backdrop-blur-md">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center text-white text-sm font-bold">
-              {profile?.display_name?.[0] || "H"}
+          <div className="flex items-center gap-2 px-2 py-1 rounded-full bg-black/40 backdrop-blur-xl border border-white/10">
+            <div className="w-10 h-10 rounded-full p-[2px]" style={{ background: "var(--gradient-ring)" }}>
+              <div className="w-full h-full rounded-full overflow-hidden bg-background flex items-center justify-center text-white text-sm font-bold">
+                {profile?.display_name?.[0] || "H"}
+              </div>
             </div>
             <div className="mr-1">
               <p className="text-white text-[13px] font-bold leading-tight">{profile?.display_name || "Host"}</p>
               <div className="flex items-center gap-0.5">
-                <HeartIcon size={8} className="text-secondary" />
-                <span className="text-white/50 text-[9px]">{coinsEarned}</span>
+                <HeartIcon size={8} className="text-primary" />
+                <span className="text-white/60 text-[9px]">{coinsEarned}</span>
               </div>
             </div>
           </div>
@@ -531,20 +533,25 @@ export const HostStreamView = ({ streamId, onEnd }: HostStreamViewProps) => {
               </div>
               <div className="flex gap-3">
                 <Button variant="outline" className="flex-1 rounded-xl" onClick={() => setShowEndModal(false)}>Keep Streaming</Button>
-                <Button className="flex-1 rounded-xl bg-destructive hover:bg-destructive/90" onClick={handleEnd} disabled={isEnding}>{isEnding ? <Loader2 className="h-4 w-4 animate-spin" /> : "End Stream"}</Button>
+                <button
+                  onClick={handleEnd} disabled={isEnding}
+                  className="flex-1 h-12 rounded-xl text-white font-bold text-sm disabled:opacity-50 flex items-center justify-center"
+                  style={{ background: "var(--gradient-primary)", boxShadow: "0 6px 20px hsl(var(--primary) / 0.4)" }}>
+                  {isEnding ? <Loader2 className="h-4 w-4 animate-spin" /> : "End Stream"}
+                </button>
               </div>
             </motion.div>
           </>
         )}
       </AnimatePresence>
 
-      {/* Hidden comment input for chat focus */}
+      {/* Comment input for chat focus */}
       <div className="fixed bottom-24 left-4 right-24 z-30">
         <div className="relative">
           <input ref={commentInputRef} value={commentText} onChange={e => setCommentText(e.target.value)}
             onKeyDown={e => e.key === "Enter" && handleSendComment()}
             placeholder="Type a message..."
-            className="w-full px-5 py-3 rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-white text-sm placeholder:text-white/30 outline-none opacity-70 focus:opacity-100 transition-opacity" />
+            className="w-full px-5 py-3 rounded-full bg-white/8 backdrop-blur-2xl border border-white/10 text-white text-sm placeholder:text-white/40 outline-none opacity-70 focus:opacity-100 focus:border-primary/50 transition-all" />
         </div>
       </div>
     </div>
@@ -553,7 +560,9 @@ export const HostStreamView = ({ streamId, onEnd }: HostStreamViewProps) => {
 
 function ActionButton({ icon, label, onClick }: { icon: React.ReactNode; label?: string; onClick?: () => void }) {
   return (
-    <button onClick={onClick} className="w-14 h-14 rounded-full bg-primary/15 backdrop-blur-md border border-primary/15 flex items-center justify-center active:scale-90 transition-transform">
+    <button onClick={onClick}
+      className="w-14 h-14 rounded-full bg-white/8 backdrop-blur-xl border border-white/10 flex items-center justify-center active:scale-90 transition-all hover:border-primary/40"
+      style={{ boxShadow: "0 4px 16px hsl(var(--primary) / 0.15)" }}>
       {icon}
     </button>
   );
