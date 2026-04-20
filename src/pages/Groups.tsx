@@ -100,6 +100,7 @@ const Groups = () => {
           {filtered.map((g, i) => (
             <motion.button
               key={g.id}
+              onClick={() => navigate(`/groups/${g.id}`)}
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
               whileTap={{ scale: 0.98 }}
               className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] backdrop-blur-xl border border-white/8"

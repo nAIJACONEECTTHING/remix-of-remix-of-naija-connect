@@ -48,6 +48,7 @@ import PaymentCallback from "./pages/PaymentCallback";
 import Referrals from "./pages/Referrals";
 import EditProfile from "./pages/EditProfile";
 import Groups from "./pages/Groups";
+import GroupChat from "./pages/GroupChat";
 
 const queryClient = new QueryClient();
 
@@ -99,6 +100,7 @@ function AnimatedRoutes() {
         <Route path="/referrals" element={<ProtectedRoute><AnimatedPage><Referrals /></AnimatedPage></ProtectedRoute>} />
         <Route path="/edit-profile" element={<ProtectedRoute><AnimatedPage><EditProfile /></AnimatedPage></ProtectedRoute>} />
         <Route path="/groups" element={<ProtectedRoute><AnimatedPage><Groups /></AnimatedPage></ProtectedRoute>} />
+        <Route path="/groups/:id" element={<ProtectedRoute><AnimatedPage><GroupChat /></AnimatedPage></ProtectedRoute>} />
         
         <Route path="*" element={<AnimatedPage><NotFound /></AnimatedPage>} />
       </Routes>
