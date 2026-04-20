@@ -155,20 +155,23 @@ export const LiveStreamViewer = ({ streamId, onClose }: LiveStreamViewerProps) =
       <div className="absolute top-0 left-0 right-0 p-4 z-10" style={{ paddingTop: "calc(env(safe-area-inset-top) + 10px)" }}>
         <div className="flex items-center justify-between">
           {/* Host pill - BIGGER avatar & text */}
-          <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur-md">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-secondary overflow-hidden ring-2 ring-secondary/50">
-              {hostProfile?.photo_url ? <img src={hostProfile.photo_url} className="w-full h-full object-cover" alt="" /> :
-                <div className="w-full h-full flex items-center justify-center text-white text-sm font-bold">{hostProfile?.display_name?.[0] || "?"}</div>}
+          <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur-xl border border-white/10">
+            <div className="w-10 h-10 rounded-full p-[2px]" style={{ background: "var(--gradient-ring)" }}>
+              <div className="w-full h-full rounded-full overflow-hidden bg-background">
+                {hostProfile?.photo_url ? <img src={hostProfile.photo_url} className="w-full h-full object-cover" alt="" /> :
+                  <div className="w-full h-full flex items-center justify-center text-white text-sm font-bold">{hostProfile?.display_name?.[0] || "?"}</div>}
+              </div>
             </div>
             <div className="mr-2">
               <p className="text-white text-[13px] font-bold leading-tight truncate max-w-[100px]">{hostProfile?.display_name || "Host"}</p>
               <div className="flex items-center gap-1">
-                <HeartIcon size={10} className="text-secondary" />
-                <span className="text-white/50 text-[10px]">{likeCount}</span>
+                <HeartIcon size={10} className="text-primary" />
+                <span className="text-white/60 text-[10px]">{likeCount}</span>
               </div>
             </div>
             <button onClick={() => setIsFollowing(!isFollowing)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${isFollowing ? "bg-white/10 text-white/60" : "bg-primary text-primary-foreground"}`}>
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${isFollowing ? "bg-white/10 text-white/60" : "text-white"}`}
+              style={!isFollowing ? { background: "var(--gradient-primary)", boxShadow: "0 4px 12px hsl(var(--primary) / 0.4)" } : undefined}>
               {isFollowing ? "Following" : "Follow"}
             </button>
           </div>
@@ -215,18 +218,18 @@ export const LiveStreamViewer = ({ streamId, onClose }: LiveStreamViewerProps) =
         ))}
       </div>
 
-      {/* Quick reply chips - BIGGER */}
+      {/* Quick reply chips */}
       {showQuickReplies && (
         <div className="absolute bottom-[100px] left-0 right-0 px-4 z-10">
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
             {QUICK_REPLIES.map(reply => (
               <button key={reply} onClick={() => handleSendComment(reply)}
-                className="flex-shrink-0 px-4 py-2 rounded-full bg-primary/15 backdrop-blur-sm border border-primary/20 text-white text-xs font-medium whitespace-nowrap">
+                className="flex-shrink-0 px-4 py-2 rounded-full bg-white/10 backdrop-blur-xl border border-white/15 text-white text-xs font-medium whitespace-nowrap">
                 {reply}
               </button>
             ))}
-            <button onClick={() => setShowQuickReplies(false)} className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/15 flex items-center justify-center">
-              <X className="h-4 w-4 text-white/50" />
+            <button onClick={() => setShowQuickReplies(false)} className="flex-shrink-0 w-8 h-8 rounded-full bg-white/10 backdrop-blur-xl flex items-center justify-center">
+              <X className="h-4 w-4 text-white/60" />
             </button>
           </div>
         </div>
@@ -238,30 +241,37 @@ export const LiveStreamViewer = ({ streamId, onClose }: LiveStreamViewerProps) =
           <input value={commentText} onChange={e => setCommentText(e.target.value)}
             onKeyDown={e => e.key === "Enter" && handleSendComment()}
             placeholder="Say something..."
-            className="w-full px-5 py-3 rounded-full bg-primary/10 backdrop-blur-md border border-primary/15 text-white text-sm placeholder:text-white/30 outline-none" />
+            className="w-full px-5 py-3 rounded-full bg-white/8 backdrop-blur-2xl border border-white/10 text-white text-sm placeholder:text-white/40 outline-none focus:border-primary/50" />
           {commentText && (
-            <button onClick={() => handleSendComment()} className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-primary flex items-center justify-center">
-              <Send className="h-4 w-4 text-primary-foreground" />
+            <button onClick={() => handleSendComment()}
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center"
+              style={{ background: "var(--gradient-primary)", boxShadow: "0 4px 12px hsl(var(--primary) / 0.5)" }}>
+              <Send className="h-4 w-4 text-white" />
             </button>
           )}
         </div>
 
         {/* Menu */}
-        <button onClick={() => setShowViewerMenu(!showViewerMenu)} className="w-12 h-12 rounded-full bg-primary/15 backdrop-blur-md border border-primary/15 flex items-center justify-center">
-          <Menu className="h-5 w-5 text-white/70" />
+        <button onClick={() => setShowViewerMenu(!showViewerMenu)}
+          className="w-12 h-12 rounded-full bg-white/8 backdrop-blur-xl border border-white/10 flex items-center justify-center">
+          <Menu className="h-5 w-5 text-white/80" />
         </button>
-        {/* Heart - pink background */}
-        <button onClick={handleLike} className="w-12 h-12 rounded-full bg-gradient-to-br from-secondary/30 to-secondary/10 backdrop-blur-md border border-secondary/30 flex items-center justify-center active:scale-90 transition-transform">
-          <HeartIcon size={22} className="text-secondary" />
+        {/* Heart - magenta gradient with glow */}
+        <button onClick={handleLike}
+          className="w-12 h-12 rounded-full flex items-center justify-center active:scale-90 transition-transform"
+          style={{ background: "var(--gradient-primary)", boxShadow: "0 6px 20px hsl(var(--primary) / 0.45)" }}>
+          <HeartIcon size={22} className="text-white" />
         </button>
-        {/* Gift - gold background */}
-        <button onClick={() => setShowGiftPicker(true)} className="w-12 h-12 rounded-full bg-gradient-to-br from-amber-500/30 to-amber-500/10 backdrop-blur-md border border-amber-500/30 flex items-center justify-center">
-          <GiftBoxIcon size={22} className="text-amber-400" />
+        {/* Gift - coral→gold gradient */}
+        <button onClick={() => setShowGiftPicker(true)}
+          className="w-12 h-12 rounded-full flex items-center justify-center"
+          style={{ background: "linear-gradient(135deg, hsl(45 95% 55%), hsl(15 90% 60%))", boxShadow: "0 6px 20px hsl(15 90% 60% / 0.45)" }}>
+          <GiftBoxIcon size={22} className="text-white" />
         </button>
         {/* Share */}
         <button onClick={() => navigator.share?.({ title: "Watch this live!", url: window.location.href }).catch(() => {})}
-          className="w-12 h-12 rounded-full bg-primary/15 backdrop-blur-md border border-primary/15 flex items-center justify-center">
-          <ShareIcon size={22} className="text-white/70" />
+          className="w-12 h-12 rounded-full bg-white/8 backdrop-blur-xl border border-white/10 flex items-center justify-center">
+          <ShareIcon size={22} className="text-white/80" />
         </button>
       </div>
 
