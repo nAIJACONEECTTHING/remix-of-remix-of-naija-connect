@@ -106,7 +106,7 @@ const Premium = () => {
     : selectedPlanData.monthlyPrice;
 
   return (
-    <div className="page-container bg-background">
+    <div className="page-container" style={{ background: "linear-gradient(180deg, hsl(285 60% 12%) 0%, hsl(265 30% 6%) 50%, hsl(260 30% 4%) 100%)" }}>
       {/* Header */}
       <header className="px-4 py-4 flex items-center gap-4">
         <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
