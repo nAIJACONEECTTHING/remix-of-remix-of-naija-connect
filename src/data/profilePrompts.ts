@@ -119,3 +119,28 @@ export const CANNABIS_OPTIONS = [
 export const WORKOUT_OPTIONS = [
   "Everyday", "Often", "Sometimes", "Never",
 ] as const;
+
+export const DIETARY_OPTIONS = [
+  "Omnivore", "Pescatarian", "Vegetarian", "Vegan", "Halal", "Kosher", "Gluten-free", "Other",
+] as const;
+
+export const SLEEPING_HABITS = [
+  "Early bird", "Night owl", "In a spectrum", "It varies",
+] as const;
+
+export const SOCIAL_BATTERY = [
+  "Introvert", "Extrovert", "Ambivert",
+] as const;
+
+export const POLITICS_OPTIONS = [
+  "Liberal", "Moderate", "Conservative", "Apolitical", "Other", "Prefer not to say",
+] as const;
+
+export const RELIGION_OPTIONS = [
+  "Christian", "Muslim", "Jewish", "Hindu", "Buddhist", "Spiritual", "Agnostic", "Atheist", "Other",
+] as const;
+
+export const PERSONALITY_TRAITS = [
+  "Adventurous", "Ambitious", "Caring", "Creative", "Confident", "Curious",
+  "Funny", "Honest", "Loyal", "Passionate", "Romantic", "Spontaneous",
+] as const;
