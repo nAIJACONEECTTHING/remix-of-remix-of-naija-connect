@@ -1,169 +1,181 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Globe, Sparkles, Heart } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Sparkles, Flame, ChevronRight } from "lucide-react";
 import { Logo } from "@/components/Logo";
-import heroCoupleImage from "@/assets/hero-couple.jpg";
+import heroImage from "@/assets/welcome-hero-violet.jpg";
 
 const Welcome = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="relative min-h-screen flex flex-col overflow-hidden">
-      {/* Background Image */}
+    <div className="relative min-h-screen overflow-hidden" style={{ background: "hsl(260 30% 4%)" }}>
+      {/* Hero image — fills 70% of screen */}
       <div className="absolute inset-0 z-0">
         <img
-          src={heroCoupleImage}
-          alt="Happy couple connecting"
+          src={heroImage}
+          alt="Two people connecting under neon violet lights"
           className="h-full w-full object-cover"
+          width={1024}
+          height={1536}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-background/50 to-background" />
+        {/* Strong bottom gradient */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, transparent 0%, hsla(265, 40%, 4%, 0.35) 35%, hsla(260, 40%, 3%, 0.92) 70%, hsl(260 30% 4%) 100%)",
+          }}
+        />
       </div>
 
-      {/* Floating Elements */}
+      {/* Ambient violet aura blobs */}
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: 0.6 }}
-        transition={{ delay: 1 }}
-        className="absolute top-20 left-8 w-20 h-20 rounded-full bg-gradient-to-br from-primary/20 to-primary-glow/10 blur-2xl"
+        animate={{ opacity: 0.55 }}
+        transition={{ duration: 2 }}
+        className="absolute top-[55%] -left-20 w-72 h-72 rounded-full blur-[100px] z-0"
+        style={{ background: "hsl(320 85% 55% / 0.55)" }}
       />
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: 0.5 }}
-        transition={{ delay: 1.2 }}
-        className="absolute top-40 right-12 w-32 h-32 rounded-full bg-gradient-to-br from-secondary/20 to-secondary-glow/10 blur-3xl"
+        animate={{ opacity: 0.45 }}
+        transition={{ duration: 2, delay: 0.3 }}
+        className="absolute bottom-0 -right-16 w-80 h-80 rounded-full blur-[120px] z-0"
+        style={{ background: "hsl(275 80% 55% / 0.5)" }}
       />
 
-      {/* Content */}
-      <div className="relative z-10 flex flex-col min-h-screen">
-        {/* Header */}
+      {/* Foreground */}
+      <div className="relative z-10 flex flex-col min-h-screen" style={{ minHeight: "100dvh" }}>
+        {/* Top logo */}
         <motion.header
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="flex justify-center pt-12 pb-4"
+          className="flex justify-center"
+          style={{ paddingTop: "calc(env(safe-area-inset-top) + 18px)" }}
         >
-          <div className="glass px-5 py-2.5 rounded-full">
+          <div
+            className="flex items-center gap-2 px-4 py-2 rounded-full"
+            style={{
+              background: "hsla(0, 0%, 100%, 0.06)",
+              backdropFilter: "blur(20px) saturate(180%)",
+              border: "1px solid hsla(0, 0%, 100%, 0.08)",
+            }}
+          >
+            <Flame className="h-4 w-4 text-primary" strokeWidth={2.4} />
             <Logo size="sm" />
           </div>
         </motion.header>
 
-        {/* Hero Content */}
-        <div className="flex-1 flex flex-col justify-end px-6 pb-8">
+        {/* Bottom content block */}
+        <div className="flex-1 flex flex-col justify-end px-7 pb-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="text-center mb-8"
+            transition={{ delay: 0.45, duration: 0.6 }}
+            className="mb-9"
           >
-            {/* Global Badge */}
+            {/* Eyebrow tag */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
+              initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.3 }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-primary mb-6"
+              transition={{ delay: 0.35 }}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full mb-5"
+              style={{
+                background: "hsla(0, 0%, 100%, 0.07)",
+                border: "1px solid hsla(0, 0%, 100%, 0.12)",
+                backdropFilter: "blur(16px)",
+              }}
             >
-              <Globe className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium text-foreground">
-                Worldwide Connections
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-75 animate-ping" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+              </span>
+              <span className="text-[11px] font-semibold tracking-wider uppercase text-white/85">
+                10M+ Adults Online
               </span>
             </motion.div>
 
-            <h1 className="font-display text-5xl md:text-6xl font-bold text-foreground mb-4 leading-tight">
-              Meet<span className="text-gradient-primary">&Fvck</span>
+            {/* Big headline */}
+            <h1 className="text-[44px] leading-[1.02] font-bold text-white tracking-tight mb-4">
+              Find your{" "}
+              <span
+                className="inline-block"
+                style={{
+                  background: "var(--gradient-primary)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  backgroundClip: "text",
+                }}
+              >
+                spark
+              </span>
               <br />
-              <span className="text-secondary text-3xl">(Get Paid)</span>
+              tonight.
             </h1>
 
-            <p className="text-lg text-muted-foreground max-w-sm mx-auto leading-relaxed">
-              Meet. Connect. Earn.
-              <br />
-              Join millions of adults worldwide.
+            <p className="text-[15px] text-white/65 leading-relaxed max-w-[320px]">
+              Real connections. Bold matches. Earn while you meet — anywhere in the world.
             </p>
-
-            {/* Location Tags */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.6 }}
-              className="flex flex-wrap justify-center gap-2 mt-4"
-            >
-              {["Lagos", "Abuja", "London", "New York", "Dubai"].map((city, i) => (
-                <span
-                  key={city}
-                  className="text-xs text-muted-foreground px-2 py-1 rounded-full bg-muted/50"
-                >
-                  {city}
-                </span>
-              ))}
-              <span className="text-xs text-primary px-2 py-1 rounded-full bg-primary/10">
-                & Beyond
-              </span>
-            </motion.div>
           </motion.div>
 
-          {/* Action Buttons */}
+          {/* CTAs */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6 }}
-            className="space-y-4"
+            transition={{ delay: 0.6, duration: 0.5 }}
+            className="space-y-3"
           >
-            <Button
-              variant="hero"
-              size="xl"
-              className="w-full"
+            <motion.button
+              whileTap={{ scale: 0.97 }}
               onClick={() => navigate("/signup")}
+              className="w-full h-[58px] rounded-full flex items-center justify-center gap-2 text-[16px] font-bold text-white relative overflow-hidden"
+              style={{
+                background: "var(--gradient-primary)",
+                boxShadow:
+                  "0 12px 32px hsl(var(--primary) / 0.45), 0 0 0 1px hsl(var(--primary) / 0.25)",
+              }}
             >
-              <Sparkles className="h-5 w-5 mr-2" />
-              Get Started
-            </Button>
+              <Sparkles className="h-[18px] w-[18px]" strokeWidth={2.4} />
+              Create account
+            </motion.button>
 
-            <Button
-              variant="hero-outline"
-              size="xl"
-              className="w-full"
+            <motion.button
+              whileTap={{ scale: 0.97 }}
               onClick={() => navigate("/login")}
+              className="w-full h-[58px] rounded-full flex items-center justify-center gap-2 text-[15px] font-semibold text-white"
+              style={{
+                background: "hsla(0, 0%, 100%, 0.06)",
+                border: "1px solid hsla(0, 0%, 100%, 0.14)",
+                backdropFilter: "blur(20px)",
+              }}
             >
-              I have an account
-            </Button>
-          </motion.div>
-
-          {/* Stats */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.8 }}
-            className="flex justify-center gap-8 mt-8"
-          >
-            <div className="text-center">
-              <p className="text-2xl font-bold text-foreground">10M+</p>
-              <p className="text-xs text-muted-foreground">Active Users</p>
-            </div>
-            <div className="text-center">
-              <p className="text-2xl font-bold text-foreground">150+</p>
-              <p className="text-xs text-muted-foreground">Countries</p>
-            </div>
-            <div className="text-center">
-              <p className="text-2xl font-bold text-foreground flex items-center justify-center">
-                <Heart className="h-4 w-4 text-primary fill-primary mr-1" />
-                50K
-              </p>
-              <p className="text-xs text-muted-foreground">Daily Matches</p>
-            </div>
+              I already have an account
+              <ChevronRight className="h-4 w-4 text-white/60" strokeWidth={2.2} />
+            </motion.button>
           </motion.div>
 
           {/* Terms */}
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 1 }}
-            className="text-center text-xs text-muted-foreground mt-6"
+            transition={{ delay: 0.85 }}
+            className="text-center text-[11px] text-white/40 mt-6 leading-relaxed px-4"
           >
-            By continuing, you agree to our{" "}
-            <span className="text-primary underline cursor-pointer">Terms</span>{" "}
+            By continuing you confirm you are 18+ and agree to our{" "}
+            <span
+              onClick={() => navigate("/terms")}
+              className="text-white/60 underline cursor-pointer"
+            >
+              Terms
+            </span>{" "}
             &{" "}
-            <span className="text-primary underline cursor-pointer">Privacy Policy</span>
+            <span
+              onClick={() => navigate("/privacy")}
+              className="text-white/60 underline cursor-pointer"
+            >
+              Privacy
+            </span>
           </motion.p>
         </div>
       </div>

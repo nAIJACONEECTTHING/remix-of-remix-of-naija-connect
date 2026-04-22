@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  Settings, Crown, Loader2, Coins, Edit, Heart, LogOut, ChevronRight,
-  MapPin, Briefcase, GraduationCap, Sparkles, Camera, Shield, Eye,
-  Wallet, Check, Share2, Award, Zap, Star, TrendingUp,
+  Settings, Crown, Loader2, Edit, ChevronRight,
+  Sparkles, Camera, Shield, Wallet, Check, LogOut, Pencil,
+  ImagePlus, MessageSquareQuote, Briefcase, MapPin, Star, Heart, Eye, Users,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
@@ -39,10 +39,10 @@ const Profile = () => {
     }
   };
 
-  const userInterestNames = userInterests?.map(ui => {
-    const interest = allInterests?.find(i => i.id === ui.interest_id);
-    return interest ? { ...interest } : null;
-  }).filter(Boolean) || [];
+  const userInterestNames =
+    userInterests
+      ?.map((ui) => allInterests?.find((i) => i.id === ui.interest_id))
+      .filter(Boolean) || [];
 
   const calculateAge = (dob: string) => {
     const birthDate = new Date(dob);
@@ -55,313 +55,313 @@ const Profile = () => {
 
   if (profileLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--gradient-hero)" }}>
-        <div className="w-10 h-10 rounded-full border-2 border-white/10 border-t-primary animate-spin" />
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "hsl(260 30% 4%)" }}>
+        <Loader2 className="h-7 w-7 animate-spin text-primary" />
       </div>
     );
   }
 
   if (!profile) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center" style={{ background: "var(--gradient-hero)" }}>
-        <div className="w-20 h-20 rounded-3xl flex items-center justify-center mb-5" style={{ background: "var(--gradient-primary)", boxShadow: "var(--shadow-glow-primary)" }}>
+      <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center" style={{ background: "hsl(260 30% 4%)" }}>
+        <div
+          className="w-20 h-20 rounded-3xl flex items-center justify-center mb-5"
+          style={{ background: "var(--gradient-primary)", boxShadow: "var(--shadow-glow-primary)" }}
+        >
           <Sparkles className="h-9 w-9 text-white" strokeWidth={2} />
         </div>
         <h2 className="text-lg font-bold text-white mb-1">Set up your profile</h2>
         <p className="text-sm text-white/55 mb-5">Complete your profile to start matching</p>
-        <button onClick={() => navigate("/onboarding")} className="px-6 py-3 rounded-full text-white text-sm font-bold" style={{ background: "var(--gradient-primary)" }}>
+        <button
+          onClick={() => navigate("/onboarding")}
+          className="px-6 py-3 rounded-full text-white text-sm font-bold"
+          style={{ background: "var(--gradient-primary)" }}
+        >
           Get Started
         </button>
       </div>
     );
   }
 
-  const primaryPhoto = photos?.find(p => p.is_primary) || photos?.[0];
+  const primaryPhoto = photos?.find((p) => p.is_primary) || photos?.[0];
   const allPhotos = photos || [];
   const age = calculateAge(profile.date_of_birth);
+  const lifestyle = ((profile as any).lifestyle as Record<string, any>) || {};
+  const prompts = (lifestyle.prompts as { id: string; question: string; answer: string }[]) || [];
+
+  // Profile completion (Tinder-style scoring)
+  const completionItems = [
+    { key: "photos2", label: "Add at least 2 photos", desc: "Get up to 2x more Likes with 6 pics.", icon: ImagePlus, weight: 14, done: allPhotos.length >= 2 },
+    { key: "about", label: 'Add "About Me"', desc: "Get up to 25% more matches with an intro.", icon: Pencil, weight: 20, done: !!profile.bio && profile.bio.length > 20 },
+    { key: "prompt", label: "Add a prompt", desc: "Show off your personality to spark better conversations.", icon: MessageSquareQuote, weight: 10, done: prompts.length > 0 },
+    { key: "occupation", label: "Add job title", desc: "Help people get to know you better.", icon: Briefcase, weight: 6, done: !!profile.occupation },
+    { key: "city", label: "Add your city", desc: "Show where you're based.", icon: MapPin, weight: 5, done: !!profile.location_city },
+    { key: "interests", label: "Add interests", desc: "Find people with shared passions.", icon: Star, weight: 10, done: userInterestNames.length >= 3 },
+    { key: "verify", label: "Verify your profile", desc: "Stand out with a verified badge.", icon: Shield, weight: 15, done: !!profile.is_verified },
+    { key: "zodiac", label: "Add zodiac sign", desc: "Cosmic compatibility unlocked.", icon: Sparkles, weight: 5, done: !!lifestyle.zodiac },
+    { key: "intent", label: "Add a relationship goal", desc: "Match with people seeking the same thing.", icon: Heart, weight: 10, done: (profile.relationship_intent || []).length > 0 },
+    { key: "height", label: "Add your height", desc: "Some people care about this.", icon: Users, weight: 5, done: !!profile.height_cm },
+  ];
+  const completion = Math.min(
+    completionItems.reduce((acc, c) => acc + (c.done ? c.weight : 0), 0),
+    100
+  );
+
+  const remaining = completionItems.filter((c) => !c.done);
+
   const matchCount = matches?.length || 0;
   const likesCount = likesData?.count || 0;
   const profileViews = stats?.profileViews || 0;
 
-  // Profile completion
-  const completion = (() => {
-    let score = 0;
-    if (profile.bio) score += 20;
-    if (allPhotos.length >= 3) score += 25;
-    if (profile.occupation) score += 15;
-    if (profile.education) score += 10;
-    if (userInterestNames.length >= 3) score += 15;
-    if (profile.is_verified) score += 15;
-    return Math.min(score, 100);
-  })();
-
-  const stats4 = [
-    { label: "Coins", value: coinBalance, icon: Coins, color: "text-gold", action: () => navigate("/buy-coins") },
-    { label: "Likes", value: likesCount, icon: Heart, color: "text-primary", action: () => navigate("/likes") },
-    { label: "Matches", value: matchCount, icon: Sparkles, color: "text-secondary", action: () => navigate("/messages") },
-    { label: "Views", value: profileViews, icon: Eye, color: "text-tertiary", action: () => {} },
-  ];
-
   return (
-    <div className="min-h-screen pb-28" style={{ background: "linear-gradient(180deg, hsl(285 60% 12%) 0%, hsl(265 30% 6%) 50%, hsl(260 30% 4%) 100%)" }}>
-      {/* HERO — full-screen photo */}
-      <div className="relative h-[58vh] min-h-[440px] overflow-hidden">
-        <img src={primaryPhoto?.photo_url || "/placeholder.svg"} alt={profile.display_name} className="absolute inset-0 w-full h-full object-cover" />
-        {/* Strong bottom gradient */}
-        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, transparent 30%, hsla(265, 30%, 5%, 0.6) 65%, hsla(260, 30%, 4%, 1) 100%)" }} />
+    <div className="min-h-screen pb-28" style={{ background: "hsl(260 30% 4%)" }}>
+      {/* Status bar spacer */}
+      <div style={{ height: "calc(env(safe-area-inset-top) + 12px)" }} />
 
-        {/* Top buttons */}
-        <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-5 z-10" style={{ paddingTop: "calc(env(safe-area-inset-top) + 12px)" }}>
-          <motion.button whileTap={{ scale: 0.92 }} onClick={() => navigate("/settings")} className="w-10 h-10 rounded-full bg-black/35 backdrop-blur-xl border border-white/10 flex items-center justify-center">
-            <Settings className="h-[18px] w-[18px] text-white" strokeWidth={2} />
-          </motion.button>
-          <div className="flex items-center gap-2">
-            <motion.button whileTap={{ scale: 0.92 }} onClick={() => navigate("/referrals")} className="w-10 h-10 rounded-full bg-black/35 backdrop-blur-xl border border-white/10 flex items-center justify-center">
-              <Share2 className="h-[18px] w-[18px] text-white" strokeWidth={2} />
-            </motion.button>
-            <motion.button whileTap={{ scale: 0.92 }} onClick={() => navigate("/premium")} className="px-4 h-10 rounded-full flex items-center gap-1.5" style={{ background: "var(--gradient-gold)", boxShadow: "0 6px 20px hsla(45, 95%, 55%, 0.4)" }}>
-              <Crown className="h-4 w-4 text-gold-foreground" strokeWidth={2.4} />
-              <span className="text-[12px] font-bold text-gold-foreground">PLUS</span>
-            </motion.button>
-          </div>
-        </div>
-
-        {/* Photo dots */}
-        {allPhotos.length > 1 && (
-          <div className="absolute top-[calc(env(safe-area-inset-top)+64px)] left-0 right-0 flex justify-center gap-1 z-10">
-            {allPhotos.slice(0, 6).map((_, i) => (
-              <div key={i} className={`h-1 rounded-full transition-all ${i === 0 ? "w-6 bg-white" : "w-1 bg-white/40"}`} />
-            ))}
-          </div>
-        )}
-
-        {/* Name + verification */}
-        <div className="absolute bottom-6 left-6 right-6 z-10">
-          <div className="flex items-center gap-2 mb-2">
-            <h1 className="text-[32px] font-bold text-white tracking-tight leading-none">{profile.display_name}</h1>
-            <span className="text-[26px] font-light text-white/85">{age}</span>
-            {profile.is_verified && (
-              <div className="w-6 h-6 rounded-full flex items-center justify-center" style={{ background: "var(--gradient-primary)", boxShadow: "0 0 14px hsl(var(--primary) / 0.6)" }}>
-                <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />
-              </div>
-            )}
-          </div>
-          <div className="flex items-center gap-3 text-white/75 text-[13px]">
-            {profile.location_city && (
-              <span className="flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5" strokeWidth={2} /> {profile.location_city}
-              </span>
-            )}
-            {profile.occupation && (
-              <span className="flex items-center gap-1">
-                <Briefcase className="h-3.5 w-3.5" strokeWidth={2} /> {profile.occupation}
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Action buttons floating over fade */}
-      <div className="px-6 -mt-3 relative z-20">
-        <div className="grid grid-cols-3 gap-2.5">
-          {[
-            { icon: Edit, label: "Edit", action: () => navigate("/edit-profile") },
-            { icon: Camera, label: "Photos", action: () => navigate("/edit-profile") },
-            { icon: Shield, label: profile.is_verified ? "Verified" : "Verify", action: () => navigate("/verification"), accent: !profile.is_verified },
-          ].map(btn => (
-            <motion.button
-              key={btn.label}
-              whileTap={{ scale: 0.95 }}
-              onClick={btn.action}
-              className="flex items-center justify-center gap-2 py-3 rounded-2xl bg-white/[0.04] backdrop-blur-xl border border-white/10"
-              style={btn.accent ? { background: "var(--gradient-primary)", boxShadow: "0 8px 22px hsl(var(--primary) / 0.35)" } : undefined}
-            >
-              <btn.icon className={`h-4 w-4 ${btn.accent ? "text-white" : "text-white/85"}`} strokeWidth={2} />
-              <span className={`text-[13px] font-semibold ${btn.accent ? "text-white" : "text-white/85"}`}>{btn.label}</span>
-            </motion.button>
-          ))}
-        </div>
-      </div>
-
-      {/* Profile completion ring */}
-      {completion < 100 && (
+      {/* HEADER ROW — circular avatar + name + edit pill + settings */}
+      <div className="px-5 pt-3 pb-5 flex items-center gap-4">
         <motion.button
-          initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-          whileTap={{ scale: 0.98 }}
+          whileTap={{ scale: 0.94 }}
           onClick={() => navigate("/edit-profile")}
-          className="mx-6 mt-4 w-[calc(100%-3rem)] flex items-center gap-3 p-3.5 rounded-2xl bg-white/[0.04] backdrop-blur-xl border border-white/10"
+          className="relative shrink-0"
         >
-          <div className="relative w-12 h-12 shrink-0">
-            <svg viewBox="0 0 48 48" className="w-12 h-12 -rotate-90">
-              <circle cx="24" cy="24" r="20" fill="none" stroke="hsl(var(--muted))" strokeWidth="3" />
-              <circle cx="24" cy="24" r="20" fill="none" stroke="url(#g)" strokeWidth="3" strokeLinecap="round"
-                strokeDasharray={`${(completion / 100) * 125.66} 125.66`} />
-              <defs>
-                <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="hsl(var(--tertiary))" />
-                  <stop offset="100%" stopColor="hsl(var(--primary))" />
-                </linearGradient>
-              </defs>
-            </svg>
-            <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-white">{completion}%</span>
+          {/* Verified ring */}
+          <div
+            className="w-[78px] h-[78px] rounded-full p-[2.5px]"
+            style={{
+              background: profile.is_verified
+                ? "var(--gradient-ring)"
+                : "linear-gradient(135deg, hsla(0,0%,100%,0.18), hsla(0,0%,100%,0.06))",
+            }}
+          >
+            <div className="w-full h-full rounded-full overflow-hidden bg-card">
+              <img
+                src={primaryPhoto?.photo_url || "/placeholder.svg"}
+                alt={profile.display_name}
+                className="w-full h-full object-cover"
+              />
+            </div>
           </div>
-          <div className="flex-1 text-left">
-            <p className="text-[14px] font-semibold text-white">Boost your profile</p>
-            <p className="text-[11px] text-white/55">Complete it to get more matches</p>
-          </div>
-          <ChevronRight className="h-4 w-4 text-white/40" strokeWidth={2} />
         </motion.button>
+
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-1.5 mb-2">
+            <h1 className="text-[22px] font-bold text-white truncate tracking-tight">
+              {profile.display_name}
+            </h1>
+            {profile.is_verified && (
+              <div
+                className="w-[18px] h-[18px] rounded-full flex items-center justify-center shrink-0"
+                style={{ background: "var(--gradient-primary)", boxShadow: "0 0 10px hsl(var(--primary) / 0.55)" }}
+              >
+                <Check className="h-2.5 w-2.5 text-white" strokeWidth={3.5} />
+              </div>
+            )}
+          </div>
+          <motion.button
+            whileTap={{ scale: 0.96 }}
+            onClick={() => navigate("/edit-profile")}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-black text-[13px] font-bold"
+          >
+            <Pencil className="h-3.5 w-3.5" strokeWidth={2.5} />
+            Edit profile
+          </motion.button>
+        </div>
+
+        <motion.button
+          whileTap={{ scale: 0.92 }}
+          onClick={() => navigate("/settings")}
+          className="w-10 h-10 rounded-full flex items-center justify-center bg-white/[0.06] border border-white/10 shrink-0"
+        >
+          <Settings className="h-[18px] w-[18px] text-white/85" strokeWidth={2} />
+        </motion.button>
+      </div>
+
+      {/* PROFILE COMPLETION BAR */}
+      <div className="px-5 mb-3">
+        <div className="relative h-2 rounded-full bg-white/[0.08] overflow-visible">
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: `${completion}%` }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="h-full rounded-full"
+            style={{
+              background: "var(--gradient-primary)",
+              boxShadow: "0 0 12px hsl(var(--primary) / 0.55)",
+            }}
+          />
+          <motion.div
+            initial={{ left: 0, opacity: 0 }}
+            animate={{ left: `${completion}%`, opacity: 1 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="absolute -top-2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[11px] font-bold text-white"
+            style={{
+              background: "var(--gradient-primary)",
+              boxShadow: "0 4px 12px hsl(var(--primary) / 0.5)",
+            }}
+          >
+            {completion}%
+          </motion.div>
+        </div>
+        <p className="text-[13px] text-white/55 text-center mt-4 leading-snug">
+          {completion < 100
+            ? "Complete your profile to be seen by more people!"
+            : "Your profile is shining bright ✨"}
+        </p>
+      </div>
+
+      {/* COMPLETION SUGGESTION CARDS */}
+      {remaining.length > 0 && (
+        <div className="px-5 mt-5 space-y-2.5">
+          {remaining.slice(0, 5).map((item, i) => (
+            <motion.button
+              key={item.key}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.05 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => navigate("/edit-profile")}
+              className="w-full flex items-center gap-3 p-3.5 rounded-2xl text-left"
+              style={{ background: "hsl(265 22% 11%)" }}
+            >
+              <div className="relative shrink-0">
+                <div
+                  className="w-12 h-12 rounded-2xl flex items-center justify-center"
+                  style={{ background: "linear-gradient(135deg, hsl(320 85% 62% / 0.18), hsl(275 80% 60% / 0.12))" }}
+                >
+                  <item.icon className="h-5 w-5 text-primary" strokeWidth={2} />
+                </div>
+                <span
+                  className="absolute -bottom-1 -left-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold text-white"
+                  style={{ background: "var(--gradient-primary)" }}
+                >
+                  +{item.weight}%
+                </span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-[15px] font-bold text-white">{item.label}</h3>
+                <p className="text-[12px] text-white/55 leading-snug mt-0.5">{item.desc}</p>
+              </div>
+              <div className="w-7 h-7 rounded-full border border-dashed border-white/30 shrink-0" />
+            </motion.button>
+          ))}
+        </div>
       )}
 
-      {/* Stats grid */}
-      <div className="px-6 mt-4">
+      {/* PHOTO TILES — 3-col grid */}
+      <div className="px-5 mt-6">
+        <div className="grid grid-cols-3 gap-2.5">
+          {Array.from({ length: 6 }).map((_, i) => {
+            const photo = allPhotos[i];
+            return (
+              <motion.button
+                key={i}
+                whileTap={{ scale: 0.96 }}
+                onClick={() => navigate("/edit-profile")}
+                className="relative aspect-[3/4] rounded-2xl overflow-hidden"
+                style={{ background: "hsl(265 22% 11%)" }}
+              >
+                {photo ? (
+                  <>
+                    <img src={photo.photo_url} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                    <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/50 backdrop-blur-md flex items-center justify-center">
+                      <Edit className="h-3 w-3 text-white" strokeWidth={2.4} />
+                    </div>
+                  </>
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div
+                      className="w-7 h-7 rounded-full flex items-center justify-center"
+                      style={{ background: "hsla(0,0%,100%,0.08)" }}
+                    >
+                      <span className="text-white/60 text-lg leading-none">+</span>
+                    </div>
+                  </div>
+                )}
+              </motion.button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* QUICK STATS */}
+      <div className="px-5 mt-6">
         <div className="grid grid-cols-4 gap-2">
-          {stats4.map(stat => (
+          {[
+            { icon: Heart, value: likesCount, label: "Likes", action: () => navigate("/likes") },
+            { icon: Users, value: matchCount, label: "Matches", action: () => navigate("/messages") },
+            { icon: Eye, value: profileViews, label: "Views", action: () => {} },
+            { icon: Crown, value: coinBalance, label: "Coins", action: () => navigate("/buy-coins") },
+          ].map((s) => (
             <motion.button
-              key={stat.label}
+              key={s.label}
               whileTap={{ scale: 0.95 }}
-              onClick={stat.action}
-              className="flex flex-col items-center py-3.5 rounded-2xl bg-white/[0.04] backdrop-blur-xl border border-white/8"
+              onClick={s.action}
+              className="flex flex-col items-center py-3 rounded-2xl"
+              style={{ background: "hsl(265 22% 11%)" }}
             >
-              <stat.icon className={`h-4 w-4 ${stat.color} mb-1.5`} strokeWidth={2} />
-              <span className="text-[18px] font-bold text-white leading-none">{stat.value}</span>
-              <span className="text-[10px] text-white/45 mt-1 font-medium">{stat.label}</span>
+              <s.icon className="h-4 w-4 text-primary mb-1" strokeWidth={2} />
+              <span className="text-[16px] font-bold text-white leading-none">{s.value}</span>
+              <span className="text-[10px] text-white/45 mt-1 font-medium">{s.label}</span>
             </motion.button>
           ))}
         </div>
       </div>
 
-      {/* Bio */}
-      <div className="px-6 mt-7">
-        <h2 className="text-[11px] font-bold text-white/40 uppercase tracking-[0.15em] mb-3">About</h2>
-        {profile.bio ? (
-          <p className="text-[14px] text-white/80 leading-relaxed">{profile.bio}</p>
-        ) : (
-          <button onClick={() => navigate("/edit-profile")} className="text-[13px] text-primary font-semibold">+ Add a bio</button>
-        )}
-
-        {/* Detail pills */}
-        <div className="flex flex-wrap gap-2 mt-4">
-          {profile.occupation && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-medium bg-white/[0.05] text-white/75 border border-white/8">
-              <Briefcase className="h-3 w-3" strokeWidth={2} /> {profile.occupation}
-            </span>
-          )}
-          {profile.education && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-medium bg-white/[0.05] text-white/75 border border-white/8">
-              <GraduationCap className="h-3 w-3" strokeWidth={2} /> {profile.education}
-            </span>
-          )}
-          {profile.height_cm && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-medium bg-white/[0.05] text-white/75 border border-white/8">
-              📏 {profile.height_cm}cm
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Interests */}
-      {userInterestNames.length > 0 && (
-        <div className="px-6 mt-7">
-          <h2 className="text-[11px] font-bold text-white/40 uppercase tracking-[0.15em] mb-3">Interests</h2>
-          <div className="flex flex-wrap gap-2">
-            {userInterestNames.map((interest: any, i: number) => (
-              <motion.span
-                key={interest.id}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.03 }}
-                className="px-3.5 py-2 rounded-full text-[12px] font-semibold text-white/95"
-                style={{ background: "linear-gradient(135deg, hsl(320 85% 62% / 0.15), hsl(275 80% 60% / 0.15))", border: "1px solid hsl(320 85% 62% / 0.25)" }}
+      {/* PROMPTS preview */}
+      {prompts.length > 0 && (
+        <div className="px-5 mt-6">
+          <h2 className="text-[12px] font-bold text-white/40 uppercase tracking-[0.15em] mb-2.5">
+            My Prompts
+          </h2>
+          <div className="space-y-2.5">
+            {prompts.slice(0, 3).map((p, i) => (
+              <motion.button
+                key={p.id || i}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => navigate("/edit-profile")}
+                className="w-full text-left p-4 rounded-2xl"
+                style={{
+                  background: "hsl(265 22% 11%)",
+                  borderLeft: "3px solid hsl(var(--primary))",
+                }}
               >
-                {interest.icon && <span className="mr-1">{interest.icon}</span>}
-                {interest.name}
-              </motion.span>
+                <p className="text-[11px] font-medium text-white/55 mb-1">{p.question}</p>
+                <p className="text-[14px] font-semibold text-white leading-snug">{p.answer}</p>
+              </motion.button>
             ))}
           </div>
         </div>
       )}
 
-      {/* Looking for */}
-      {(profile.relationship_intent || []).length > 0 && (
-        <div className="px-6 mt-7">
-          <h2 className="text-[11px] font-bold text-white/40 uppercase tracking-[0.15em] mb-3">Looking For</h2>
-          <div className="flex flex-wrap gap-2">
-            {(profile.relationship_intent || []).map((intent: string) => (
-              <span key={intent} className="px-3.5 py-2 rounded-full text-[12px] font-semibold capitalize text-white/95"
-                style={{ background: "linear-gradient(135deg, hsl(15 90% 60% / 0.15), hsl(320 85% 62% / 0.12))", border: "1px solid hsl(15 90% 60% / 0.25)" }}>
-                {intent.replace("_", " ")}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Achievements */}
-      <div className="px-6 mt-7">
-        <h2 className="text-[11px] font-bold text-white/40 uppercase tracking-[0.15em] mb-3">Achievements</h2>
-        <div className="grid grid-cols-3 gap-2.5">
-          {[
-            { icon: Award, label: "First Match", unlocked: matchCount >= 1, color: "hsl(45 95% 55%)" },
-            { icon: Zap, label: "10 Likes", unlocked: likesCount >= 10, color: "hsl(320 85% 62%)" },
-            { icon: Star, label: "Verified", unlocked: !!profile.is_verified, color: "hsl(275 80% 60%)" },
-            { icon: TrendingUp, label: "Popular", unlocked: profileViews >= 50, color: "hsl(15 90% 60%)" },
-            { icon: Heart, label: "Active", unlocked: !!profile.last_active_at, color: "hsl(155 65% 48%)" },
-            { icon: Crown, label: "Premium", unlocked: profile.subscription_tier !== "free", color: "hsl(45 95% 55%)" },
-          ].map((a, i) => (
-            <motion.div
-              key={a.label}
-              initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.04 }}
-              className="flex flex-col items-center py-3 rounded-2xl bg-white/[0.04] backdrop-blur-xl border border-white/8"
-              style={a.unlocked ? { borderColor: `${a.color.replace(")", " / 0.3)")}` } : undefined}
-            >
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-1.5"
-                style={{ background: a.unlocked ? `${a.color.replace(")", " / 0.18)")}` : "hsl(var(--muted) / 0.3)" }}>
-                <a.icon className="h-4 w-4" strokeWidth={2} style={{ color: a.unlocked ? a.color : "hsl(var(--muted-foreground) / 0.4)" }} />
-              </div>
-              <span className={`text-[10px] font-semibold text-center ${a.unlocked ? "text-white/85" : "text-white/35"}`}>{a.label}</span>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      {/* Photo gallery */}
-      {allPhotos.length > 1 && (
-        <div className="px-6 mt-7">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-[11px] font-bold text-white/40 uppercase tracking-[0.15em]">Photos</h2>
-            <button onClick={() => navigate("/edit-profile")} className="text-[12px] text-primary font-semibold">Manage</button>
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            {allPhotos.slice(0, 9).map((photo, i) => (
-              <motion.div
-                key={photo.id}
-                initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.04 }}
-                className="aspect-[3/4] overflow-hidden rounded-2xl border border-white/5"
-              >
-                <img src={photo.photo_url} alt="" className="w-full h-full object-cover" />
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Quick links */}
-      <div className="px-6 mt-7 space-y-2">
+      {/* QUICK LINKS */}
+      <div className="px-5 mt-7 space-y-2">
         {[
+          { icon: Crown, label: "Get Premium", desc: "Unlock all features", action: () => navigate("/premium"), accent: true },
           { icon: Wallet, label: "My Earnings", desc: "Withdraw your coins", action: () => navigate("/earnings") },
+          { icon: Shield, label: profile.is_verified ? "Verified" : "Verify your profile", desc: profile.is_verified ? "You're verified!" : "Get the verified badge", action: () => navigate("/verification") },
+          { icon: Camera, label: "Manage photos", desc: `${allPhotos.length}/9 photos uploaded`, action: () => navigate("/edit-profile") },
           { icon: Sparkles, label: "AI Coach", desc: "Get profile tips", action: () => navigate("/ai-assistant") },
-          { icon: Shield, label: "Safety Center", desc: "Stay safe while meeting", action: () => navigate("/safety") },
-        ].map(link => (
+        ].map((link) => (
           <motion.button
             key={link.label}
             whileTap={{ scale: 0.98 }}
             onClick={link.action}
-            className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] backdrop-blur-xl border border-white/8 text-left"
+            className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl text-left"
+            style={{ background: "hsl(265 22% 11%)" }}
           >
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: "linear-gradient(135deg, hsl(320 85% 62% / 0.15), hsl(275 80% 60% / 0.1))" }}>
-              <link.icon className="h-[18px] w-[18px] text-white/85" strokeWidth={2} />
+            <div
+              className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+              style={
+                link.accent
+                  ? { background: "var(--gradient-gold)", boxShadow: "0 0 14px hsl(45 95% 55% / 0.4)" }
+                  : { background: "linear-gradient(135deg, hsl(320 85% 62% / 0.15), hsl(275 80% 60% / 0.1))" }
+              }
+            >
+              <link.icon
+                className={`h-[18px] w-[18px] ${link.accent ? "text-gold-foreground" : "text-white/85"}`}
+                strokeWidth={2}
+              />
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="text-[14px] font-semibold text-white">{link.label}</h3>
@@ -372,12 +372,12 @@ const Profile = () => {
         ))}
       </div>
 
-      {/* Sign out */}
-      <div className="px-6 mt-7">
+      {/* SIGN OUT */}
+      <div className="px-5 mt-7">
         <button
           onClick={handleSignOut}
           disabled={isSigningOut}
-          className="w-full py-3.5 rounded-2xl text-[14px] font-semibold text-destructive/80 bg-destructive/8 border border-destructive/15"
+          className="w-full py-3.5 rounded-2xl text-[14px] font-semibold text-destructive/85 bg-destructive/10 border border-destructive/15"
         >
           {isSigningOut ? (
             <Loader2 className="h-4 w-4 animate-spin mx-auto" />
