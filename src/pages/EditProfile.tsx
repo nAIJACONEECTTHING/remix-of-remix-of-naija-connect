@@ -544,6 +544,34 @@ const EditProfile = () => {
               <Row icon={Cigarette} label="Smoking" value={smoking} onClick={() => setPickerSheet({ title: "Smoking", options: SMOKING_OPTIONS, selected: smoking, onSelect: setSmoking })} />
               <Row icon={Leaf} label="Cannabis" value={cannabis} onClick={() => setPickerSheet({ title: "Cannabis", options: CANNABIS_OPTIONS, selected: cannabis, onSelect: setCannabis })} />
               <Row icon={Dumbbell} label="Workout" value={workout} onClick={() => setPickerSheet({ title: "Workout", options: WORKOUT_OPTIONS, selected: workout, onSelect: setWorkout })} />
+              <Row icon={Utensils} label="Diet" value={diet} onClick={() => setPickerSheet({ title: "Diet", options: DIETARY_OPTIONS, selected: diet, onSelect: setDiet })} />
+              <Row icon={Moon} label="Sleeping habits" value={sleeping} onClick={() => setPickerSheet({ title: "Sleeping habits", options: SLEEPING_HABITS, selected: sleeping, onSelect: setSleeping })} />
+              <Row icon={Users2} label="Social battery" value={socialBattery} onClick={() => setPickerSheet({ title: "Social battery", options: SOCIAL_BATTERY, selected: socialBattery, onSelect: setSocialBattery })} />
+              <Row icon={Vote} label="Politics" value={politics} onClick={() => setPickerSheet({ title: "Politics", options: POLITICS_OPTIONS, selected: politics, onSelect: setPolitics })} />
+              <Row icon={Church} label="Religion" value={religion} onClick={() => setPickerSheet({ title: "Religion", options: RELIGION_OPTIONS, selected: religion, onSelect: setReligion })} />
+            </div>
+          </div>
+
+          {/* ===== PERSONALITY (multi-select) ===== */}
+          <div className="px-5">
+            <h2 className="text-[15px] font-bold text-white mb-2.5">Personality traits</h2>
+            <div className="flex flex-wrap gap-1.5">
+              {PERSONALITY_TRAITS.map((trait) => {
+                const active = personality.includes(trait);
+                return (
+                  <button
+                    key={trait}
+                    onClick={() => setPersonality((prev) => prev.includes(trait) ? prev.filter((t) => t !== trait) : [...prev, trait])}
+                    className={`px-3.5 py-2 rounded-full text-[12px] font-semibold flex items-center gap-1.5 ${active ? "text-white" : "text-white/65"}`}
+                    style={active
+                      ? { background: "var(--gradient-primary)", boxShadow: "0 2px 8px hsl(var(--primary) / 0.35)" }
+                      : { background: "hsl(265 22% 11%)", border: "1px solid hsla(0,0%,100%,0.06)" }}
+                  >
+                    <Star className="h-3 w-3" strokeWidth={2.4} />
+                    {trait}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
