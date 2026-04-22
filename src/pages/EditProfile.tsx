@@ -64,6 +64,12 @@ const EditProfile = () => {
   const [familyPlans, setFamilyPlans] = useState("");
   const [communication, setCommunication] = useState("");
   const [loveStyle, setLoveStyle] = useState("");
+  const [diet, setDiet] = useState("");
+  const [sleeping, setSleeping] = useState("");
+  const [socialBattery, setSocialBattery] = useState("");
+  const [politics, setPolitics] = useState("");
+  const [religion, setReligion] = useState("");
+  const [personality, setPersonality] = useState<string[]>([]);
   const [prompts, setPrompts] = useState<PromptAnswer[]>([]);
 
   // UI sheets
