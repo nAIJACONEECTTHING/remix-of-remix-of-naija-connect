@@ -6,6 +6,7 @@ import {
   Ruler, Heart, Languages, Dog, Wine, Dumbbell, Sparkles,
   GraduationCap, Baby, MessageCircle, Smile, Cigarette, Leaf,
   Briefcase, Building2, MapPin, Music2, User, Pencil, Camera, ImagePlus,
+  Utensils, Moon, Users2, Vote, Church, Star,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -18,6 +19,8 @@ import {
   PROMPT_BANK, PromptAnswer, ZODIAC_SIGNS, RELATIONSHIP_GOALS,
   FAMILY_PLANS, COMMUNICATION_STYLES, LOVE_STYLES,
   PET_OPTIONS, DRINKING_OPTIONS, SMOKING_OPTIONS, CANNABIS_OPTIONS, WORKOUT_OPTIONS,
+  DIETARY_OPTIONS, SLEEPING_HABITS, SOCIAL_BATTERY, POLITICS_OPTIONS, RELIGION_OPTIONS,
+  PERSONALITY_TRAITS,
 } from "@/data/profilePrompts";
 
 type Tab = "edit" | "preview";
