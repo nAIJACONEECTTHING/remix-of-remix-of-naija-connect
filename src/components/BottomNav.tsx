@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Home, Compass, Radio, MessageCircle, User } from "lucide-react";
+import { Home, Compass, Radio, MessagesSquare, User } from "lucide-react";
 import { useLikes } from "@/hooks/useDiscovery";
 import { useLiveStreams } from "@/hooks/useLiveStream";
 
@@ -8,7 +8,7 @@ const navItems = [
   { path: "/discover", icon: Home, label: "Home" },
   { path: "/explore", icon: Compass, label: "Explore" },
   { path: "/live", icon: Radio, label: "Live", isLive: true },
-  { path: "/messages", icon: MessageCircle, label: "Chats" },
+  { path: "/messages", icon: MessagesSquare, label: "Chats" },
   { path: "/profile", icon: User, label: "Profile" },
 ];
 
