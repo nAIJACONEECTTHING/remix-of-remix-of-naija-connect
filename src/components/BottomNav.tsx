@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Home, Compass, Radio, MessageCircle, User } from "lucide-react";
+import { Home, Compass, Radio, MessagesSquare, User } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useLikes } from "@/hooks/useDiscovery";
 import { useLiveStreams } from "@/hooks/useLiveStream";
 
@@ -8,7 +9,7 @@ const navItems = [
   { path: "/discover", icon: Home, label: "Home" },
   { path: "/explore", icon: Compass, label: "Explore" },
   { path: "/live", icon: Radio, label: "Live", isLive: true },
-  { path: "/messages", icon: MessageCircle, label: "Chats" },
+  { path: "/messages", icon: MessagesSquare, label: "Chats" },
   { path: "/profile", icon: User, label: "Profile" },
 ];
 
@@ -17,9 +18,19 @@ export function BottomNav() {
   const navigate = useNavigate();
   const { data: likesData } = useLikes();
   const { streams } = useLiveStreams();
+  const [chatOpen, setChatOpen] = useState(false);
 
-  const hiddenPaths = ["/", "/login", "/signup", "/welcome", "/forgot-password", "/onboarding", "/splash", "/verification", "/go-live"];
+  useEffect(() => {
+    const onChange = () => setChatOpen(document.body.dataset.chatOpen === "true");
+    window.addEventListener("chat-open-change", onChange);
+    onChange();
+    return () => window.removeEventListener("chat-open-change", onChange);
+  }, []);
+
+  const hiddenPaths = ["/", "/login", "/signup", "/welcome", "/forgot-password", "/onboarding", "/splash", "/verification", "/go-live", "/edit-profile", "/swipe-history"];
   if (hiddenPaths.includes(location.pathname)) return null;
+  if (location.pathname.startsWith("/groups/")) return null;
+  if (chatOpen) return null;
 
   const likesCount = (likesData as any)?.count ?? (likesData?.likes?.length ?? 0);
   const hasActiveStreams = streams.length > 0;

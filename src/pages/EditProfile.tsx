@@ -6,6 +6,7 @@ import {
   Ruler, Heart, Languages, Dog, Wine, Dumbbell, Sparkles,
   GraduationCap, Baby, MessageCircle, Smile, Cigarette, Leaf,
   Briefcase, Building2, MapPin, Music2, User, Pencil, Camera, ImagePlus,
+  Utensils, Moon, Users2, Vote, Church, Star,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -18,6 +19,8 @@ import {
   PROMPT_BANK, PromptAnswer, ZODIAC_SIGNS, RELATIONSHIP_GOALS,
   FAMILY_PLANS, COMMUNICATION_STYLES, LOVE_STYLES,
   PET_OPTIONS, DRINKING_OPTIONS, SMOKING_OPTIONS, CANNABIS_OPTIONS, WORKOUT_OPTIONS,
+  DIETARY_OPTIONS, SLEEPING_HABITS, SOCIAL_BATTERY, POLITICS_OPTIONS, RELIGION_OPTIONS,
+  PERSONALITY_TRAITS,
 } from "@/data/profilePrompts";
 
 type Tab = "edit" | "preview";
@@ -61,6 +64,12 @@ const EditProfile = () => {
   const [familyPlans, setFamilyPlans] = useState("");
   const [communication, setCommunication] = useState("");
   const [loveStyle, setLoveStyle] = useState("");
+  const [diet, setDiet] = useState("");
+  const [sleeping, setSleeping] = useState("");
+  const [socialBattery, setSocialBattery] = useState("");
+  const [politics, setPolitics] = useState("");
+  const [religion, setReligion] = useState("");
+  const [personality, setPersonality] = useState<string[]>([]);
   const [prompts, setPrompts] = useState<PromptAnswer[]>([]);
 
   // UI sheets
@@ -98,6 +107,12 @@ const EditProfile = () => {
       setSchool(lifestyle.school || "");
       setLivingIn(lifestyle.living_in || "");
       setAnthem(lifestyle.anthem || "");
+      setDiet(lifestyle.diet || "");
+      setSleeping(lifestyle.sleeping || "");
+      setSocialBattery(lifestyle.social_battery || "");
+      setPolitics(lifestyle.politics || "");
+      setReligion(lifestyle.religion || "");
+      setPersonality(Array.isArray(lifestyle.personality) ? lifestyle.personality : []);
       setPrompts(Array.isArray(lifestyle.prompts) ? lifestyle.prompts : []);
     }
   }, [profile]);
@@ -143,6 +158,7 @@ const EditProfile = () => {
               zodiac, languages, pets, smoking, drinking, cannabis, workout,
               family_plans: familyPlans, communication, love_style: loveStyle,
               company, school, living_in: livingIn, anthem,
+              diet, sleeping, social_battery: socialBattery, politics, religion, personality,
               prompts,
             },
           } as any)
@@ -528,6 +544,34 @@ const EditProfile = () => {
               <Row icon={Cigarette} label="Smoking" value={smoking} onClick={() => setPickerSheet({ title: "Smoking", options: SMOKING_OPTIONS, selected: smoking, onSelect: setSmoking })} />
               <Row icon={Leaf} label="Cannabis" value={cannabis} onClick={() => setPickerSheet({ title: "Cannabis", options: CANNABIS_OPTIONS, selected: cannabis, onSelect: setCannabis })} />
               <Row icon={Dumbbell} label="Workout" value={workout} onClick={() => setPickerSheet({ title: "Workout", options: WORKOUT_OPTIONS, selected: workout, onSelect: setWorkout })} />
+              <Row icon={Utensils} label="Diet" value={diet} onClick={() => setPickerSheet({ title: "Diet", options: DIETARY_OPTIONS, selected: diet, onSelect: setDiet })} />
+              <Row icon={Moon} label="Sleeping habits" value={sleeping} onClick={() => setPickerSheet({ title: "Sleeping habits", options: SLEEPING_HABITS, selected: sleeping, onSelect: setSleeping })} />
+              <Row icon={Users2} label="Social battery" value={socialBattery} onClick={() => setPickerSheet({ title: "Social battery", options: SOCIAL_BATTERY, selected: socialBattery, onSelect: setSocialBattery })} />
+              <Row icon={Vote} label="Politics" value={politics} onClick={() => setPickerSheet({ title: "Politics", options: POLITICS_OPTIONS, selected: politics, onSelect: setPolitics })} />
+              <Row icon={Church} label="Religion" value={religion} onClick={() => setPickerSheet({ title: "Religion", options: RELIGION_OPTIONS, selected: religion, onSelect: setReligion })} />
+            </div>
+          </div>
+
+          {/* ===== PERSONALITY (multi-select) ===== */}
+          <div className="px-5">
+            <h2 className="text-[15px] font-bold text-white mb-2.5">Personality traits</h2>
+            <div className="flex flex-wrap gap-1.5">
+              {PERSONALITY_TRAITS.map((trait) => {
+                const active = personality.includes(trait);
+                return (
+                  <button
+                    key={trait}
+                    onClick={() => setPersonality((prev) => prev.includes(trait) ? prev.filter((t) => t !== trait) : [...prev, trait])}
+                    className={`px-3.5 py-2 rounded-full text-[12px] font-semibold flex items-center gap-1.5 ${active ? "text-white" : "text-white/65"}`}
+                    style={active
+                      ? { background: "var(--gradient-primary)", boxShadow: "0 2px 8px hsl(var(--primary) / 0.35)" }
+                      : { background: "hsl(265 22% 11%)", border: "1px solid hsla(0,0%,100%,0.06)" }}
+                  >
+                    <Star className="h-3 w-3" strokeWidth={2.4} />
+                    {trait}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
