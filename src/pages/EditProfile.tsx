@@ -158,6 +158,7 @@ const EditProfile = () => {
               zodiac, languages, pets, smoking, drinking, cannabis, workout,
               family_plans: familyPlans, communication, love_style: loveStyle,
               company, school, living_in: livingIn, anthem,
+              diet, sleeping, social_battery: socialBattery, politics, religion, personality,
               prompts,
             },
           } as any)
