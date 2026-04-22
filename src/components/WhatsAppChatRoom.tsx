@@ -123,6 +123,16 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // Hide bottom nav while chat is open
+  useEffect(() => {
+    document.body.dataset.chatOpen = "true";
+    window.dispatchEvent(new Event("chat-open-change"));
+    return () => {
+      document.body.dataset.chatOpen = "false";
+      window.dispatchEvent(new Event("chat-open-change"));
+    };
+  }, []);
+
   useEffect(() => {
     if (messages && messages.length > 0) {
       const timer = setTimeout(() => {
