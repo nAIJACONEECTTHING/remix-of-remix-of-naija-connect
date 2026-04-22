@@ -107,6 +107,12 @@ const EditProfile = () => {
       setSchool(lifestyle.school || "");
       setLivingIn(lifestyle.living_in || "");
       setAnthem(lifestyle.anthem || "");
+      setDiet(lifestyle.diet || "");
+      setSleeping(lifestyle.sleeping || "");
+      setSocialBattery(lifestyle.social_battery || "");
+      setPolitics(lifestyle.politics || "");
+      setReligion(lifestyle.religion || "");
+      setPersonality(Array.isArray(lifestyle.personality) ? lifestyle.personality : []);
       setPrompts(Array.isArray(lifestyle.prompts) ? lifestyle.prompts : []);
     }
   }, [profile]);
