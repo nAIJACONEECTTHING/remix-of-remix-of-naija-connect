@@ -18,8 +18,10 @@ export function BottomNav() {
   const { data: likesData } = useLikes();
   const { streams } = useLiveStreams();
 
-  const hiddenPaths = ["/", "/login", "/signup", "/welcome", "/forgot-password", "/onboarding", "/splash", "/verification", "/go-live"];
+  const hiddenPaths = ["/", "/login", "/signup", "/welcome", "/forgot-password", "/onboarding", "/splash", "/verification", "/go-live", "/edit-profile", "/swipe-history"];
   if (hiddenPaths.includes(location.pathname)) return null;
+  if (location.pathname.startsWith("/groups/")) return null;
+  if (typeof document !== "undefined" && document.body.dataset.chatOpen === "true") return null;
 
   const likesCount = (likesData as any)?.count ?? (likesData?.likes?.length ?? 0);
   const hasActiveStreams = streams.length > 0;
