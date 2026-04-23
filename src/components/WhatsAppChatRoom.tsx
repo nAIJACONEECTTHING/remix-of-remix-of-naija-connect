@@ -577,11 +577,16 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
 
             {otherUserTyping && (
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex justify-start">
-                <div className="bg-muted px-4 py-3 rounded-2xl rounded-bl-md">
-                  <div className="flex gap-1">
-                    <span className="w-2 h-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                    <span className="w-2 h-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                    <span className="w-2 h-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                <div className="px-4 py-3 rounded-2xl rounded-bl-md bg-white/8 backdrop-blur-xl border border-white/8">
+                  <div className="flex gap-1.5 items-center">
+                    {[0, 1, 2].map((i) => (
+                      <motion.span
+                        key={i}
+                        className="w-2 h-2 rounded-full bg-primary"
+                        animate={{ opacity: [0.35, 1, 0.35], y: [0, -3, 0] }}
+                        transition={{ duration: 1.1, repeat: Infinity, delay: i * 0.18 }}
+                      />
+                    ))}
                   </div>
                 </div>
               </motion.div>
