@@ -226,25 +226,35 @@ const Premium = () => {
 
               <div className="space-y-2">
                 {plan.features.map((feature, featureIndex) => (
-                  <div key={featureIndex} className="flex items-center gap-3">
-                    <div className={`w-5 h-5 rounded-full flex items-center justify-center ${
-                      feature.included 
-                        ? "bg-success/20"
-                        : "bg-muted"
-                    }`}>
+                  <motion.div
+                    key={featureIndex}
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.1 + featureIndex * 0.04 }}
+                    className="flex items-center gap-3"
+                  >
+                    <motion.div
+                      initial={feature.included ? { scale: 0, rotate: -90 } : false}
+                      animate={feature.included ? { scale: 1, rotate: 0 } : undefined}
+                      transition={{ type: "spring", stiffness: 380, damping: 16, delay: 0.15 + featureIndex * 0.04 }}
+                      className={`w-5 h-5 rounded-full flex items-center justify-center ${
+                        feature.included ? "bg-success/25" : "bg-muted"
+                      }`}
+                      style={feature.included ? { boxShadow: "0 0 10px hsl(var(--success) / 0.45)" } : undefined}
+                    >
                       {feature.included ? (
-                        <Check className="h-3 w-3 text-success" />
+                        <Check className="h-3 w-3 text-success" strokeWidth={3} />
                       ) : (
                         <X className="h-3 w-3 text-muted-foreground" />
                       )}
-                    </div>
+                    </motion.div>
                     <feature.icon className={`h-4 w-4 ${feature.included ? "text-foreground" : "text-muted-foreground"}`} />
                     <span className={`text-sm ${
                       feature.included ? "text-foreground" : "text-muted-foreground line-through"
                     }`}>
                       {feature.text}
                     </span>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
 
