@@ -284,17 +284,21 @@ export const HostStreamView = ({ streamId, onEnd }: HostStreamViewProps) => {
         </div>
       )}
 
-      {/* Bottom action bar */}
-      <div className="absolute bottom-0 left-0 right-0 p-3 flex items-center justify-center gap-3" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 8px)" }}>
-        <ActionButton icon={<ChatBubbleIcon size={18} className="text-white" />} onClick={() => commentInputRef.current?.focus()} />
-        <ActionButton icon={<StarIcon size={18} className="text-white" />} label="Effects" onClick={() => setActiveModal("beauty-tools")} />
-        <ActionButton icon={<Menu className="h-4 w-4 text-white" />} onClick={() => setActiveModal("room-tools")} />
-        <ActionButton icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg>}
+      {/* Bottom action bar — chat / gift / effects largest & centered */}
+      <div className="absolute bottom-0 left-0 right-0 px-3 pb-3 flex items-end justify-center gap-2.5"
+        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 10px)" }}>
+        {/* Secondary left */}
+        <ActionButton size="sm" icon={<Menu className="h-4 w-4 text-white" />} onClick={() => setActiveModal("room-tools")} />
+        <ActionButton size="sm" icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg>}
           onClick={() => setActiveModal("guest-connection")} />
-        <ActionButton icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /><line x1="4" y1="22" x2="4" y2="15" /></svg>}
+        {/* Primary trio — chat / effects / gift, larger + centered with neon-violet treatment */}
+        <ActionButton primary icon={<ChatBubbleIcon size={22} className="text-white" />} label="Chat" onClick={() => commentInputRef.current?.focus()} />
+        <ActionButton primary icon={<StarIcon size={22} className="text-white" />} label="Effects" onClick={() => setActiveModal("beauty-tools")} />
+        <ActionButton primary gold icon={<GiftBoxIcon size={22} className="text-white" />} label="Gift" onClick={() => setActiveModal("gift-panel")} />
+        {/* Secondary right */}
+        <ActionButton size="sm" icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /><line x1="4" y1="22" x2="4" y2="15" /></svg>}
           label="PK" onClick={() => setActiveModal("pk-battle")} />
-        <ActionButton icon={<GamepadIcon size={18} className="text-white" />} onClick={() => setActiveModal("play-center")} />
-        <ActionButton icon={<GiftBoxIcon size={18} className="text-amber-400" />} onClick={() => setActiveModal("gift-panel")} />
+        <ActionButton size="sm" icon={<GamepadIcon size={16} className="text-white" />} onClick={() => setActiveModal("play-center")} />
       </div>
 
       <GiftAnimation gift={giftForAnimation} onComplete={clearLatestGift} />

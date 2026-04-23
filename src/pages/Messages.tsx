@@ -44,10 +44,12 @@ const Messages = () => {
     if (!content) return "Say hello";
     let preview = content;
     if (content.startsWith("[IMAGE]")) preview = "Photo";
+    else if (content.startsWith("[IMAGE_ONCE]")) preview = "View once photo";
     else if (content.startsWith("[VIDEO]")) preview = "Video";
     else if (content.startsWith("[VOICE]")) preview = "Voice note";
     else if (content.startsWith("[GIF]")) preview = "GIF";
     else if (content.startsWith("[LOCATION]")) preview = "Location";
+    else if (content.startsWith("[REPLY:")) preview = content.replace(/^\[REPLY:[^\]]+\]\s*/, "");
     return isMine ? `You: ${preview}` : preview;
   };
 

@@ -120,20 +120,45 @@ export const calculateMatchScore = (
     }
   }
 
-  // Lifestyle compatibility (8 pts) — drinking / smoking / workout / pets
-  const lifestyleKeys = ["drinking", "smoking", "workout", "pets", "cannabis"];
+  // Lifestyle compatibility (12 pts) — extended set incl. diet/sleeping/social_battery/politics/religion/faith
+  const lifestyleKeys = [
+    "drinking", "smoking", "workout", "pets", "cannabis",
+    "diet", "sleeping", "social_battery", "politics", "religion",
+    "faith_level", "love_language", "communication", "love_style",
+  ];
   let lifestyleScore = 0;
   for (const key of lifestyleKeys) {
     if (profileLifestyle[key] && userLifestyle[key] && profileLifestyle[key] === userLifestyle[key]) {
-      lifestyleScore += 1.6;
+      lifestyleScore += 1.2;
     } else if (profileLifestyle[key] && patterns.totalLikes > 5) {
       const bucket = patterns.likedLifestyle[key] || {};
       const total = Object.values(bucket).reduce((a, b) => a + b, 0) || 1;
       const w = bucket[profileLifestyle[key]] || 0;
-      lifestyleScore += (w / total) * 1.2;
+      lifestyleScore += (w / total) * 0.8;
     }
   }
-  score += Math.min(lifestyleScore, 8);
+
+  // Personality traits overlap (multi-select array)
+  const profilePersonality = (profileLifestyle.personality as string[]) || [];
+  const userPersonality = (userLifestyle.personality as string[]) || [];
+  if (profilePersonality.length && userPersonality.length) {
+    const userSet = new Set(userPersonality);
+    const overlap = profilePersonality.filter((t) => userSet.has(t)).length;
+    lifestyleScore += Math.min(overlap * 0.6, 3);
+  }
+
+  // Dealbreaker penalty — if profile has lifestyle that user marked as a dealbreaker, subtract
+  const userDealbreakers = (userLifestyle.dealbreakers as string[]) || [];
+  if (userDealbreakers.length) {
+    const profileSmoking = String(profileLifestyle.smoking || "").toLowerCase();
+    const profileDrinking = String(profileLifestyle.drinking || "").toLowerCase();
+    if (userDealbreakers.includes("Smoking") && profileSmoking.includes("smoker") && !profileSmoking.includes("non")) lifestyleScore -= 4;
+    if (userDealbreakers.includes("Heavy drinking") && profileDrinking.includes("most nights")) lifestyleScore -= 4;
+    if (userDealbreakers.includes("Doesn't want kids") && /don't want|don't want children/i.test(String(profileLifestyle.family_plans || ""))) lifestyleScore -= 4;
+    if (userDealbreakers.includes("Wants kids") && /want children|have & want more/i.test(String(profileLifestyle.family_plans || ""))) lifestyleScore -= 4;
+  }
+
+  score += Math.max(Math.min(lifestyleScore, 12), -8);
 
   // Prompts overlap (4 pts) — answering same prompts signals personality alignment
   const profilePrompts = (profileLifestyle.prompts as { id: string }[]) || [];
@@ -206,7 +231,11 @@ export const useSmartMatch = () => {
         p.likedZodiacs[lifestyle.zodiac] = (p.likedZodiacs[lifestyle.zodiac] || 0) + weight;
       }
 
-      for (const key of ["drinking", "smoking", "workout", "pets", "cannabis"]) {
+      for (const key of [
+        "drinking", "smoking", "workout", "pets", "cannabis",
+        "diet", "sleeping", "social_battery", "politics", "religion",
+        "faith_level", "love_language", "communication", "love_style",
+      ]) {
         if (lifestyle[key]) {
           if (!p.likedLifestyle[key]) p.likedLifestyle[key] = {};
           p.likedLifestyle[key][lifestyle[key]] = (p.likedLifestyle[key][lifestyle[key]] || 0) + weight;

@@ -206,7 +206,7 @@ const Profile = () => {
         <p className="text-[13px] text-white/55 text-center mt-4 leading-snug">
           {completion < 100
             ? "Complete your profile to be seen by more people!"
-            : "Your profile is shining bright ✨"}
+            : "Your profile is shining bright"}
         </p>
       </div>
 
