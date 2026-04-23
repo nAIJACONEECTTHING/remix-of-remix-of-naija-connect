@@ -167,7 +167,7 @@ const EditProfile = () => {
 
       await updateInterests.mutateAsync(selectedInterests);
 
-      toast({ title: "Profile updated! ✨" });
+      toast({ title: "Profile updated" });
     } catch (error: any) {
       toast({ title: "Error saving", description: error.message, variant: "destructive" });
     } finally {
