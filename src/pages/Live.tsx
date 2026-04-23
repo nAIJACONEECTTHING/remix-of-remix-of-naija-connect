@@ -55,8 +55,8 @@ const Live = () => {
     return <LiveStreamViewer streamId={viewingStreamId} onClose={() => setViewingStreamId(null)} />;
   }
 
-  // Mock countries for visual flavor (rotates through list)
-  const countries = ["🇬🇧 Britain", "🇫🇷 France", "🇹🇭 Thailand", "🇹🇷 Turkey", "🇬🇷 Greece", "🇮🇹 Italy", "🇪🇸 Spain", "🇧🇷 Brazil"];
+  // Mock countries (rotates through list — display only, no flag emojis)
+  const countries = ["Britain", "France", "Thailand", "Turkey", "Greece", "Italy", "Spain", "Brazil"];
 
   return (
     <div
@@ -158,9 +158,14 @@ const Live = () => {
                   )}
                 </div>
 
-                {/* Top-right: country pill */}
+                {/* Top-right: country pill (lucide globe + label, no emoji flags) */}
                 <div className="absolute top-2.5 right-2.5 z-10">
                   <div className="px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-md border border-white/15 flex items-center gap-1">
+                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-white/90">
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M2 12h20" />
+                      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                    </svg>
                     <span className="text-[10px] font-medium text-white whitespace-nowrap">{country}</span>
                   </div>
                 </div>
