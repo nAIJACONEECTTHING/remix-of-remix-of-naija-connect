@@ -144,3 +144,44 @@ export const PERSONALITY_TRAITS = [
   "Adventurous", "Ambitious", "Caring", "Creative", "Confident", "Curious",
   "Funny", "Honest", "Loyal", "Passionate", "Romantic", "Spontaneous",
 ] as const;
+
+// Faith: how seriously someone practices their religion
+export const FAITH_LEVELS = [
+  "Very religious",
+  "Religious",
+  "Spiritual but not religious",
+  "Open to all faiths",
+  "Not religious",
+  "Prefer not to say",
+] as const;
+
+// Love language (distinct from love style — how they receive love)
+export const LOVE_LANGUAGES = [
+  "Words of affirmation",
+  "Quality time",
+  "Physical touch",
+  "Acts of service",
+  "Receiving gifts",
+] as const;
+
+// Common deal-breakers (multi-select)
+export const DEALBREAKERS_LIST = [
+  "Smoking",
+  "Heavy drinking",
+  "No job / ambition",
+  "Doesn't want kids",
+  "Wants kids",
+  "Different religion",
+  "Long distance",
+  "Married / taken",
+  "Doesn't like pets",
+  "Poor hygiene",
+  "Bad communicator",
+  "Closed-minded",
+] as const;
+
+// Love values: priority traits a user looks for in a partner
+export const LOVE_VALUES = [
+  "Loyalty", "Honesty", "Ambition", "Humor", "Family-oriented",
+  "Spiritual", "Independent", "Affectionate", "Adventurous",
+] as const;
