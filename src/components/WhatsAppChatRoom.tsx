@@ -524,14 +524,17 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
                               </div>
                             </div>
                           ) : (
-                            <div className={`px-3 py-2 rounded-2xl ${isOwn ? "bg-primary text-primary-foreground rounded-br-md" : "bg-muted text-foreground rounded-bl-md"}`}>
+                            <div
+                              className={`px-3 py-2 rounded-2xl ${isOwn ? "rounded-br-md text-white" : "rounded-bl-md bg-white/8 backdrop-blur-xl border border-white/8 text-white"}`}
+                              style={isOwn ? { background: "var(--gradient-primary)", boxShadow: "0 4px 16px hsl(var(--primary) / 0.3)" } : undefined}
+                            >
                               {/* Reply preview */}
                               {isReply && originalMsg && (
-                                <div className={`mb-1.5 px-2.5 py-1.5 rounded-xl border-l-2 ${isOwn ? "bg-primary-foreground/10 border-primary-foreground/30" : "bg-background/50 border-primary/50"}`}>
-                                  <p className="text-[11px] font-medium opacity-70 truncate">
+                                <div className={`mb-1.5 px-2.5 py-1.5 rounded-xl border-l-2 ${isOwn ? "bg-white/15 border-white/40" : "bg-background/40 border-primary/50"}`}>
+                                  <p className="text-[11px] font-medium opacity-80 truncate">
                                     {originalMsg.sender_id === user?.id ? "You" : otherUser.display_name}
                                   </p>
-                                  <p className="text-[11px] opacity-60 truncate">
+                                  <p className="text-[11px] opacity-65 truncate">
                                     {originalMsg.content.replace(/^\[REPLY:[^\]]+\]\s*/, "").substring(0, 60)}
                                   </p>
                                 </div>
@@ -541,8 +544,8 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
                               </p>
                               <div className={`flex items-center gap-1 mt-0.5 ${isOwn ? "justify-end" : "justify-start"}`}>
                                 {isStarred && <Star className="h-2.5 w-2.5 text-amber-400 fill-amber-400" />}
-                                <span className={`text-[10px] ${isOwn ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{formatMessageTime(message.created_at)}</span>
-                                {isOwn && (message.is_read ? <CheckCheck className="h-3 w-3 text-sky-400" /> : <Check className="h-3 w-3 text-primary-foreground/70" />)}
+                                <span className={`text-[10px] ${isOwn ? "text-white/70" : "text-white/50"}`}>{formatMessageTime(message.created_at)}</span>
+                                {isOwn && (message.is_read ? <CheckCheck className="h-3 w-3 text-sky-300" /> : <Check className="h-3 w-3 text-white/70" />)}
                               </div>
                             </div>
                           )}
