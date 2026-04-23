@@ -231,7 +231,11 @@ export const useSmartMatch = () => {
         p.likedZodiacs[lifestyle.zodiac] = (p.likedZodiacs[lifestyle.zodiac] || 0) + weight;
       }
 
-      for (const key of ["drinking", "smoking", "workout", "pets", "cannabis"]) {
+      for (const key of [
+        "drinking", "smoking", "workout", "pets", "cannabis",
+        "diet", "sleeping", "social_battery", "politics", "religion",
+        "faith_level", "love_language", "communication", "love_style",
+      ]) {
         if (lifestyle[key]) {
           if (!p.likedLifestyle[key]) p.likedLifestyle[key] = {};
           p.likedLifestyle[key][lifestyle[key]] = (p.likedLifestyle[key][lifestyle[key]] || 0) + weight;
