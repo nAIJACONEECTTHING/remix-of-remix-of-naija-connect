@@ -350,35 +350,69 @@ export function WhatsAppChatRoom({ matchId, otherUser, onBack }: WhatsAppChatRoo
   if (showAudioCall) return <VideoChat matchId={matchId} otherUser={otherUser} onEnd={() => setShowAudioCall(false)} isVideoCall={false} />;
 
   return (
-    <div className="fixed inset-0 bg-background z-[100] flex flex-col" style={{ height: "100dvh" }}>
-      {/* Header */}
-      <header className="flex items-center gap-2 px-2 py-2 border-b border-border bg-background/95 backdrop-blur-xl"
-        style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}>
-        <Button variant="ghost" size="icon" onClick={onBack} className="shrink-0 h-9 w-9">
+    <div
+      className="fixed inset-0 z-[100] flex flex-col"
+      style={{
+        height: "100dvh",
+        background: "linear-gradient(180deg, hsl(285 60% 12%) 0%, hsl(265 30% 6%) 50%, hsl(260 30% 4%) 100%)",
+      }}
+    >
+      {/* Header — glass + gradient ring avatar */}
+      <header
+        className="flex items-center gap-2 px-2 py-2 border-b border-white/5 backdrop-blur-2xl"
+        style={{
+          background: "hsla(265, 30%, 6%, 0.85)",
+          paddingTop: "max(0.5rem, env(safe-area-inset-top))",
+        }}
+      >
+        <Button variant="ghost" size="icon" onClick={onBack} className="shrink-0 h-9 w-9 text-white/85">
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer" onClick={handleViewProfile}>
           <div className="relative shrink-0">
-            <img src={otherUser.photo_url || "/placeholder.svg"} alt={otherUser.display_name} className="w-10 h-10 rounded-full object-cover" />
-            {userIsOnline ? <div className="absolute bottom-0 right-0 w-3 h-3 bg-success rounded-full border-2 border-background" />
-              : <div className="absolute bottom-0 right-0 w-3 h-3 bg-muted-foreground rounded-full border-2 border-background" />}
+            <div
+              className="w-11 h-11 rounded-full p-[2px]"
+              style={{ background: "var(--gradient-ring)" }}
+            >
+              <div className="w-full h-full rounded-full p-[2px] bg-background">
+                <img src={otherUser.photo_url || "/placeholder.svg"} alt={otherUser.display_name}
+                  className="w-full h-full rounded-full object-cover" />
+              </div>
+            </div>
+            {userIsOnline && (
+              <div className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success border-2 border-background" />
+            )}
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="font-semibold text-foreground truncate text-sm">{otherUser.display_name}</h2>
-            <p className={`text-xs ${userIsOnline ? "text-success" : "text-muted-foreground"}`}>
-              {otherUserTyping ? "typing..." : lastSeenText}
+            <h2 className="font-semibold text-white truncate text-[15px]">{otherUser.display_name}</h2>
+            <p className={`text-[11px] ${userIsOnline ? "text-success" : "text-white/55"}`}>
+              {otherUserTyping ? (
+                <span className="inline-flex items-center gap-1">
+                  <span className="inline-flex gap-0.5">
+                    {[0, 1, 2].map((i) => (
+                      <motion.span
+                        key={i}
+                        className="inline-block w-[3px] h-[3px] rounded-full bg-primary"
+                        animate={{ opacity: [0.3, 1, 0.3], y: [0, -1.5, 0] }}
+                        transition={{ duration: 1, repeat: Infinity, delay: i * 0.15 }}
+                      />
+                    ))}
+                  </span>
+                  typing
+                </span>
+              ) : lastSeenText}
             </p>
           </div>
         </div>
         <div className="flex gap-0.5 shrink-0">
           <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setShowGiftModal(true)}>
-            <Gift className="h-5 w-5 text-amber-500" />
+            <Gift className="h-5 w-5 text-amber-400" />
           </Button>
           <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setShowVideoCall(true)}>
-            <Video className="h-5 w-5 text-muted-foreground" />
+            <Video className="h-5 w-5 text-white/80" />
           </Button>
           <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setShowAudioCall(true)}>
-            <Phone className="h-5 w-5 text-muted-foreground" />
+            <Phone className="h-5 w-5 text-white/80" />
           </Button>
           <ChatHeaderMenu matchId={matchId} otherUserId={otherUser.user_id} otherUserName={otherUser.display_name}
             onClearChat={handleClearChat} onViewProfile={handleViewProfile} onSendGift={() => setShowGiftModal(true)} />
