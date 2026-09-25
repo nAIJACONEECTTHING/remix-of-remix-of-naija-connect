@@ -55,7 +55,7 @@ const Splash = () => {
           transition={{ delay: 0.4, duration: 0.5 }}
           className="font-display text-5xl font-bold text-foreground tracking-tight mt-6"
         >
-          Meet<span className="text-gradient-primary">&Fvck</span>
+          Ign<span className="text-gradient-primary">ite</span>
         </motion.h1>
 
         {/* Tagline */}
