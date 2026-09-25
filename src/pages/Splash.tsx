@@ -55,7 +55,7 @@ const Splash = () => {
           transition={{ delay: 0.4, duration: 0.5 }}
           className="font-display text-5xl font-bold text-foreground tracking-tight mt-6"
         >
-          Meet<span className="text-gradient-primary">&Fvck</span>
+          Ign<span className="text-gradient-primary">ite</span>
         </motion.h1>
 
         {/* Tagline */}
@@ -66,7 +66,7 @@ const Splash = () => {
           className="mt-3 text-muted-foreground text-lg flex items-center gap-2"
         >
           <Globe className="h-4 w-4" />
-          Meet. Connect. Get Paid.
+          Real connections. Pure chemistry.
         </motion.p>
       </motion.div>
 
@@ -86,6 +86,10 @@ const Splash = () => {
           />
         ))}
       </motion.div>
+
+      <p className="absolute text-[11px] tracking-widest uppercase text-muted-foreground" style={{ bottom: "calc(env(safe-area-inset-bottom) + 28px)" }}>
+        Powered by Pop Technologies
+      </p>
 
       {/* Gradient Accent Line */}
       <div className="absolute bottom-0 left-0 right-0 h-1 flex overflow-hidden">

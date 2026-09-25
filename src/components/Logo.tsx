@@ -70,7 +70,7 @@ export function Logo({ size = "md", showText = true, className }: LogoProps) {
           "font-display font-bold text-foreground tracking-tight",
           textSizes[size]
         )}>
-          Meet<span className="text-gradient-primary">&Fvck</span>
+          Ign<span className="text-gradient-primary">ite</span>
         </span>
       )}
     </div>

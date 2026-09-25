@@ -8,12 +8,12 @@
 @layer base {
   :root {
     /* ============================================
-       NEON VIOLET 🔥 — Bold magenta-violet system
+       IGNITE — Bold magenta-violet system
        Deep violet-black base with hot pink primary
        and warm coral-orange accents for energy
        ============================================ */
 
-    --background: 260 30% 4%;
+    --background: 260 36% 3%;
     --background-secondary: 265 25% 7%;
     --foreground: 300 10% 97%;
 
@@ -25,14 +25,14 @@
     --popover-foreground: 300 10% 97%;
 
     /* PRIMARY: Hot Magenta-Pink */
-    --primary: 320 85% 62%;
+    --primary: 258 90% 66%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 320 90% 68%;
+    --primary-glow: 258 95% 72%;
 
     /* SECONDARY: Electric Violet */
-    --secondary: 275 80% 60%;
+    --secondary: 349 100% 65%;
     --secondary-foreground: 0 0% 100%;
-    --secondary-glow: 275 85% 66%;
+    --secondary-glow: 349 100% 72%;
 
     /* TERTIARY: Warm Coral-Orange */
     --tertiary: 15 90% 60%;
@@ -67,7 +67,7 @@
     /* Border & Input */
     --border: 270 18% 18%;
     --input: 265 20% 14%;
-    --ring: 320 85% 62%;
+    --ring: 258 90% 66%;
 
     /* Chart */
     --chart-1: 320 85% 62%;
@@ -81,8 +81,8 @@
 
     --radius: 0.875rem;
 
-    /* Gradients — Neon Violet 🔥 */
-    --gradient-primary: linear-gradient(135deg, hsl(320 85% 62%) 0%, hsl(275 80% 60%) 100%);
+    /* Gradients — Ignite */
+    --gradient-primary: linear-gradient(135deg, hsl(258 90% 66%) 0%, hsl(349 100% 65%) 100%);
     --gradient-secondary: linear-gradient(135deg, hsl(275 80% 60%) 0%, hsl(250 75% 58%) 100%);
     --gradient-hero: linear-gradient(180deg, hsl(285 60% 12%) 0%, hsl(260 30% 4%) 100%);
     --gradient-dark: linear-gradient(135deg, hsl(265 25% 7%) 0%, hsl(260 30% 4%) 100%);

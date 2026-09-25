@@ -20,7 +20,7 @@ const SwipeHistory = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<"like" | "pass">("pass");
+  const [tab, setTab] = useState<"all" | "super" | "like" | "pass">("all");
   const [items, setItems] = useState<SwipedRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -73,7 +73,9 @@ const SwipeHistory = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
-  const filtered = items.filter((i) => (tab === "like" ? i.action !== "pass" : i.action === "pass"));
+  const filtered = items.filter((i) =>
+    tab === "all" ? true : tab === "super" ? i.action === "super_like" : tab === "like" ? i.action !== "pass" : i.action === "pass"
+  );
 
   const undo = async (row: SwipedRow) => {
     const { error } = await supabase.from("swipes").delete().eq("id", row.id);
@@ -113,10 +115,12 @@ const SwipeHistory = () => {
         <span className="text-[11px] text-white/45 font-medium">{items.length} total</span>
       </header>
 
-      <div className="px-4 mb-4 flex gap-2">
+      <div className="sticky top-0 z-10 px-4 py-2 mb-2 flex gap-2 overflow-x-auto bg-background/70 backdrop-blur-xl">
         {[
-          { id: "pass", label: "Passed", icon: X },
+          { id: "all", label: "All", icon: RotateCcw },
+          { id: "super", label: "Super Likes", icon: Sparkles },
           { id: "like", label: "Liked", icon: Heart },
+          { id: "pass", label: "Passed", icon: X },
         ].map((t) => {
           const Icon = t.icon;
           const active = tab === t.id;
@@ -168,7 +172,7 @@ const SwipeHistory = () => {
             )}
           </div>
           <p className="text-white/70 font-medium">
-            No {tab === "like" ? "liked" : "passed"} profiles yet
+            No {tab === "all" ? "" : tab === "super" ? "super-liked " : tab === "like" ? "liked " : "passed "}profiles yet
           </p>
           <p className="text-white/40 text-[12px] mt-1">
             Start swiping in Discover and they'll appear here.

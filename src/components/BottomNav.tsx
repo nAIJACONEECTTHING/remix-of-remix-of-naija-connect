@@ -1,17 +1,19 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Home, Compass, Radio, MessagesSquare, User } from "lucide-react";
+import { Flame, Compass, Radio, MessageCircleHeart, CircleUserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLikes } from "@/hooks/useDiscovery";
 import { useLiveStreams } from "@/hooks/useLiveStream";
 
 const navItems = [
-  { path: "/discover", icon: Home, label: "Home" },
+  { path: "/discover", icon: Flame, label: "Home" },
   { path: "/explore", icon: Compass, label: "Explore" },
   { path: "/live", icon: Radio, label: "Live", isLive: true },
-  { path: "/messages", icon: MessagesSquare, label: "Chats" },
-  { path: "/profile", icon: User, label: "Profile" },
+  { path: "/messages", icon: MessageCircleHeart, label: "Chats" },
+  { path: "/profile", icon: CircleUserRound, label: "Profile" },
 ];
+
+const haptic = () => { try { navigator.vibrate?.(8); } catch { /* noop */ } };
 
 export function BottomNav() {
   const location = useLocation();
@@ -36,36 +38,36 @@ export function BottomNav() {
   const hasActiveStreams = streams.length > 0;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-2xl border-t border-border/15"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-      <div className="flex items-center justify-around h-14 max-w-lg mx-auto">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 px-3"
+      style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 8px)" }}>
+      <div className="flex items-center justify-around h-16 max-w-lg mx-auto rounded-[26px] bg-card/80 backdrop-blur-2xl border border-border/40 shadow-2xl">
         {navItems.map(item => {
           const isActive = location.pathname === item.path;
           const Icon = item.icon;
-          const isMessages = item.path === "/messages";
-          const isLiveTab = item.isLive;
-
           return (
-            <motion.button key={item.path} onClick={() => navigate(item.path)}
+            <motion.button key={item.path} aria-label={item.label}
+              onClick={() => { haptic(); navigate(item.path); }}
               className="relative flex flex-col items-center justify-center flex-1 h-full"
-              whileTap={{ scale: 0.85 }}>
-              <div className="relative">
-                <Icon className={`h-5 w-5 transition-colors duration-200 ${isActive ? "text-primary" : "text-muted-foreground/60"}`}
-                  strokeWidth={isActive ? 2.5 : 1.8} />
-
-                {isLiveTab && hasActiveStreams && (
-                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-destructive">
-                    <span className="absolute inset-0 rounded-full bg-destructive animate-ping" />
+              whileTap={{ scale: 0.88 }}>
+              {isActive && (
+                <motion.span layoutId="nav-pill" className="absolute w-14 h-9 top-2.5 rounded-full bg-primary/15"
+                  transition={{ type: "spring", stiffness: 500, damping: 35 }} />
+              )}
+              <div className="relative mt-0.5">
+                <Icon className={`h-[22px] w-[22px] transition-colors ${isActive ? "text-primary" : "text-muted-foreground"}`}
+                  strokeWidth={isActive ? 2.2 : 1.5} />
+                {item.isLive && hasActiveStreams && (
+                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-secondary">
+                    <span className="absolute inset-0 rounded-full bg-secondary animate-ping" />
                   </span>
                 )}
-
-                {isMessages && likesCount > 0 && (
-                  <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-primary text-primary-foreground text-[9px] font-bold flex items-center justify-center">
+                {item.path === "/messages" && likesCount > 0 && (
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-secondary text-secondary-foreground text-[9px] font-bold flex items-center justify-center">
                     {likesCount > 99 ? "99+" : likesCount}
                   </span>
                 )}
               </div>
-              <span className={`mt-0.5 text-[9px] font-medium transition-colors duration-200 ${isActive ? "text-primary" : "text-muted-foreground/50"}`}>
+              <span className={`relative mt-1 text-[10px] font-semibold ${isActive ? "text-primary" : "text-muted-foreground/70"}`}>
                 {item.label}
               </span>
             </motion.button>
