@@ -7,9 +7,9 @@ importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compa
 // Firebase configuration - must match src/lib/firebase.ts
 const firebaseConfig = {
   apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "linkup-dating.firebaseapp.com",
-  projectId: "linkup-dating",
-  storageBucket: "linkup-dating.appspot.com",
+  authDomain: "ignite-dating.firebaseapp.com",
+  projectId: "ignite-dating",
+  storageBucket: "ignite-dating.appspot.com",
   messagingSenderId: "YOUR_SENDER_ID",
   appId: "YOUR_APP_ID",
   measurementId: "YOUR_MEASUREMENT_ID"
@@ -23,7 +23,7 @@ const messaging = firebase.messaging();
 messaging.onBackgroundMessage((payload) => {
   console.log('[firebase-messaging-sw.js] Background message received:', payload);
 
-  const notificationTitle = payload.notification?.title || 'LinkUp';
+  const notificationTitle = payload.notification?.title || 'Ignite';
   const notificationOptions = {
     body: payload.notification?.body || 'You have a new notification',
     icon: '/favicon.ico',

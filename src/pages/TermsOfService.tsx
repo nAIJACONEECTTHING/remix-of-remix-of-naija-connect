@@ -24,8 +24,8 @@ const TermsOfService = () => {
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-foreground">1. Acceptance of Terms</h2>
             <p className="text-muted-foreground leading-relaxed">
-              By accessing or using Meet&Fvck ("the App"), you agree to be bound by these Terms of Service. 
-              If you do not agree to these terms, please do not use our service. Meet&Fvck is designed for 
+              By accessing or using Ignite ("the App"), you agree to be bound by these Terms of Service. 
+              If you do not agree to these terms, please do not use our service. Ignite is designed for 
               adults aged 18 and over who are seeking genuine connections.
             </p>
           </section>
@@ -33,7 +33,7 @@ const TermsOfService = () => {
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-foreground">2. Eligibility</h2>
             <p className="text-muted-foreground leading-relaxed">
-              You must be at least 18 years old to use Meet&Fvck. By using our service, you represent that 
+              You must be at least 18 years old to use Ignite. By using our service, you represent that 
               you meet this age requirement. We reserve the right to verify your age and may terminate 
               accounts that violate this policy.
             </p>
@@ -51,7 +51,7 @@ const TermsOfService = () => {
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-foreground">4. User Conduct</h2>
             <p className="text-muted-foreground leading-relaxed">
-              By using Meet&Fvck, you agree NOT to:
+              By using Ignite, you agree NOT to:
             </p>
             <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
               <li>Post false, misleading, or fraudulent content</li>
@@ -67,7 +67,7 @@ const TermsOfService = () => {
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-foreground">5. Content Ownership</h2>
             <p className="text-muted-foreground leading-relaxed">
-              You retain ownership of content you post on Meet&Fvck. By posting content, you grant us a 
+              You retain ownership of content you post on Ignite. By posting content, you grant us a 
               non-exclusive, worldwide, royalty-free license to use, display, and distribute your 
               content in connection with our services.
             </p>
@@ -76,7 +76,7 @@ const TermsOfService = () => {
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-foreground">6. Premium Subscriptions</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Meet&Fvck offers premium subscription services (Gold and Platinum). Subscriptions 
+              Ignite offers premium subscription services (Gold and Platinum). Subscriptions 
               automatically renew unless cancelled before the renewal date. Refunds are handled 
               according to the platform's (App Store/Google Play) policies.
             </p>
@@ -85,7 +85,7 @@ const TermsOfService = () => {
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-foreground">7. Virtual Currency & Gifts</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Meet&Fvck offers virtual coins and gifts that can be purchased or earned. Virtual currency 
+              Ignite offers virtual coins and gifts that can be purchased or earned. Virtual currency 
               has no real-world value and cannot be redeemed for cash. Earnings from receiving gifts 
               are subject to our payout policies and minimum thresholds.
             </p>
@@ -111,7 +111,7 @@ const TermsOfService = () => {
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-foreground">10. Disclaimers</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Meet&Fvck is provided "as is" without warranties of any kind. We do not guarantee 
+              Ignite is provided "as is" without warranties of any kind. We do not guarantee 
               matches, connections, or any specific outcomes from using our service. We are not 
               responsible for the actions of other users.
             </p>

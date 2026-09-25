@@ -66,7 +66,7 @@ const Splash = () => {
           className="mt-3 text-muted-foreground text-lg flex items-center gap-2"
         >
           <Globe className="h-4 w-4" />
-          Meet. Connect. Get Paid.
+          Real connections. Pure chemistry.
         </motion.p>
       </motion.div>
 

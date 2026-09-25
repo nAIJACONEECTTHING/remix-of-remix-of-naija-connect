@@ -1,7 +1,7 @@
-// LinkUp Service Worker for PWA Offline Support
-const CACHE_NAME = 'linkup-v1';
-const STATIC_CACHE = 'linkup-static-v1';
-const DYNAMIC_CACHE = 'linkup-dynamic-v1';
+// Ignite Service Worker for PWA Offline Support
+const CACHE_NAME = 'ignite-v1';
+const STATIC_CACHE = 'ignite-static-v1';
+const DYNAMIC_CACHE = 'ignite-dynamic-v1';
 
 // Static assets to cache immediately
 const STATIC_ASSETS = [
@@ -181,7 +181,7 @@ self.addEventListener('push', (event) => {
     };
     
     event.waitUntil(
-      self.registration.showNotification(data.title || 'LinkUp', options)
+      self.registration.showNotification(data.title || 'Ignite', options)
     );
   }
 });

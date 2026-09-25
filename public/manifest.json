@@ -1,11 +1,11 @@
 {
-  "name": "Meet&Fvck - Get Paid",
-  "short_name": "Meet&Fvck",
-  "description": "The 18+ dating and hookup app. Meet. Connect. Get Paid.",
+  "name": "Ignite",
+  "short_name": "Ignite",
+  "description": "The 18+ dating and dating app. Real connections. Pure chemistry.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0a0f",
-  "theme_color": "#a855f7",
+  "background_color": "#09070F",
+  "theme_color": "#09070F",
   "orientation": "portrait-primary",
   "scope": "/",
   "lang": "en",
@@ -71,7 +71,7 @@
       "sizes": "390x844",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Home screen of Meet&Fvck"
+      "label": "Home screen of Ignite"
     }
   ],
   "shortcuts": [

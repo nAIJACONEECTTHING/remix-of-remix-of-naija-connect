@@ -54,7 +54,7 @@ const AIAssistant = () => {
     {
       id: "welcome",
       role: "assistant",
-      content: "Hey! I'm your Meet&Fvck AI — your personal relationship coach and creative assistant.\n\nI can help you with:\n• Relationship advice & dating tips\n• Transform your photos into art styles\n• Generate custom illustrations\n• Write killer bios and openers\n• Red flag detection & date ideas\n\nWhat's on your mind?",
+      content: "Hey! I'm your Ignite AI — your personal relationship coach and creative assistant.\n\nI can help you with:\n• Relationship advice & dating tips\n• Transform your photos into art styles\n• Generate custom illustrations\n• Write killer bios and openers\n• Red flag detection & date ideas\n\nWhat's on your mind?",
       timestamp: new Date()
     }
   ]);
@@ -269,7 +269,7 @@ const AIAssistant = () => {
             <Sparkles className="h-5 w-5 text-white" />
           </div>
           <div>
-            <h1 className="font-semibold text-foreground">Meet&Fvck AI Coach</h1>
+            <h1 className="font-semibold text-foreground">Ignite AI Coach</h1>
             <p className="text-xs text-success flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
               Always available
