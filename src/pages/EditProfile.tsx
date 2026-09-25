@@ -20,7 +20,7 @@ import {
   FAMILY_PLANS, COMMUNICATION_STYLES, LOVE_STYLES,
   PET_OPTIONS, DRINKING_OPTIONS, SMOKING_OPTIONS, CANNABIS_OPTIONS, WORKOUT_OPTIONS,
   DIETARY_OPTIONS, SLEEPING_HABITS, SOCIAL_BATTERY, POLITICS_OPTIONS, RELIGION_OPTIONS,
-  PERSONALITY_TRAITS,
+  PERSONALITY_TRAITS, FAITH_LEVELS, LOVE_LANGUAGES, DEALBREAKERS_LIST,
 } from "@/data/profilePrompts";
 
 type Tab = "edit" | "preview";
@@ -70,6 +70,9 @@ const EditProfile = () => {
   const [politics, setPolitics] = useState("");
   const [religion, setReligion] = useState("");
   const [personality, setPersonality] = useState<string[]>([]);
+  const [faith, setFaith] = useState("");
+  const [loveLanguage, setLoveLanguage] = useState("");
+  const [dealbreakers, setDealbreakers] = useState<string[]>([]);
   const [prompts, setPrompts] = useState<PromptAnswer[]>([]);
 
   // UI sheets
@@ -113,6 +116,9 @@ const EditProfile = () => {
       setPolitics(lifestyle.politics || "");
       setReligion(lifestyle.religion || "");
       setPersonality(Array.isArray(lifestyle.personality) ? lifestyle.personality : []);
+      setFaith(lifestyle.faith || "");
+      setLoveLanguage(lifestyle.love_language || "");
+      setDealbreakers(Array.isArray(lifestyle.dealbreakers) ? lifestyle.dealbreakers : []);
       setPrompts(Array.isArray(lifestyle.prompts) ? lifestyle.prompts : []);
     }
   }, [profile]);
@@ -159,6 +165,7 @@ const EditProfile = () => {
               family_plans: familyPlans, communication, love_style: loveStyle,
               company, school, living_in: livingIn, anthem,
               diet, sleeping, social_battery: socialBattery, politics, religion, personality,
+              faith, love_language: loveLanguage, dealbreakers,
               prompts,
             },
           } as any)
@@ -549,6 +556,26 @@ const EditProfile = () => {
               <Row icon={Users2} label="Social battery" value={socialBattery} onClick={() => setPickerSheet({ title: "Social battery", options: SOCIAL_BATTERY, selected: socialBattery, onSelect: setSocialBattery })} />
               <Row icon={Vote} label="Politics" value={politics} onClick={() => setPickerSheet({ title: "Politics", options: POLITICS_OPTIONS, selected: politics, onSelect: setPolitics })} />
               <Row icon={Church} label="Religion" value={religion} onClick={() => setPickerSheet({ title: "Religion", options: RELIGION_OPTIONS, selected: religion, onSelect: setReligion })} />
+              <Row icon={Star} label="Faith level" value={faith} onClick={() => setPickerSheet({ title: "Faith level", options: FAITH_LEVELS, selected: faith, onSelect: setFaith })} />
+              <Row icon={Heart} label="Love language" value={loveLanguage} onClick={() => setPickerSheet({ title: "Love language", options: LOVE_LANGUAGES, selected: loveLanguage, onSelect: setLoveLanguage })} />
+            </div>
+          </div>
+
+          {/* ===== DEALBREAKERS (multi-select) ===== */}
+          <div className="px-5">
+            <h2 className="text-[15px] font-bold text-white mb-1">Dealbreakers</h2>
+            <p className="text-[12px] text-white/50 mb-2.5">Used to hide people who aren't a fit</p>
+            <div className="flex flex-wrap gap-2">
+              {DEALBREAKERS_LIST.map((d) => {
+                const active = dealbreakers.includes(d);
+                return (
+                  <button key={d} type="button"
+                    onClick={() => setDealbreakers((p) => (active ? p.filter((x) => x !== d) : [...p, d]))}
+                    className={`px-3.5 h-10 rounded-full text-[13px] font-semibold border transition-colors ${active ? "bg-secondary text-secondary-foreground border-transparent" : "bg-white/5 text-white/70 border-white/10"}`}>
+                    {active && <Check className="inline h-3.5 w-3.5 mr-1" />}{d}
+                  </button>
+                );
+              })}
             </div>
           </div>
 

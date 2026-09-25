@@ -87,6 +87,10 @@ const Splash = () => {
         ))}
       </motion.div>
 
+      <p className="absolute text-[11px] tracking-widest uppercase text-muted-foreground" style={{ bottom: "calc(env(safe-area-inset-bottom) + 28px)" }}>
+        Powered by Pop Technologies
+      </p>
+
       {/* Gradient Accent Line */}
       <div className="absolute bottom-0 left-0 right-0 h-1 flex overflow-hidden">
         <motion.div

@@ -5,6 +5,7 @@ import { ChevronLeft, Send, Users, Smile, Image as ImageIcon, Plus, X } from "lu
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { GroupSafetyMenu } from "@/components/chat/GroupSafetyMenu";
 
 interface GroupMessage {
   id: string;
@@ -238,6 +239,7 @@ const GroupChat = () => {
             </div>
           ))}
         </div>
+        <GroupSafetyMenu members={members.filter((m) => m.user_id !== user?.id)} />
       </header>
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-2.5">

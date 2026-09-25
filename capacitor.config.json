@@ -1,0 +1,10 @@
+{
+  "appId": "app.lovable.a0ccbc89e3d14ddd9277b635aedf0317",
+  "appName": "Ignite",
+  "webDir": "dist",
+  "server": {
+    "url": "https://a0ccbc89-e3d1-4ddd-9277-b635aedf0317.lovableproject.com?forceHideBadge=true",
+    "cleartext": true
+  },
+  "android": { "backgroundColor": "#09070F" }
+}
