@@ -562,12 +562,16 @@ export const HostStreamView = ({ streamId, onEnd }: HostStreamViewProps) => {
   );
 };
 
-function ActionButton({ icon, label, onClick }: { icon: React.ReactNode; label?: string; onClick?: () => void }) {
+function ActionButton({ icon, label, onClick, size, primary, gold }: { icon: React.ReactNode; label?: string; onClick?: () => void; size?: string; primary?: boolean; gold?: boolean }) {
+  const dim = primary ? "w-16 h-16" : size === "sm" ? "w-11 h-11" : "w-12 h-12";
   return (
-    <button onClick={onClick}
-      className="w-14 h-14 rounded-full bg-white/8 backdrop-blur-xl border border-white/10 flex items-center justify-center active:scale-90 transition-all hover:border-primary/40"
-      style={{ boxShadow: "0 4px 16px hsl(var(--primary) / 0.15)" }}>
-      {icon}
-    </button>
+    <div className="flex flex-col items-center gap-1">
+      <button onClick={onClick} aria-label={label}
+        className={`${dim} rounded-full flex items-center justify-center active:scale-90 transition-all ${primary ? "text-white" : "bg-white/8 backdrop-blur-xl border border-white/10"}`}
+        style={primary ? { background: gold ? "var(--gradient-gold)" : "var(--gradient-primary)", boxShadow: "0 8px 24px hsl(var(--primary) / 0.45)" } : undefined}>
+        {icon}
+      </button>
+      {label && <span className="text-[10px] font-semibold text-white/80">{label}</span>}
+    </div>
   );
 }

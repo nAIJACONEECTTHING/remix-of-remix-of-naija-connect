@@ -24,7 +24,7 @@ interface GroupInfo {
   photo_url: string | null;
 }
 
-const REACTIONS = ["❤️", "😂", "😮", "😢", "🙏", "🔥"];
+const REACTIONS = ["❤️", "😂", "😮", "😢", "🙏", "👍"];
 type ReactionMap = Record<string, Record<string, string[]>>; // messageId -> emoji -> userIds
 
 const GroupChat = () => {
