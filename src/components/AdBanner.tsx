@@ -81,7 +81,7 @@ export function AdBanner({ slotId, variant = "banner", className = "" }: AdBanne
         </div>
         <div>
           <p className="text-[10px] text-muted-foreground uppercase tracking-wide">Sponsored</p>
-          <p className="text-sm font-medium text-foreground">Advertise on Ignite</p>
+          <p className="text-sm font-medium text-foreground">Advertise on Intimate</p>
           <p className="text-xs text-muted-foreground">Contact: ASAPWAVY100@gmail.com</p>
         </div>
       </div>

@@ -288,7 +288,7 @@ const Admin = () => {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-bold text-foreground">Admin Dashboard</h1>
-            <p className="text-muted-foreground">Ignite Administration</p>
+            <p className="text-muted-foreground">Intimate Administration</p>
           </div>
           <Button onClick={handleExportData} variant="outline"><Download className="h-4 w-4 mr-2" />Export Data</Button>
         </div>

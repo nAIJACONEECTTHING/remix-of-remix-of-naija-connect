@@ -52,7 +52,7 @@ const faqs: FAQItem[] = [
   },
   {
     category: "Premium",
-    question: "What's included in Ignite Platinum?",
+    question: "What's included in Intimate Platinum?",
     answer: "See who likes you, unlimited swipes, 5 Super Likes daily, profile boost, rewind feature, passport (change location), and ad-free experience."
   },
   {

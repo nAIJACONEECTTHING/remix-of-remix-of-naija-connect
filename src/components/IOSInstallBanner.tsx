@@ -27,7 +27,7 @@ export function IOSInstallBanner() {
       <div className="flex items-center gap-3 mb-3">
         <img src="/icons/icon-192x192.png" alt="" className="w-11 h-11 rounded-2xl" />
         <div>
-          <p className="font-bold text-foreground text-[15px]">Install Ignite</p>
+          <p className="font-bold text-foreground text-[15px]">Install Intimate</p>
           <p className="text-muted-foreground text-[12px]">Full-screen, faster, feels like an app</p>
         </div>
       </div>

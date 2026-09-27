@@ -1,295 +1,162 @@
-import { useState, useMemo, useCallback, memo, useEffect } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion, PanInfo, useMotionValue, useTransform } from "framer-motion";
+import { BadgeCheck, ChevronDown, ChevronLeft, Heart, MapPin, RotateCcw, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence, useMotionValue, useTransform, PanInfo } from "framer-motion";
-import { X, Heart, Star, RotateCcw, SlidersHorizontal, BadgeCheck, ChevronLeft, ChevronUp, Zap } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
-import { useDiscoveryProfiles, useSwipe, DiscoveryProfile } from "@/hooks/useDiscovery";
-import { useProfile } from "@/hooks/useProfile";
-import { MatchModal } from "@/components/MatchModal";
-import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
 import { ExpandedSwipeProfile } from "@/components/ExpandedSwipeProfile";
+import { MatchModal } from "@/components/MatchModal";
+import { useToast } from "@/hooks/use-toast";
+import { DiscoveryProfile, useDiscoveryProfiles, useSwipe } from "@/hooks/useDiscovery";
 
-const SWIPE_THRESHOLD = 80;
-const VELOCITY_THRESHOLD = 400;
-
-type SwipeProfile = DiscoveryProfile;
-
-const preloadImage = (src: string) => { const img = new Image(); img.src = src; return img; };
-
-const Encounters = () => {
-  const navigate = useNavigate();
-  const { toast } = useToast();
-  const { data: realProfiles, isLoading, refetch } = useDiscoveryProfiles(false);
-  const { data: myProfile } = useProfile();
-  const { user } = useAuth();
-  const swipeMutation = useSwipe();
-  const [swipedIds, setSwipedIds] = useState<string[]>([]);
-  const [lastSwipedId, setLastSwipedId] = useState<string | null>(null);
-  const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
-  const [showMatchModal, setShowMatchModal] = useState(false);
-  const [matchedProfile, setMatchedProfile] = useState<SwipeProfile | null>(null);
-  const [showExpandedProfile, setShowExpandedProfile] = useState(false);
-
-  const remainingProfiles = useMemo(() => (realProfiles || []).filter(p => !swipedIds.includes(p.user_id)), [realProfiles, swipedIds]);
-  const currentProfile = remainingProfiles[0];
-
-  useEffect(() => {
-    if (remainingProfiles.length > 1) {
-      remainingProfiles.slice(1, 3).forEach(p => p.photos?.forEach(photo => preloadImage(photo.photo_url)));
-    }
-  }, [remainingProfiles]);
-
-  const handleSwipe = useCallback(async (direction: "left" | "right" | "up") => {
-    const profile = remainingProfiles[0];
-    if (!profile) return;
-    setCurrentPhotoIndex(0);
-    setSwipedIds(prev => [...prev, profile.user_id]);
-    setLastSwipedId(profile.user_id);
-    const action = direction === "right" ? "like" : direction === "up" ? "super_like" : "pass";
-    try {
-      const result = await swipeMutation.mutateAsync({ targetUserId: profile.user_id, action });
-      if (result.isMatch) { setMatchedProfile(profile); setShowMatchModal(true); }
-    } catch (error: any) {
-      setSwipedIds(prev => prev.filter(id => id !== profile.user_id));
-      toast({ title: "Swipe failed", description: error.message || "Please try again", variant: "destructive" });
-    }
-  }, [remainingProfiles, swipeMutation, toast]);
-
-  const handleAction = useCallback(async (action: "undo" | "dislike" | "superlike" | "like" | "boost") => {
-    if (action === "undo") { if (lastSwipedId) { setSwipedIds(p => p.filter(id => id !== lastSwipedId)); setLastSwipedId(null); } return; }
-    if (remainingProfiles.length === 0) return;
-    switch (action) {
-      case "dislike": await handleSwipe("left"); break;
-      case "like": await handleSwipe("right"); break;
-      case "superlike": await handleSwipe("up"); break;
-      case "boost": navigate("/premium"); break;
-    }
-  }, [lastSwipedId, remainingProfiles.length, handleSwipe, navigate]);
-
-  const calculateAge = useCallback((dob: string) => {
-    const b = new Date(dob), t = new Date();
-    let age = t.getFullYear() - b.getFullYear();
-    if (t.getMonth() - b.getMonth() < 0 || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) age--;
-    return age;
-  }, []);
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center" style={{ background: "var(--gradient-hero)" }}>
-        <div className="w-10 h-10 rounded-full border-2 border-white/10 border-t-primary animate-spin" />
-        <p className="mt-4 text-sm text-white/55">Finding people near you...</p>
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className="fixed inset-0 flex flex-col"
-      style={{ background: "linear-gradient(180deg, hsl(285 60% 12%) 0%, hsl(265 30% 6%) 60%, hsl(260 30% 4%) 100%)" }}
-    >
-      <MatchModal isOpen={showMatchModal} onClose={() => setShowMatchModal(false)}
-        onSendMessage={() => { setShowMatchModal(false); navigate("/messages"); }}
-        onKeepSwiping={() => setShowMatchModal(false)}
-        currentUserPhoto="/placeholder.svg"
-        matchedUserPhoto={matchedProfile?.photos?.[0]?.photo_url || "/placeholder.svg"}
-        matchedUserName={matchedProfile?.display_name || "Someone"} />
-
-      {/* Minimal header */}
-      <header className="flex items-center justify-between px-4 pb-2 z-20" style={{ paddingTop: "calc(env(safe-area-inset-top) + 10px)" }}>
-        <motion.button whileTap={{ scale: 0.92 }} onClick={() => navigate("/discover")}
-          className="w-10 h-10 rounded-full bg-white/8 backdrop-blur-xl flex items-center justify-center">
-          <ChevronLeft className="h-5 w-5 text-white" strokeWidth={2} />
-        </motion.button>
-        <div className="flex items-center gap-1.5 px-3 h-9 rounded-full" style={{ background: "var(--gradient-primary)", boxShadow: "0 4px 18px hsl(var(--primary) / 0.4)" }}>
-          <Heart className="h-3.5 w-3.5 text-white fill-white" strokeWidth={2} />
-          <span className="text-[12px] font-bold text-white tracking-wide">ENCOUNTERS</span>
-        </div>
-        <motion.button whileTap={{ scale: 0.92 }} onClick={() => navigate("/discovery-settings")}
-          className="w-10 h-10 rounded-full bg-white/8 backdrop-blur-xl flex items-center justify-center">
-          <SlidersHorizontal className="h-[18px] w-[18px] text-white" strokeWidth={2} />
-        </motion.button>
-      </header>
-
-      {/* Card stack — full bleed */}
-      <div className="flex-1 relative px-3 overflow-hidden">
-        <div className="relative w-full h-full mx-auto">
-          <AnimatePresence mode="popLayout">
-            {remainingProfiles.length === 0 ? (
-              <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-                className="absolute inset-0 flex flex-col items-center justify-center text-center px-8">
-                <div className="w-20 h-20 rounded-3xl flex items-center justify-center mb-5"
-                  style={{ background: "var(--gradient-primary)", boxShadow: "var(--shadow-glow-primary)" }}>
-                  <Heart className="h-9 w-9 text-white" strokeWidth={2} />
-                </div>
-                <h3 className="text-lg font-bold text-white mb-1.5">You're all caught up</h3>
-                <p className="text-sm text-white/55 max-w-[260px] mb-6">Check back soon for new people near you</p>
-                <button onClick={() => refetch()} className="px-8 py-3.5 rounded-full text-sm font-bold text-white"
-                  style={{ background: "var(--gradient-primary)", boxShadow: "var(--shadow-glow-primary)" }}>
-                  Refresh
-                </button>
-              </motion.div>
-            ) : (
-              <>
-                {remainingProfiles.slice(1, 3).map((profile, index) => (
-                  <div key={profile.user_id} className="absolute inset-0 rounded-[28px] overflow-hidden"
-                    style={{ zIndex: 3 - index, transform: `scale(${1 - (index + 1) * 0.04}) translateY(${(index + 1) * 10}px)`, opacity: 1 - (index + 1) * 0.25 }}>
-                    <img src={profile.photos?.[0]?.photo_url || "/placeholder.svg"} alt="" className="w-full h-full object-cover" />
-                  </div>
-                ))}
-                <SwipeCard key={currentProfile.user_id} profile={currentProfile} onSwipe={handleSwipe}
-                  onExpand={() => setShowExpandedProfile(true)} currentPhotoIndex={currentPhotoIndex}
-                  onPhotoChange={setCurrentPhotoIndex} calculateAge={calculateAge} />
-                <ExpandedSwipeProfile profile={currentProfile} isExpanded={showExpandedProfile}
-                  onClose={() => setShowExpandedProfile(false)}
-                  onLike={() => { setShowExpandedProfile(false); handleSwipe("right"); }}
-                  onPass={() => { setShowExpandedProfile(false); handleSwipe("left"); }}
-                  onSuperLike={() => { setShowExpandedProfile(false); handleSwipe("up"); }}
-                  calculateAge={calculateAge} />
-              </>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* Action bar — Tinder-style with neon violet gradient buttons */}
-      <div className="px-4 z-20" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 100px)", paddingTop: "16px" }}>
-        <div className="flex items-center justify-center gap-3.5 max-w-[360px] mx-auto">
-          {/* Undo */}
-          <motion.button whileTap={{ scale: 0.85 }} onClick={() => handleAction("undo")}
-            disabled={!lastSwipedId || swipeMutation.isPending}
-            className="w-12 h-12 rounded-full flex items-center justify-center bg-white/8 backdrop-blur-xl border border-white/15 disabled:opacity-30">
-            <RotateCcw className="h-5 w-5 text-gold" strokeWidth={2.4} />
-          </motion.button>
-
-          {/* Dislike — large white circle with magenta X */}
-          <motion.button whileTap={{ scale: 0.85 }} onClick={() => handleAction("dislike")}
-            disabled={remainingProfiles.length === 0 || swipeMutation.isPending}
-            className="w-16 h-16 rounded-full flex items-center justify-center bg-white/8 backdrop-blur-xl border-2 border-destructive/40 disabled:opacity-30"
-            style={{ boxShadow: "0 6px 22px hsl(var(--destructive) / 0.25)" }}>
-            <X className="h-8 w-8 text-destructive" strokeWidth={3} />
-          </motion.button>
-
-          {/* Super Like — coral-orange gradient */}
-          <motion.button whileTap={{ scale: 0.85 }} onClick={() => handleAction("superlike")}
-            disabled={remainingProfiles.length === 0 || swipeMutation.isPending || (myProfile?.daily_super_likes_remaining || 0) <= 0}
-            className="w-12 h-12 rounded-full flex items-center justify-center disabled:opacity-30"
-            style={{ background: "linear-gradient(135deg, hsl(15 90% 60%), hsl(45 95% 55%))", boxShadow: "0 6px 20px hsl(15 90% 60% / 0.4)" }}>
-            <Star className="h-5 w-5 text-white fill-white" strokeWidth={2.4} />
-          </motion.button>
-
-          {/* Like — magenta-violet primary gradient */}
-          <motion.button whileTap={{ scale: 0.85 }} onClick={() => handleAction("like")}
-            disabled={remainingProfiles.length === 0 || swipeMutation.isPending || (myProfile?.daily_swipes_remaining || 0) <= 0}
-            className="w-16 h-16 rounded-full flex items-center justify-center disabled:opacity-30"
-            style={{ background: "var(--gradient-primary)", boxShadow: "0 8px 28px hsl(var(--primary) / 0.5)" }}>
-            <Heart className="h-8 w-8 text-white fill-white" strokeWidth={2.4} />
-          </motion.button>
-
-          {/* Boost */}
-          <motion.button whileTap={{ scale: 0.85 }} onClick={() => handleAction("boost")}
-            className="w-12 h-12 rounded-full flex items-center justify-center bg-white/8 backdrop-blur-xl border border-secondary/30">
-            <Zap className="h-5 w-5 text-secondary fill-secondary" strokeWidth={2} />
-          </motion.button>
-        </div>
-      </div>
-    </div>
-  );
+const SWIPE_THRESHOLD = 82;
+const VELOCITY_THRESHOLD = 420;
+const preloadImage = (src: string) => { const image = new Image(); image.src = src; };
+const ageFrom = (dob: string) => {
+  const birth = new Date(dob), today = new Date();
+  let age = today.getFullYear() - birth.getFullYear();
+  if (today.getMonth() < birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) age -= 1;
+  return age;
 };
 
-interface SwipeCardProps {
-  profile: SwipeProfile;
-  onSwipe: (direction: "left" | "right" | "up") => void;
-  onExpand: () => void;
-  currentPhotoIndex: number;
-  onPhotoChange: (index: number) => void;
-  calculateAge: (dob: string) => number;
-}
+export default function Encounters() {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const { data: profiles, isLoading, refetch } = useDiscoveryProfiles(false);
+  const swipe = useSwipe();
+  const [swipedIds, setSwipedIds] = useState<string[]>([]);
+  const [lastSwipedId, setLastSwipedId] = useState<string | null>(null);
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const [matched, setMatched] = useState<DiscoveryProfile | null>(null);
 
-const SwipeCard = memo(function SwipeCard({ profile, onSwipe, onExpand, currentPhotoIndex, onPhotoChange, calculateAge }: SwipeCardProps) {
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const rotate = useTransform(x, [-200, 0, 200], [-12, 0, 12]);
-  const likeOpacity = useTransform(x, [0, SWIPE_THRESHOLD], [0, 1]);
-  const nopeOpacity = useTransform(x, [-SWIPE_THRESHOLD, 0], [1, 0]);
-  const superlikeOpacity = useTransform(y, [-SWIPE_THRESHOLD, 0], [1, 0]);
+  const remaining = useMemo(() => (profiles || []).filter(profile => !swipedIds.includes(profile.user_id)), [profiles, swipedIds]);
+  const current = remaining[0];
 
-  const photoCount = profile.photos?.length || 1;
-  const currentPhoto = profile.photos?.[currentPhotoIndex] || profile.photos?.[0];
-  const photoUrl = currentPhoto?.photo_url || "/placeholder.svg";
+  useEffect(() => {
+    remaining.slice(1, 3).forEach(profile => profile.photos?.forEach(photo => preloadImage(photo.photo_url)));
+  }, [remaining]);
 
-  const handleDragEnd = useCallback((_: any, info: PanInfo) => {
-    const { offset, velocity } = info;
-    if (offset.x > SWIPE_THRESHOLD || velocity.x > VELOCITY_THRESHOLD) onSwipe("right");
-    else if (offset.x < -SWIPE_THRESHOLD || velocity.x < -VELOCITY_THRESHOLD) onSwipe("left");
-    else if (offset.y < -SWIPE_THRESHOLD || velocity.y < -VELOCITY_THRESHOLD) onSwipe("up");
-  }, [onSwipe]);
+  const handleSwipe = useCallback(async (direction: "left" | "right" | "up") => {
+    const profile = remaining[0];
+    if (!profile) return;
+    setPhotoIndex(0);
+    setSwipedIds(ids => [...ids, profile.user_id]);
+    setLastSwipedId(profile.user_id);
+    try {
+      const result = await swipe.mutateAsync({ targetUserId: profile.user_id, action: direction === "right" ? "like" : direction === "up" ? "super_like" : "pass" });
+      if (result.isMatch) setMatched(profile);
+    } catch (error: any) {
+      setSwipedIds(ids => ids.filter(id => id !== profile.user_id));
+      toast({ title: "Action failed", description: error.message || "Please try again", variant: "destructive" });
+    }
+  }, [remaining, swipe, toast]);
 
-  const handleTap = useCallback((e: React.MouseEvent) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const tapX = e.clientX - rect.left;
-    const tapY = e.clientY - rect.top;
-    if (tapY > rect.height * 0.78) { onExpand(); return; }
-    if (tapX < rect.width * 0.3 && currentPhotoIndex > 0) onPhotoChange(currentPhotoIndex - 1);
-    else if (tapX > rect.width * 0.7 && currentPhotoIndex < photoCount - 1) onPhotoChange(currentPhotoIndex + 1);
-  }, [currentPhotoIndex, onExpand, onPhotoChange, photoCount]);
+  const undo = () => {
+    if (!lastSwipedId) return;
+    setSwipedIds(ids => ids.filter(id => id !== lastSwipedId));
+    setLastSwipedId(null);
+  };
+
+  if (isLoading) return (
+    <main className="fixed inset-0 grid place-items-center bg-background">
+      <div className="text-center"><div className="mx-auto h-9 w-9 animate-spin rounded-full border border-border border-t-primary" /><p className="mt-4 text-sm text-muted-foreground">Finding people nearby</p></div>
+    </main>
+  );
 
   return (
-    <motion.div
-      className="absolute inset-0 rounded-[28px] overflow-hidden cursor-grab active:cursor-grabbing will-change-transform"
-      style={{ x, y, rotate, zIndex: 10, boxShadow: "0 20px 60px hsla(260, 50%, 2%, 0.7)" }}
-      drag dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
-      dragElastic={0.7} dragTransition={{ bounceStiffness: 300, bounceDamping: 20 }}
-      onDragEnd={handleDragEnd} whileTap={{ scale: 1.005 }}
-      exit={{ x: x.get() > 0 ? 400 : x.get() < 0 ? -400 : 0, y: y.get() < -50 ? -400 : 0, opacity: 0, transition: { duration: 0.25 } }}
-      onClick={handleTap}
-    >
-      <img src={photoUrl} alt={profile.display_name} className="w-full h-full object-cover" draggable={false} loading="eager" />
+    <main className="fixed inset-0 overflow-hidden bg-background lg:inset-y-4 lg:left-1/2 lg:w-[440px] lg:-translate-x-1/2 lg:rounded-[28px] lg:border lg:border-border/60 lg:shadow-elevated">
+      <MatchModal isOpen={Boolean(matched)} onClose={() => setMatched(null)} onSendMessage={() => navigate("/messages")} onKeepSwiping={() => setMatched(null)} currentUserPhoto="/placeholder.svg" matchedUserPhoto={matched?.photos?.[0]?.photo_url || "/placeholder.svg"} matchedUserName={matched?.display_name || "Your match"} />
 
-      {photoCount > 1 && (
-        <div className="absolute top-3 left-3 right-3 flex gap-1 z-20">
-          {Array.from({ length: photoCount }).map((_, i) => (
-            <div key={i} className={`flex-1 h-[3px] rounded-full transition-all ${i === currentPhotoIndex ? "bg-white" : "bg-white/30"}`} />
-          ))}
+      <header className="absolute inset-x-0 top-0 z-30 flex items-center justify-between px-4" style={{ paddingTop: "calc(env(safe-area-inset-top) + 12px)" }}>
+        <Button variant="glass" size="icon-sm" aria-label="Back" onClick={() => navigate("/discover")} className="rounded-full"><ChevronLeft strokeWidth={1.5} /></Button>
+        <div className="glass flex h-10 items-center gap-2 rounded-full px-4">
+          <span className="h-1.5 w-1.5 rounded-full bg-success shadow-glow-success" />
+          <span className="text-[11px] font-semibold uppercase text-foreground">Intimate</span>
         </div>
-      )}
+        <Button variant="glass" size="icon-sm" aria-label="Discovery settings" onClick={() => navigate("/discovery-settings")} className="rounded-full"><SlidersHorizontal strokeWidth={1.5} /></Button>
+      </header>
 
-      <motion.div className="absolute inset-0 z-10 pointer-events-none" style={{ opacity: likeOpacity, background: "linear-gradient(135deg, hsl(var(--primary) / 0.4), transparent)" }} />
-      <motion.div className="absolute inset-0 z-10 pointer-events-none" style={{ opacity: nopeOpacity, background: "linear-gradient(135deg, hsl(var(--destructive) / 0.4), transparent)" }} />
-      <motion.div className="absolute inset-0 z-10 pointer-events-none" style={{ opacity: superlikeOpacity, background: "linear-gradient(135deg, hsl(var(--tertiary) / 0.4), transparent)" }} />
+      <section className="absolute inset-0 p-2.5 pb-[104px] pt-[68px]">
+        <AnimatePresence mode="popLayout">
+          {!current ? (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-heavy flex h-full flex-col items-center justify-center rounded-[24px] px-10 text-center">
+              <div className="relative mb-6 grid h-24 w-24 place-items-center">
+                <div className="absolute inset-0 rounded-full border border-primary/20" />
+                <div className="absolute inset-3 rounded-full border border-primary/30" />
+                <Heart className="h-8 w-8 text-primary" strokeWidth={1.5} />
+              </div>
+              <h1 className="text-2xl font-semibold">That’s everyone for now</h1>
+              <p className="mt-2 max-w-[250px] text-sm leading-6 text-muted-foreground">Your filters are active. Refresh later or widen your discovery range.</p>
+              <Button onClick={() => refetch()} className="mt-7 rounded-full px-8">Refresh discovery</Button>
+            </motion.div>
+          ) : (
+            <>
+              {remaining.slice(1, 3).reverse().map((profile, index) => (
+                <div key={profile.user_id} className="absolute inset-2.5 bottom-[104px] top-[68px] overflow-hidden rounded-[24px] border border-border/50" style={{ transform: `scale(${0.94 + index * .025}) translateY(${12 - index * 5}px)`, opacity: .4 + index * .22 }}>
+                  <img src={profile.photos?.[0]?.photo_url || "/placeholder.svg"} alt="" className="h-full w-full object-cover" />
+                </div>
+              ))}
+              <SwipeCard key={current.user_id} profile={current} photoIndex={photoIndex} setPhotoIndex={setPhotoIndex} onExpand={() => setExpanded(true)} onSwipe={handleSwipe} />
+              <ExpandedSwipeProfile profile={current} isExpanded={expanded} onClose={() => setExpanded(false)} onLike={() => { setExpanded(false); handleSwipe("right"); }} onPass={() => { setExpanded(false); handleSwipe("left"); }} onSuperLike={() => { setExpanded(false); handleSwipe("up"); }} calculateAge={ageFrom} />
+            </>
+          )}
+        </AnimatePresence>
+      </section>
 
-      <motion.div className="absolute top-12 left-6 z-30 px-4 py-1.5 rounded-lg border-[3px] border-primary text-primary text-2xl font-black tracking-wider rotate-[-12deg]"
-        style={{ opacity: likeOpacity, textShadow: "0 0 12px hsl(var(--primary) / 0.6)" }}>LIKE</motion.div>
-      <motion.div className="absolute top-12 right-6 z-30 px-4 py-1.5 rounded-lg border-[3px] border-destructive text-destructive text-2xl font-black tracking-wider rotate-[12deg]"
-        style={{ opacity: nopeOpacity }}>NOPE</motion.div>
-      <motion.div className="absolute top-20 left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-lg border-[3px] border-tertiary text-tertiary text-2xl font-black tracking-wider"
-        style={{ opacity: superlikeOpacity }}>SUPER</motion.div>
-
-      {/* Bottom info — strong gradient */}
-      <div className="absolute bottom-0 left-0 right-0 pt-20 pb-5 px-5 z-20 pointer-events-none"
-        style={{ background: "linear-gradient(180deg, transparent, hsla(260, 40%, 3%, 0.95))" }}>
-        <div className="flex items-end gap-2 mb-2">
-          <h2 className="text-white text-[28px] font-bold leading-none">{profile.display_name}</h2>
-          <span className="text-white/85 text-[24px] font-light leading-none">{calculateAge(profile.date_of_birth)}</span>
-          {profile.is_verified && <BadgeCheck className="h-5 w-5 text-primary mb-0.5" strokeWidth={2.5} />}
-        </div>
-
-        {(profile.occupation || profile.education) && (
-          <p className="text-white/70 text-[13px] mb-2">
-            {[profile.occupation, profile.education].filter(Boolean).join(" · ")}
-          </p>
-        )}
-
-        {profile.bio && (
-          <p className="text-white/60 text-[12px] mb-2 line-clamp-2">{profile.bio}</p>
-        )}
-
-        <div className="flex items-center justify-center gap-1 text-white/40 text-[10px] mt-1">
-          <ChevronUp className="h-3 w-3 animate-bounce" />
-          <span>Tap for more</span>
-        </div>
+      <div className="absolute inset-x-0 bottom-0 z-30 flex items-center justify-center gap-5 pb-7 pt-3" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 22px)" }}>
+        <Button variant="glass" size="icon" aria-label="Undo" disabled={!lastSwipedId} onClick={undo} className="rounded-full"><RotateCcw className="text-gold" strokeWidth={1.5} /></Button>
+        <Button variant="glass" size="icon-lg" aria-label="Pass" disabled={!current || swipe.isPending} onClick={() => handleSwipe("left")} className="rounded-full border-destructive/25"><X className="h-7 w-7 text-destructive" strokeWidth={1.5} /></Button>
+        <Button size="icon-lg" aria-label="Like" disabled={!current || swipe.isPending} onClick={() => handleSwipe("right")} className="rounded-full bg-primary shadow-glow-primary"><Heart className="h-7 w-7 fill-current" strokeWidth={1.5} /></Button>
+        <Button variant="glass" size="icon" aria-label="Super like" disabled={!current || swipe.isPending} onClick={() => handleSwipe("up")} className="rounded-full border-tertiary/25"><Sparkles className="text-tertiary" strokeWidth={1.5} /></Button>
       </div>
-    </motion.div>
+    </main>
+  );
+}
+
+interface SwipeCardProps {
+  profile: DiscoveryProfile;
+  photoIndex: number;
+  setPhotoIndex: (value: number) => void;
+  onExpand: () => void;
+  onSwipe: (direction: "left" | "right" | "up") => void;
+}
+
+const SwipeCard = memo(function SwipeCard({ profile, photoIndex, setPhotoIndex, onExpand, onSwipe }: SwipeCardProps) {
+  const x = useMotionValue(0), y = useMotionValue(0);
+  const rotate = useTransform(x, [-200, 200], [-10, 10]);
+  const likeOpacity = useTransform(x, [0, SWIPE_THRESHOLD], [0, 1]);
+  const passOpacity = useTransform(x, [-SWIPE_THRESHOLD, 0], [1, 0]);
+  const superOpacity = useTransform(y, [-SWIPE_THRESHOLD, 0], [1, 0]);
+  const photos = profile.photos || [];
+  const count = Math.max(photos.length, 1);
+  const handleDragEnd = (_: unknown, info: PanInfo) => {
+    if (info.offset.x > SWIPE_THRESHOLD || info.velocity.x > VELOCITY_THRESHOLD) onSwipe("right");
+    else if (info.offset.x < -SWIPE_THRESHOLD || info.velocity.x < -VELOCITY_THRESHOLD) onSwipe("left");
+    else if (info.offset.y < -SWIPE_THRESHOLD || info.velocity.y < -VELOCITY_THRESHOLD) onSwipe("up");
+  };
+  const handleTap = (event: React.MouseEvent) => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const localX = event.clientX - bounds.left;
+    if (event.clientY - bounds.top > bounds.height * .73) onExpand();
+    else if (localX < bounds.width * .3 && photoIndex > 0) setPhotoIndex(photoIndex - 1);
+    else if (localX > bounds.width * .7 && photoIndex < count - 1) setPhotoIndex(photoIndex + 1);
+  };
+
+  return (
+    <motion.article className="absolute inset-2.5 bottom-[104px] top-[68px] cursor-grab overflow-hidden rounded-[24px] border border-border/60 bg-card shadow-elevated active:cursor-grabbing" style={{ x, y, rotate, zIndex: 12 }} drag dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }} dragElastic={.72} onDragEnd={handleDragEnd} onClick={handleTap} exit={{ scale: .94, opacity: 0 }}>
+      <img src={photos[photoIndex]?.photo_url || photos[0]?.photo_url || "/placeholder.svg"} alt={profile.display_name} className="h-full w-full object-cover" draggable={false} />
+      <div className="absolute inset-x-0 top-0 z-20 flex gap-1.5 p-3">{Array.from({ length: count }).map((_, index) => <span key={index} className={`h-0.5 flex-1 rounded-full ${index === photoIndex ? "bg-foreground" : "bg-foreground/25"}`} />)}</div>
+      <motion.div style={{ opacity: likeOpacity }} className="absolute inset-0 bg-success/15" />
+      <motion.div style={{ opacity: passOpacity }} className="absolute inset-0 bg-destructive/15" />
+      <motion.div style={{ opacity: superOpacity }} className="absolute inset-0 bg-tertiary/15" />
+      <motion.div style={{ opacity: likeOpacity }} className="absolute left-5 top-14 z-20 rotate-[-8deg] rounded border-2 border-success px-4 py-2 text-xl font-bold text-success">LIKE</motion.div>
+      <motion.div style={{ opacity: passOpacity }} className="absolute right-5 top-14 z-20 rotate-[8deg] rounded border-2 border-destructive px-4 py-2 text-xl font-bold text-destructive">PASS</motion.div>
+      <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-background via-background/75 to-transparent px-5 pb-5 pt-28">
+        <div className="flex items-center gap-2"><h1 className="text-[30px] font-semibold leading-none text-foreground">{profile.display_name}, {ageFrom(profile.date_of_birth)}</h1>{profile.is_verified && <BadgeCheck className="h-5 w-5 text-primary" strokeWidth={1.5} />}</div>
+        <p className="mt-2 flex items-center gap-1.5 text-sm text-foreground/70"><MapPin className="h-3.5 w-3.5" strokeWidth={1.5} />{profile.location_city || "Nearby"}{profile.distance_km ? ` · ${profile.distance_km} km` : ""}</p>
+        {profile.bio && <p className="mt-2 line-clamp-2 text-[13px] leading-5 text-foreground/55">{profile.bio}</p>}
+        <button onClick={event => { event.stopPropagation(); onExpand(); }} className="mt-3 flex items-center gap-1 text-[11px] font-medium text-foreground/65"><ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} />View profile</button>
+      </div>
+    </motion.article>
   );
 });
-
-export default Encounters;
