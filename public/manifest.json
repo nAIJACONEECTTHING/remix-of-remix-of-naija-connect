@@ -1,11 +1,11 @@
 {
-  "name": "Ignite",
-  "short_name": "Ignite",
-  "description": "The 18+ dating and dating app. Real connections. Pure chemistry.",
+  "name": "Intimate",
+  "short_name": "Intimate",
+  "description": "An 18+ dating and live-streaming app for genuine connections.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#09070F",
-  "theme_color": "#09070F",
+  "background_color": "#07070B",
+  "theme_color": "#07070B",
   "orientation": "portrait-primary",
   "scope": "/",
   "lang": "en",
@@ -71,7 +71,7 @@
       "sizes": "390x844",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Home screen of Ignite"
+      "label": "Home screen of Intimate"
     }
   ],
   "shortcuts": [

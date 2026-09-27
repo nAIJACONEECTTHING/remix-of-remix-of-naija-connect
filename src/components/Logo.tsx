@@ -29,13 +29,10 @@ export function Logo({ size = "md", showText = true, className }: LogoProps) {
     <div className={cn("flex items-center gap-3", className)}>
       <div 
         className={cn(
-          "relative flex items-center justify-center rounded-2xl",
-          "bg-gradient-to-br from-primary to-secondary",
+          "relative flex items-center justify-center rounded-xl bg-card/70 border border-border/70 backdrop-blur-xl",
           sizeClasses[size]
         )}
-        style={{
-          boxShadow: "0 0 32px hsla(270, 80%, 55%, 0.4)"
-        }}
+        style={{ boxShadow: "var(--shadow-glow-sm)" }}
       >
         {/* Custom interlocking rings logo */}
         <svg 
@@ -51,7 +48,7 @@ export function Logo({ size = "md", showText = true, className }: LogoProps) {
             cy="12" 
             r="5" 
             stroke="currentColor" 
-            strokeWidth="2.5" 
+            strokeWidth="1.5" 
             fill="none"
           />
           {/* Right ring */}
@@ -60,7 +57,7 @@ export function Logo({ size = "md", showText = true, className }: LogoProps) {
             cy="12" 
             r="5" 
             stroke="currentColor" 
-            strokeWidth="2.5" 
+            strokeWidth="1.5" 
             fill="none"
           />
         </svg>
@@ -70,7 +67,7 @@ export function Logo({ size = "md", showText = true, className }: LogoProps) {
           "font-display font-bold text-foreground tracking-tight",
           textSizes[size]
         )}>
-          Ign<span className="text-gradient-primary">ite</span>
+          Intim<span className="text-gradient-primary">ate</span>
         </span>
       )}
     </div>

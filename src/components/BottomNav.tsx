@@ -1,16 +1,16 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Flame, Compass, Radio, MessageCircleHeart, CircleUserRound } from "lucide-react";
+import { Heart, Radar, Radio, MessageCircle, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLikes } from "@/hooks/useDiscovery";
 import { useLiveStreams } from "@/hooks/useLiveStream";
 
 const navItems = [
-  { path: "/discover", icon: Flame, label: "Home" },
-  { path: "/explore", icon: Compass, label: "Explore" },
+  { path: "/discover", icon: Heart, label: "Discover" },
+  { path: "/nearby", icon: Radar, label: "Nearby" },
   { path: "/live", icon: Radio, label: "Live", isLive: true },
-  { path: "/messages", icon: MessageCircleHeart, label: "Chats" },
-  { path: "/profile", icon: CircleUserRound, label: "Profile" },
+  { path: "/messages", icon: MessageCircle, label: "Chats" },
+  { path: "/profile", icon: UserRound, label: "Profile" },
 ];
 
 const haptic = () => { try { navigator.vibrate?.(8); } catch { /* noop */ } };
@@ -38,9 +38,9 @@ export function BottomNav() {
   const hasActiveStreams = streams.length > 0;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 px-3"
+    <nav className="fixed bottom-0 left-0 right-0 z-50 px-3 lg:left-1/2 lg:max-w-lg lg:-translate-x-1/2"
       style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 8px)" }}>
-      <div className="flex items-center justify-around h-16 max-w-lg mx-auto rounded-[26px] bg-card/80 backdrop-blur-2xl border border-border/40 shadow-2xl">
+      <div className="flex items-center justify-around h-16 max-w-lg mx-auto rounded-2xl glass-heavy shadow-elevated">
         {navItems.map(item => {
           const isActive = location.pathname === item.path;
           const Icon = item.icon;
@@ -50,12 +50,12 @@ export function BottomNav() {
               className="relative flex flex-col items-center justify-center flex-1 h-full"
               whileTap={{ scale: 0.88 }}>
               {isActive && (
-                <motion.span layoutId="nav-pill" className="absolute w-14 h-9 top-2.5 rounded-full bg-primary/15"
+                <motion.span layoutId="nav-pill" className="absolute w-12 h-8 top-2.5 rounded-xl bg-primary/15 border border-primary/15"
                   transition={{ type: "spring", stiffness: 500, damping: 35 }} />
               )}
               <div className="relative mt-0.5">
-                <Icon className={`h-[22px] w-[22px] transition-colors ${isActive ? "text-primary" : "text-muted-foreground"}`}
-                  strokeWidth={isActive ? 2.2 : 1.5} />
+                 <Icon className={`h-[21px] w-[21px] transition-colors ${isActive ? "text-primary" : "text-muted-foreground"}`}
+                   strokeWidth={1.5} />
                 {item.isLive && hasActiveStreams && (
                   <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-secondary">
                     <span className="absolute inset-0 rounded-full bg-secondary animate-ping" />
