@@ -1,4 +1,4 @@
-// Ignite Service Worker for PWA Offline Support
+// Intimate Service Worker for PWA Offline Support
 const CACHE_NAME = 'ignite-v1';
 const STATIC_CACHE = 'ignite-static-v1';
 const DYNAMIC_CACHE = 'ignite-dynamic-v1';
@@ -181,7 +181,7 @@ self.addEventListener('push', (event) => {
     };
     
     event.waitUntil(
-      self.registration.showNotification(data.title || 'Ignite', options)
+      self.registration.showNotification(data.title || 'Intimate', options)
     );
   }
 });

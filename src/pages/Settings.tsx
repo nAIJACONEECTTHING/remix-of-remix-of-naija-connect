@@ -270,7 +270,7 @@ const Settings = () => {
         )}
       </AnimatePresence>
       <div className="text-center py-8 pb-28">
-        <p className="text-[13px] font-semibold text-white/70">Ignite v1.0</p>
+        <p className="text-[13px] font-semibold text-white/70">Intimate v1.0</p>
         <p className="text-[11px] text-white/40 mt-1">Crafted by Pop Technologies</p>
       </div>
     </div>

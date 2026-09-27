@@ -43,7 +43,7 @@ const Referrals = () => {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: "Join me on Ignite!",
+          title: "Join me on Intimate!",
           text: `Use my referral code ${code} and we both earn coins!`,
           url: referralLink,
         });

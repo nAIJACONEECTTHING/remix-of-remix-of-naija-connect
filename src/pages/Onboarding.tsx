@@ -247,7 +247,7 @@ const Onboarding = () => {
               What's your name?
             </h1>
             <p className="text-muted-foreground mb-8">
-              This is how you'll appear on Ignite.
+              This is how you'll appear on Intimate.
             </p>
 
             <Input
@@ -272,7 +272,7 @@ const Onboarding = () => {
               When's your birthday?
             </h1>
             <p className="text-muted-foreground mb-8">
-              You must be 18+ to use Ignite.
+              You must be 18+ to use Intimate.
             </p>
 
             <Input
