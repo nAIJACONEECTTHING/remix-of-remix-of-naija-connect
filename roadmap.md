@@ -4,4 +4,4 @@
 - [x] Rebuild Encounters swipe experience
 - [x] Rebuild Nearby as an isometric proximity radar
 - [x] Rework expanded profile experience
-- [ ] Verify mobile and desktop layouts
+- [x] Verify mobile and desktop layouts
