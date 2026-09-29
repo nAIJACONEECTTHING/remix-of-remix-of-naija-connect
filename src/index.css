@@ -185,11 +185,11 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Arial', system-ui, -apple-system, sans-serif;
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
     overscroll-behavior: none;
     min-height: 100dvh;
     line-height: 1.5;
-    letter-spacing: 0;
+    letter-spacing: -0.01em;
     position: relative;
   }
 
@@ -201,9 +201,11 @@
     pointer-events: none;
     z-index: 0;
     background:
-      radial-gradient(ellipse 90% 35% at 50% -10%, hsl(var(--primary) / 0.15), transparent 72%),
-      linear-gradient(180deg, transparent 60%, hsl(var(--secondary) / 0.035));
+      radial-gradient(ellipse 80% 30% at 50% -8%, hsl(var(--primary) / 0.18), transparent 70%),
+      radial-gradient(ellipse 60% 24% at 100% 12%, hsl(var(--secondary) / 0.1), transparent 72%),
+      linear-gradient(180deg, transparent 62%, hsl(var(--secondary) / 0.04));
   }
+
 
   #root {
     position: relative;
