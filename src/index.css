@@ -257,6 +257,65 @@
 
 @layer components {
   /* ============================================
+     INTIMATE SURFACE KIT
+     ============================================ */
+  .surface-panel {
+    background: linear-gradient(160deg, hsl(0 0% 100% / 0.06), hsl(0 0% 100% / 0.02));
+    border: 1px solid hsl(0 0% 100% / 0.08);
+    backdrop-filter: blur(28px) saturate(150%);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    border-radius: 26px;
+  }
+
+  .surface-row {
+    background: hsl(0 0% 100% / 0.035);
+    border: 1px solid hsl(0 0% 100% / 0.07);
+    border-radius: 22px;
+  }
+
+  .disc-btn {
+    @apply flex items-center justify-center rounded-full transition-transform duration-150;
+    background: hsl(0 0% 100% / 0.09);
+    border: 1px solid hsl(0 0% 100% / 0.14);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+  .disc-btn:active { transform: scale(0.9); }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[12px] font-semibold whitespace-nowrap transition-colors;
+    background: hsl(0 0% 100% / 0.06);
+    border: 1px solid hsl(0 0% 100% / 0.1);
+    color: hsl(var(--foreground) / 0.72);
+  }
+  .chip-active {
+    background: var(--gradient-primary);
+    border-color: transparent;
+    color: hsl(var(--primary-foreground));
+    box-shadow: 0 8px 26px hsl(var(--primary) / 0.4);
+  }
+
+  .live-pill {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide text-secondary-foreground;
+    background: var(--gradient-live);
+    box-shadow: 0 6px 18px hsl(var(--secondary) / 0.45);
+  }
+
+  .stat-pill {
+    @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold;
+    background: hsl(240 24% 3% / 0.55);
+    border: 1px solid hsl(0 0% 100% / 0.12);
+    backdrop-filter: blur(16px);
+    color: hsl(var(--foreground));
+  }
+
+  .heading-xl {
+    font-family: 'Sora', system-ui, sans-serif;
+    @apply text-[30px] font-extrabold leading-none tracking-tight;
+  }
+
+
+  /* ============================================
      PAGE LAYOUTS
      ============================================ */
   .page-container {
