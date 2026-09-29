@@ -10,31 +10,32 @@
        for connection, coral for live, lime for proximity.
        ============================================ */
 
-    --background: 240 22% 3%;
-    --background-secondary: 240 18% 6%;
-    --foreground: 240 10% 97%;
+    --background: 240 24% 3%;
+    --background-secondary: 244 20% 6%;
+    --foreground: 250 20% 98%;
 
-    --card: 240 15% 8%;
-    --card-foreground: 240 10% 97%;
-    --card-elevated: 240 14% 11%;
+    --card: 244 20% 8%;
+    --card-foreground: 250 20% 98%;
+    --card-elevated: 246 20% 12%;
 
-    --popover: 240 15% 10%;
-    --popover-foreground: 240 10% 97%;
+    --popover: 246 22% 10%;
+    --popover-foreground: 250 20% 98%;
 
     /* PRIMARY: Electric Violet */
-    --primary: 258 90% 67%;
+    --primary: 268 92% 66%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 258 95% 72%;
+    --primary-glow: 280 95% 72%;
 
-    /* SECONDARY: Live Coral */
-    --secondary: 336 82% 61%;
+    /* SECONDARY: Neon Fuchsia (live) */
+    --secondary: 300 90% 62%;
     --secondary-foreground: 0 0% 100%;
-    --secondary-glow: 349 100% 72%;
+    --secondary-glow: 312 96% 70%;
 
-    /* TERTIARY: Proximity Lime */
-    --tertiary: 84 81% 53%;
-    --tertiary-foreground: 240 22% 3%;
-    --tertiary-glow: 84 86% 62%;
+    /* TERTIARY: Proximity Chartreuse */
+    --tertiary: 80 85% 55%;
+    --tertiary-foreground: 240 24% 3%;
+    --tertiary-glow: 78 92% 64%;
+
 
     /* Gold - Premium */
     --gold: 45 95% 55%;
