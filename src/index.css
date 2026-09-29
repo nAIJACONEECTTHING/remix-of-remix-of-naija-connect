@@ -10,31 +10,32 @@
        for connection, coral for live, lime for proximity.
        ============================================ */
 
-    --background: 240 22% 3%;
-    --background-secondary: 240 18% 6%;
-    --foreground: 240 10% 97%;
+    --background: 240 24% 3%;
+    --background-secondary: 244 20% 6%;
+    --foreground: 250 20% 98%;
 
-    --card: 240 15% 8%;
-    --card-foreground: 240 10% 97%;
-    --card-elevated: 240 14% 11%;
+    --card: 244 20% 8%;
+    --card-foreground: 250 20% 98%;
+    --card-elevated: 246 20% 12%;
 
-    --popover: 240 15% 10%;
-    --popover-foreground: 240 10% 97%;
+    --popover: 246 22% 10%;
+    --popover-foreground: 250 20% 98%;
 
     /* PRIMARY: Electric Violet */
-    --primary: 258 90% 67%;
+    --primary: 268 92% 66%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 258 95% 72%;
+    --primary-glow: 280 95% 72%;
 
-    /* SECONDARY: Live Coral */
-    --secondary: 336 82% 61%;
+    /* SECONDARY: Neon Fuchsia (live) */
+    --secondary: 300 90% 62%;
     --secondary-foreground: 0 0% 100%;
-    --secondary-glow: 349 100% 72%;
+    --secondary-glow: 312 96% 70%;
 
-    /* TERTIARY: Proximity Lime */
-    --tertiary: 84 81% 53%;
-    --tertiary-foreground: 240 22% 3%;
-    --tertiary-glow: 84 86% 62%;
+    /* TERTIARY: Proximity Chartreuse */
+    --tertiary: 80 85% 55%;
+    --tertiary-foreground: 240 24% 3%;
+    --tertiary-glow: 78 92% 64%;
+
 
     /* Gold - Premium */
     --gold: 45 95% 55%;
@@ -54,43 +55,44 @@
     --destructive-foreground: 0 0% 98%;
 
     /* Muted */
-    --muted: 240 12% 14%;
-    --muted-foreground: 240 7% 62%;
+    --muted: 246 16% 14%;
+    --muted-foreground: 250 10% 66%;
 
     /* Accent */
-    --accent: 240 12% 16%;
-    --accent-foreground: 240 10% 97%;
+    --accent: 246 16% 17%;
+    --accent-foreground: 250 20% 98%;
 
     /* Border & Input */
-    --border: 240 10% 19%;
-    --input: 240 12% 14%;
-    --ring: 258 90% 66%;
+    --border: 246 14% 20%;
+    --input: 246 16% 14%;
+    --ring: 268 92% 66%;
 
     /* Chart */
-    --chart-1: 320 85% 62%;
-    --chart-2: 275 80% 60%;
-    --chart-3: 15 90% 60%;
-    --chart-4: 155 65% 48%;
+    --chart-1: 268 92% 66%;
+    --chart-2: 300 90% 62%;
+    --chart-3: 80 85% 55%;
+    --chart-4: 190 90% 55%;
     --chart-5: 45 95% 55%;
 
     /* Online */
-    --online: 155 70% 52%;
+    --online: 150 80% 52%;
 
-    --radius: 0.875rem;
+    --radius: 1.25rem;
 
     /* Gradients — Intimate */
-    --gradient-primary: linear-gradient(135deg, hsl(258 90% 67%) 0%, hsl(336 82% 61%) 100%);
-    --gradient-secondary: linear-gradient(135deg, hsl(258 90% 67%) 0%, hsl(286 80% 62%) 100%);
-    --gradient-hero: linear-gradient(180deg, hsl(250 28% 10%) 0%, hsl(240 22% 3%) 100%);
-    --gradient-dark: linear-gradient(135deg, hsl(240 18% 7%) 0%, hsl(240 22% 3%) 100%);
-    --gradient-gold: linear-gradient(135deg, hsl(40, 95%, 55%) 0%, hsl(35, 90%, 48%) 100%);
-    --gradient-live: linear-gradient(135deg, hsl(348 88% 61%) 0%, hsl(336 82% 61%) 100%);
-    --gradient-ring: linear-gradient(135deg, hsl(258 90% 67%) 0%, hsl(336 82% 61%) 58%, hsl(84 81% 53%) 100%);
-    --gradient-card-overlay: linear-gradient(180deg, transparent 24%, hsl(240 22% 3% / 0.98) 100%);
-    --gradient-proximity: linear-gradient(135deg, hsl(158 84% 39%), hsl(84 81% 53%));
-    --surface-glass: hsl(0 0% 100% / 0.055);
-    --surface-glass-strong: hsl(240 12% 10% / 0.78);
-    --border-glass: hsl(0 0% 100% / 0.12);
+    --gradient-primary: linear-gradient(135deg, hsl(268 92% 66%) 0%, hsl(300 90% 62%) 100%);
+    --gradient-secondary: linear-gradient(135deg, hsl(280 95% 72%) 0%, hsl(312 96% 70%) 100%);
+    --gradient-hero: linear-gradient(180deg, hsl(262 40% 12%) 0%, hsl(240 24% 3%) 100%);
+    --gradient-dark: linear-gradient(135deg, hsl(244 20% 8%) 0%, hsl(240 24% 3%) 100%);
+    --gradient-gold: linear-gradient(135deg, hsl(45 95% 58%) 0%, hsl(32 92% 50%) 100%);
+    --gradient-live: linear-gradient(135deg, hsl(340 92% 58%) 0%, hsl(300 90% 62%) 100%);
+    --gradient-ring: linear-gradient(135deg, hsl(268 92% 66%) 0%, hsl(300 90% 62%) 55%, hsl(80 85% 55%) 100%);
+    --gradient-card-overlay: linear-gradient(180deg, transparent 22%, hsl(240 24% 3% / 0.98) 100%);
+    --gradient-proximity: linear-gradient(135deg, hsl(150 80% 45%), hsl(80 85% 55%));
+    --surface-glass: hsl(0 0% 100% / 0.05);
+    --surface-glass-strong: hsl(246 20% 9% / 0.72);
+    --border-glass: hsl(0 0% 100% / 0.1);
+
 
     /* Shadows */
     --shadow-sm: 0 1px 3px hsla(260, 40%, 2%, 0.4);
@@ -183,11 +185,11 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Arial', system-ui, -apple-system, sans-serif;
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
     overscroll-behavior: none;
     min-height: 100dvh;
     line-height: 1.5;
-    letter-spacing: 0;
+    letter-spacing: -0.01em;
     position: relative;
   }
 
@@ -199,9 +201,11 @@
     pointer-events: none;
     z-index: 0;
     background:
-      radial-gradient(ellipse 90% 35% at 50% -10%, hsl(var(--primary) / 0.15), transparent 72%),
-      linear-gradient(180deg, transparent 60%, hsl(var(--secondary) / 0.035));
+      radial-gradient(ellipse 80% 30% at 50% -8%, hsl(var(--primary) / 0.18), transparent 70%),
+      radial-gradient(ellipse 60% 24% at 100% 12%, hsl(var(--secondary) / 0.1), transparent 72%),
+      linear-gradient(180deg, transparent 62%, hsl(var(--secondary) / 0.04));
   }
+
 
   #root {
     position: relative;
@@ -228,8 +232,10 @@
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-semibold;
-    letter-spacing: 0;
+    font-family: 'Sora', system-ui, sans-serif;
+    letter-spacing: -0.025em;
   }
+
 
   ::-webkit-scrollbar {
     width: 4px;
@@ -250,6 +256,65 @@
 }
 
 @layer components {
+  /* ============================================
+     INTIMATE SURFACE KIT
+     ============================================ */
+  .surface-panel {
+    background: linear-gradient(160deg, hsl(0 0% 100% / 0.06), hsl(0 0% 100% / 0.02));
+    border: 1px solid hsl(0 0% 100% / 0.08);
+    backdrop-filter: blur(28px) saturate(150%);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    border-radius: 26px;
+  }
+
+  .surface-row {
+    background: hsl(0 0% 100% / 0.035);
+    border: 1px solid hsl(0 0% 100% / 0.07);
+    border-radius: 22px;
+  }
+
+  .disc-btn {
+    @apply flex items-center justify-center rounded-full transition-transform duration-150;
+    background: hsl(0 0% 100% / 0.09);
+    border: 1px solid hsl(0 0% 100% / 0.14);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+  .disc-btn:active { transform: scale(0.9); }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[12px] font-semibold whitespace-nowrap transition-colors;
+    background: hsl(0 0% 100% / 0.06);
+    border: 1px solid hsl(0 0% 100% / 0.1);
+    color: hsl(var(--foreground) / 0.72);
+  }
+  .chip-active {
+    background: var(--gradient-primary);
+    border-color: transparent;
+    color: hsl(var(--primary-foreground));
+    box-shadow: 0 8px 26px hsl(var(--primary) / 0.4);
+  }
+
+  .live-pill {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide text-secondary-foreground;
+    background: var(--gradient-live);
+    box-shadow: 0 6px 18px hsl(var(--secondary) / 0.45);
+  }
+
+  .stat-pill {
+    @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold;
+    background: hsl(240 24% 3% / 0.55);
+    border: 1px solid hsl(0 0% 100% / 0.12);
+    backdrop-filter: blur(16px);
+    color: hsl(var(--foreground));
+  }
+
+  .heading-xl {
+    font-family: 'Sora', system-ui, sans-serif;
+    @apply text-[30px] font-extrabold leading-none tracking-tight;
+  }
+
+
   /* ============================================
      PAGE LAYOUTS
      ============================================ */
