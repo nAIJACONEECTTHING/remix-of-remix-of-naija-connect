@@ -119,7 +119,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <div className="mx-auto max-w-lg bg-background lg:border-x lg:border-border/50 lg:shadow-elevated" style={{ minHeight: "100dvh" }}>
+          <div className="mx-auto min-h-screen max-w-[1440px] bg-background lg:border-x lg:border-border/50 lg:shadow-elevated">
             <AnimatedRoutes />
             <BottomNav />
             <BugReportButton />

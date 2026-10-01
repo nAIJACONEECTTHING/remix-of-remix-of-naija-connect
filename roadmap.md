@@ -5,3 +5,7 @@
 - [x] Rebuild Nearby as an isometric proximity radar
 - [x] Rework expanded profile experience
 - [x] Verify mobile and desktop layouts
+- [x] Rebuild the primary profile surface with real photos and stats
+- [x] Rebuild chats with WhatsApp-style list hierarchy and working filter
+- [x] Align settings, shell, and shared surfaces to the Intimate OLED system
+- [x] Add hold-to-record voice notes with cancel, lock, preview, and playback speed

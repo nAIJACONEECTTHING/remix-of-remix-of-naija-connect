@@ -30,46 +30,49 @@ interface RowProps {
 }
 
 const Row = ({ icon: Icon, label, description, onClick, hasSwitch, switchValue, onSwitchChange, isPremium, danger, iconColor, iconBg }: RowProps) => (
-  <motion.button
+  <motion.div
     whileTap={{ scale: hasSwitch ? 1 : 0.98 }}
     onClick={onClick}
-    className="w-full flex items-center gap-3.5 px-4 py-3.5 active:bg-white/5 transition-colors"
+    role={hasSwitch ? undefined : "button"}
+    tabIndex={hasSwitch ? undefined : 0}
+    onKeyDown={(event) => { if (!hasSwitch && (event.key === "Enter" || event.key === " ")) onClick?.(); }}
+    className="w-full flex items-center gap-3.5 px-4 py-3.5 hover:bg-foreground/[0.04] transition-colors"
   >
     <div
       className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
       style={{
         background: danger
           ? "hsl(var(--destructive) / 0.15)"
-          : iconBg || "linear-gradient(135deg, hsl(320 85% 62% / 0.18), hsl(275 80% 60% / 0.12))",
+          : iconBg || "hsl(var(--primary) / 0.12)",
       }}
     >
-      <Icon className="h-[18px] w-[18px]" strokeWidth={2}
+      <Icon className="h-[18px] w-[18px]" strokeWidth={1.5}
         style={{ color: danger ? "hsl(var(--destructive))" : iconColor || "hsl(var(--primary-glow))" }}
       />
     </div>
     <div className="flex-1 text-left min-w-0">
       <div className="flex items-center gap-2">
-        <span className={`text-[14px] font-semibold ${danger ? "text-destructive" : "text-white"}`}>{label}</span>
+        <span className={`text-[14px] font-semibold ${danger ? "text-destructive" : "text-foreground"}`}>{label}</span>
         {isPremium && (
           <span className="px-1.5 py-0.5 text-[9px] font-bold rounded-full text-gold-foreground" style={{ background: "var(--gradient-gold)" }}>
             PRO
           </span>
         )}
       </div>
-      {description && <p className="text-[12px] text-white/45 mt-0.5 truncate">{description}</p>}
+      {description && <p className="text-[12px] text-muted-foreground mt-0.5 truncate">{description}</p>}
     </div>
     {hasSwitch ? (
       <Switch checked={switchValue} onCheckedChange={onSwitchChange} />
     ) : (
-      <ChevronRight className="h-4 w-4 text-white/30 shrink-0" strokeWidth={2} />
+      <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" strokeWidth={1.5} />
     )}
-  </motion.button>
+  </motion.div>
 );
 
 const Group = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <div className="px-5 mb-5">
-    <h2 className="text-[11px] font-bold text-white/35 uppercase tracking-[0.15em] mb-2.5 px-1">{title}</h2>
-    <div className="rounded-3xl bg-white/[0.03] backdrop-blur-xl border border-white/8 overflow-hidden divide-y divide-white/5">
+    <div className="px-5 mb-5">
+    <h2 className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.15em] mb-2.5 px-1">{title}</h2>
+    <div className="surface-panel overflow-hidden divide-y divide-border/40">
       {children}
     </div>
   </div>
@@ -82,8 +85,8 @@ const AILevelSelector = ({ value, onChange }: { value: AIPreferenceLevel; onChan
     { value: "off", label: "Off", icon: Sparkles },
   ];
   return (
-    <div className="px-5 mb-5">
-      <h2 className="text-[11px] font-bold text-white/35 uppercase tracking-[0.15em] mb-2.5 px-1">AI Level</h2>
+      <div className="px-5 mb-5">
+      <h2 className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.15em] mb-2.5 px-1">AI Level</h2>
       <div className="flex gap-2">
         {levels.map(l => {
           const active = value === l.value;
@@ -94,8 +97,8 @@ const AILevelSelector = ({ value, onChange }: { value: AIPreferenceLevel; onChan
                 ? { background: "var(--gradient-primary)", boxShadow: "0 6px 18px hsl(var(--primary) / 0.35)" }
                 : { background: "hsl(var(--card) / 0.5)", border: "1px solid hsl(var(--border) / 0.4)" }}
             >
-              <l.icon className={`h-4 w-4 mb-1 ${active ? "text-white" : "text-white/55"}`} strokeWidth={2} />
-              <span className={`text-[12px] font-semibold ${active ? "text-white" : "text-white/65"}`}>{l.label}</span>
+              <l.icon className={`h-4 w-4 mb-1 ${active ? "text-primary-foreground" : "text-muted-foreground"}`} strokeWidth={1.5} />
+              <span className={`text-[12px] font-semibold ${active ? "text-primary-foreground" : "text-muted-foreground"}`}>{l.label}</span>
             </button>
           );
         })}
@@ -147,40 +150,39 @@ const Settings = () => {
   return (
     <div
       className="min-h-screen pb-28"
-      style={{ background: "linear-gradient(180deg, hsl(285 60% 12%) 0%, hsl(265 30% 6%) 40%, hsl(260 30% 4%) 100%)" }}
+      style={{ background: "var(--gradient-hero)" }}
     >
       {/* Header */}
       <header className="flex items-center gap-3 px-4 pb-4" style={{ paddingTop: "calc(env(safe-area-inset-top) + 12px)" }}>
-        <motion.button whileTap={{ scale: 0.92 }} onClick={() => navigate(-1)}
-          className="w-10 h-10 rounded-full bg-white/8 backdrop-blur-xl flex items-center justify-center">
-          <ChevronLeft className="h-5 w-5 text-white" strokeWidth={2} />
+          <motion.button whileTap={{ scale: 0.92 }} onClick={() => navigate(-1)} aria-label="Go back"
+           className="disc-btn w-10 h-10">
+           <ChevronLeft className="h-5 w-5 text-foreground" strokeWidth={1.5} />
         </motion.button>
-        <h1 className="text-[20px] font-bold text-white tracking-tight">Settings</h1>
+         <h1 className="text-[20px] font-extrabold text-foreground tracking-tight">Settings</h1>
       </header>
 
       {/* Profile mini-card */}
       <motion.button
         whileTap={{ scale: 0.98 }}
         onClick={() => navigate("/profile")}
-        className="mx-5 mb-5 w-[calc(100%-2.5rem)] flex items-center gap-3.5 p-3.5 rounded-3xl border border-white/10 backdrop-blur-xl"
-        style={{ background: "linear-gradient(135deg, hsl(320 85% 62% / 0.12), hsl(275 80% 60% / 0.08))" }}
+         className="mx-5 mb-5 w-[calc(100%-2.5rem)] surface-panel flex items-center gap-3.5 p-3.5"
       >
         <div className="w-14 h-14 rounded-full p-[2.5px]" style={{ background: "var(--gradient-ring)" }}>
-          <div className="w-full h-full rounded-full p-[2px] bg-background/40">
+           <div className="w-full h-full rounded-full p-[2px] bg-background">
             <div className="w-full h-full rounded-full bg-muted overflow-hidden flex items-center justify-center">
               {profile?.display_name ? (
-                <span className="text-lg font-bold text-white">{profile.display_name[0]}</span>
+                 <span className="text-lg font-bold text-foreground">{profile.display_name[0]}</span>
               ) : (
-                <User className="h-6 w-6 text-white/60" />
+                 <User className="h-6 w-6 text-muted-foreground" />
               )}
             </div>
           </div>
         </div>
         <div className="flex-1 text-left min-w-0">
-          <p className="text-[15px] font-bold text-white truncate">{profile?.display_name || "Your Profile"}</p>
-          <p className="text-[12px] text-white/55 truncate">{profile?.is_verified ? "Verified ✓" : "Tap to view profile"}</p>
+           <p className="text-[15px] font-bold text-foreground truncate">{profile?.display_name || "Your Profile"}</p>
+           <p className="text-[12px] text-muted-foreground truncate">{profile?.is_verified ? "Verified" : "Tap to view profile"}</p>
         </div>
-        <ChevronRight className="h-5 w-5 text-white/40" strokeWidth={2} />
+         <ChevronRight className="h-5 w-5 text-muted-foreground" strokeWidth={1.5} />
       </motion.button>
 
       <Group title="Account">
@@ -234,30 +236,30 @@ const Settings = () => {
         {showBlockedModal && (
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50" onClick={() => setShowBlockedModal(false)} />
+              className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50" onClick={() => setShowBlockedModal(false)} />
             <motion.div
               initial={{ opacity: 0, y: "100%" }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 300 }}
               className="fixed bottom-0 left-0 right-0 z-50 rounded-t-3xl p-6 max-h-[70vh] overflow-y-auto border-t border-white/10"
-              style={{ background: "linear-gradient(180deg, hsl(265 30% 10%), hsl(260 30% 5%))" }}
+              style={{ background: "var(--gradient-dark)" }}
             >
-              <div className="w-12 h-1 bg-white/20 rounded-full mx-auto mb-4" />
-              <h3 className="text-lg font-bold text-white mb-4">Blocked Users</h3>
+              <div className="w-12 h-1 bg-border rounded-full mx-auto mb-4" />
+              <h3 className="text-lg font-bold text-foreground mb-4">Blocked Users</h3>
               {blockedLoading ? (
                 <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
               ) : (blockedUsers || []).length === 0 ? (
-                <div className="text-center py-10 text-white/55">
+                <div className="text-center py-10 text-muted-foreground">
                   <UserX className="h-12 w-12 mx-auto mb-3 opacity-30" />
                   <p>No blocked users</p>
                 </div>
               ) : (
                 <div className="space-y-2">
                   {(blockedUsers || []).map(b => (
-                    <div key={b.id} className="flex items-center gap-3 p-3 rounded-2xl bg-white/5">
+                    <div key={b.id} className="flex items-center gap-3 p-3 rounded-2xl bg-foreground/[0.04]">
                       <img src={b.profile?.photo_url || "/placeholder.svg"} alt="" className="w-12 h-12 rounded-full object-cover" />
                       <div className="flex-1">
-                        <p className="font-semibold text-white">{b.profile?.display_name}</p>
-                        <p className="text-xs text-white/45">Blocked {new Date(b.created_at).toLocaleDateString()}</p>
+                        <p className="font-semibold text-foreground">{b.profile?.display_name}</p>
+                        <p className="text-xs text-muted-foreground">Blocked {new Date(b.created_at).toLocaleDateString()}</p>
                       </div>
                       <Button variant="outline" size="sm" onClick={() => unblockUser(b.blocked_id)}>Unblock</Button>
                     </div>
@@ -270,8 +272,8 @@ const Settings = () => {
         )}
       </AnimatePresence>
       <div className="text-center py-8 pb-28">
-        <p className="text-[13px] font-semibold text-white/70">Intimate v1.0</p>
-        <p className="text-[11px] text-white/40 mt-1">Crafted by Pop Technologies</p>
+        <p className="text-[13px] font-semibold text-muted-foreground">Intimate v1.0</p>
+        <p className="text-[11px] text-muted-foreground/70 mt-1">Crafted by Pop Technologies</p>
       </div>
     </div>
   );

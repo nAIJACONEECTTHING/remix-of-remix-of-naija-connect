@@ -314,6 +314,17 @@
     @apply text-[30px] font-extrabold leading-none tracking-tight;
   }
 
+  .desktop-canvas {
+    width: min(100%, 1180px);
+    margin-inline: auto;
+  }
+
+  @media (min-width: 1024px) {
+    .desktop-canvas {
+      padding-inline: 32px;
+    }
+  }
+
 
   /* ============================================
      PAGE LAYOUTS
