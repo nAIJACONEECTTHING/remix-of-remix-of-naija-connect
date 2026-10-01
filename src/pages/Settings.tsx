@@ -52,19 +52,19 @@ const Row = ({ icon: Icon, label, description, onClick, hasSwitch, switchValue, 
     </div>
     <div className="flex-1 text-left min-w-0">
       <div className="flex items-center gap-2">
-        <span className={`text-[14px] font-semibold ${danger ? "text-destructive" : "text-white"}`}>{label}</span>
+        <span className={`text-[14px] font-semibold ${danger ? "text-destructive" : "text-foreground"}`}>{label}</span>
         {isPremium && (
           <span className="px-1.5 py-0.5 text-[9px] font-bold rounded-full text-gold-foreground" style={{ background: "var(--gradient-gold)" }}>
             PRO
           </span>
         )}
       </div>
-      {description && <p className="text-[12px] text-white/45 mt-0.5 truncate">{description}</p>}
+      {description && <p className="text-[12px] text-muted-foreground mt-0.5 truncate">{description}</p>}
     </div>
     {hasSwitch ? (
       <Switch checked={switchValue} onCheckedChange={onSwitchChange} />
     ) : (
-      <ChevronRight className="h-4 w-4 text-white/30 shrink-0" strokeWidth={2} />
+      <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" strokeWidth={1.5} />
     )}
   </motion.div>
 );
@@ -236,30 +236,30 @@ const Settings = () => {
         {showBlockedModal && (
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50" onClick={() => setShowBlockedModal(false)} />
+              className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50" onClick={() => setShowBlockedModal(false)} />
             <motion.div
               initial={{ opacity: 0, y: "100%" }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 300 }}
               className="fixed bottom-0 left-0 right-0 z-50 rounded-t-3xl p-6 max-h-[70vh] overflow-y-auto border-t border-white/10"
-              style={{ background: "linear-gradient(180deg, hsl(265 30% 10%), hsl(260 30% 5%))" }}
+              style={{ background: "var(--gradient-dark)" }}
             >
-              <div className="w-12 h-1 bg-white/20 rounded-full mx-auto mb-4" />
-              <h3 className="text-lg font-bold text-white mb-4">Blocked Users</h3>
+              <div className="w-12 h-1 bg-border rounded-full mx-auto mb-4" />
+              <h3 className="text-lg font-bold text-foreground mb-4">Blocked Users</h3>
               {blockedLoading ? (
                 <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
               ) : (blockedUsers || []).length === 0 ? (
-                <div className="text-center py-10 text-white/55">
+                <div className="text-center py-10 text-muted-foreground">
                   <UserX className="h-12 w-12 mx-auto mb-3 opacity-30" />
                   <p>No blocked users</p>
                 </div>
               ) : (
                 <div className="space-y-2">
                   {(blockedUsers || []).map(b => (
-                    <div key={b.id} className="flex items-center gap-3 p-3 rounded-2xl bg-white/5">
+                    <div key={b.id} className="flex items-center gap-3 p-3 rounded-2xl bg-foreground/[0.04]">
                       <img src={b.profile?.photo_url || "/placeholder.svg"} alt="" className="w-12 h-12 rounded-full object-cover" />
                       <div className="flex-1">
-                        <p className="font-semibold text-white">{b.profile?.display_name}</p>
-                        <p className="text-xs text-white/45">Blocked {new Date(b.created_at).toLocaleDateString()}</p>
+                        <p className="font-semibold text-foreground">{b.profile?.display_name}</p>
+                        <p className="text-xs text-muted-foreground">Blocked {new Date(b.created_at).toLocaleDateString()}</p>
                       </div>
                       <Button variant="outline" size="sm" onClick={() => unblockUser(b.blocked_id)}>Unblock</Button>
                     </div>
@@ -272,8 +272,8 @@ const Settings = () => {
         )}
       </AnimatePresence>
       <div className="text-center py-8 pb-28">
-        <p className="text-[13px] font-semibold text-white/70">Intimate v1.0</p>
-        <p className="text-[11px] text-white/40 mt-1">Crafted by Pop Technologies</p>
+        <p className="text-[13px] font-semibold text-muted-foreground">Intimate v1.0</p>
+        <p className="text-[11px] text-muted-foreground/70 mt-1">Crafted by Pop Technologies</p>
       </div>
     </div>
   );
