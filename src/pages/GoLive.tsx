@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, X, ChevronDown, Sun, SunDim } from "lucide-react";
+import { Loader2, X, ChevronDown, Sun, SunDim, Settings2, Users, Radio, Share2, Check, AlertCircle } from "lucide-react";
 import { useProfile } from "@/hooks/useProfile";
 import { useLiveStream } from "@/hooks/useLiveStream";
 import { HostStreamView } from "@/components/streaming/HostStreamView";
@@ -46,6 +46,7 @@ const GoLive = () => {
   const [isStarting, setIsStarting] = useState(false);
   const [streamMode, setStreamMode] = useState<StreamMode>("live");
   const [cameraReady, setCameraReady] = useState(false);
+  const [cameraError, setCameraError] = useState(false);
 
   // Feature panels
   const [showBeauty, setShowBeauty] = useState(false);
@@ -70,7 +71,7 @@ const GoLive = () => {
         streamRef.current = stream;
         if (videoRef.current) { videoRef.current.srcObject = stream; videoRef.current.play(); }
         setCameraReady(true);
-      } catch {}
+      } catch { setCameraError(true); }
     };
     startCamera();
     return () => { streamRef.current?.getTracks().forEach(t => t.stop()); };
@@ -122,29 +123,30 @@ const GoLive = () => {
   if (hostingStreamId) return <HostStreamView streamId={hostingStreamId} onEnd={() => navigate("/live")} />;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black">
+    <div className="fixed inset-0 z-50 bg-background studio-page overflow-y-auto">
       <video ref={videoRef} autoPlay muted playsInline className="absolute inset-0 w-full h-full object-cover"
         style={{ transform: facingMode === "user" ? "scaleX(-1)" : "none", filter: videoFilter || undefined }} />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/80" />
+      <div className="absolute inset-0 studio-preview-shade" />
 
-      <button onClick={() => { streamRef.current?.getTracks().forEach(t => t.stop()); navigate(-1); }}
-        className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center"
+      <button aria-label="Close live studio" onClick={() => { streamRef.current?.getTracks().forEach(t => t.stop()); navigate(-1); }}
+        className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-card/80 backdrop-blur-sm border border-border flex items-center justify-center text-foreground"
         style={{ marginTop: "env(safe-area-inset-top)" }}>
-        <X className="h-5 w-5 text-white" />
+        <X className="h-5 w-5" />
       </button>
 
       {/* Title card */}
-      <div className="absolute top-0 left-0 right-14 p-4 z-10" style={{ paddingTop: "calc(env(safe-area-inset-top) + 16px)" }}>
-        <div className="bg-black/30 backdrop-blur-md rounded-2xl p-3 border border-white/10">
+      <div className="absolute top-0 left-0 right-14 p-4 z-10 lg:left-auto lg:right-1/2 lg:w-[min(48%,520px)] lg:p-10" style={{ paddingTop: "calc(env(safe-area-inset-top) + 16px)" }}>
+        <div className="studio-title-card">
+          <div className="flex items-center justify-between mb-5"><div><p className="section-label text-live">Broadcast studio</p><h1 className="mt-2 text-2xl font-semibold text-foreground">Set the room.</h1></div><span className={`studio-ready ${cameraReady ? "studio-ready-on" : ""}`}><span />{cameraReady ? "Camera ready" : "Checking camera"}</span></div>
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl overflow-hidden bg-muted/30 flex-shrink-0 flex items-center justify-center">
-              <CameraIcon size={16} className="text-white/40" />
+            <div className="w-12 h-12 rounded-2xl overflow-hidden bg-primary/10 border border-border flex-shrink-0 flex items-center justify-center">
+              <CameraIcon size={18} className="text-primary" />
             </div>
-            <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Add a title to chat"
-              className="flex-1 bg-transparent text-white text-sm placeholder:text-white/30 outline-none" maxLength={60} />
+            <input aria-label="Stream title" value={title} onChange={e => setTitle(e.target.value)} placeholder="What are you hosting today?"
+              className="flex-1 bg-transparent text-foreground text-sm placeholder:text-muted-foreground outline-none" maxLength={60} />
           </div>
           <button onClick={() => setShowTagPicker(!showTagPicker)}
-            className="flex items-center gap-1 px-3 py-1 rounded-full bg-primary/15 text-primary/80 text-[11px] border border-primary/15">
+            className="chip py-1.5">
             {selectedTag || "Select tag"} <ChevronDown className="h-3 w-3" />
           </button>
         </div>
@@ -152,12 +154,12 @@ const GoLive = () => {
         <AnimatePresence>
           {showTagPicker && (
             <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-              className="mt-2 bg-black/50 backdrop-blur-xl rounded-2xl p-2 border border-white/10">
+              className="mt-2 surface-panel rounded-2xl p-2">
               <div className="flex flex-wrap gap-1.5">
                 {STREAM_CATEGORIES.map(cat => (
                   <button key={cat.id} onClick={() => { setSelectedTag(cat.label); setShowTagPicker(false); }}
                     className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-medium transition-all ${
-                      selectedTag === cat.label ? "bg-primary text-primary-foreground" : "bg-white/10 text-white/70"
+                       selectedTag === cat.label ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
                     }`}>
                     <cat.Icon size={12} />{cat.label}
                   </button>
@@ -166,12 +168,19 @@ const GoLive = () => {
             </motion.div>
           )}
         </AnimatePresence>
+        {cameraError && <div className="mt-3 flex items-start gap-2 rounded-xl border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive"><AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} /><span>Camera or microphone access is needed to go live. Check browser permissions and try again.</span></div>}
       </div>
 
+      <aside className="studio-side-panel hidden lg:flex">
+        <div className="flex items-center justify-between"><div><p className="section-label">Before you go live</p><h2 className="mt-1 text-lg font-semibold text-foreground">Your room plan</h2></div><Settings2 className="h-5 w-5 text-muted-foreground" strokeWidth={1.5} /></div>
+        <div className="studio-check-list"><div><span className={cameraReady ? "studio-check studio-check-done" : "studio-check"}>{cameraReady && <Check className="h-3 w-3" />}</span><div><p className="text-sm font-semibold text-foreground">Camera and mic</p><p className="text-xs text-muted-foreground">Permission check</p></div></div><div><span className="studio-check studio-check-done"><Check className="h-3 w-3" /></span><div><p className="text-sm font-semibold text-foreground">Community room</p><p className="text-xs text-muted-foreground">Everyone can join</p></div></div><div><span className="studio-check"><Users className="h-3 w-3" /></span><div><p className="text-sm font-semibold text-foreground">Guest stage</p><p className="text-xs text-muted-foreground">Invite people after launch</p></div></div></div>
+        <div className="studio-mode-grid">{([{ id: "multi", label: "Multi-guest", icon: Users }, { id: "live", label: "Video live", icon: Radio }, { id: "audio", label: "Audio room", icon: Share2 }, { id: "game", label: "Game room", icon: Settings2 }] as const).map(mode => { const Icon = mode.icon; return <button key={mode.id} onClick={() => setStreamMode(mode.id)} className={`studio-mode ${streamMode === mode.id ? "studio-mode-active" : ""}`}><Icon className="h-4 w-4" strokeWidth={1.5} /><span>{mode.label}</span></button>; })}</div>
+      </aside>
+
       {/* Bottom controls */}
-      <div className="absolute bottom-0 left-0 right-0 z-10" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 8px)" }}>
+      <div className="absolute bottom-0 left-0 right-0 z-10 lg:left-1/2 lg:w-1/2" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 8px)" }}>
         <div className="px-6 mb-4">
-          <div className="flex items-center justify-around mb-3">
+           <div className="flex items-center justify-around mb-3 studio-controls">
             <ControlButton icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" /></svg>} label="Flip" onClick={flipCamera} />
             <ControlButton icon={<StarIcon size={18} className="text-white" />} label="Beauty" onClick={() => setShowBeauty(true)} />
             <ControlButton icon={<FlameIcon size={18} className="text-white" />} label="Magic" onClick={() => setShowMagic(true)} />
@@ -209,7 +218,7 @@ const GoLive = () => {
             { id: "game" as StreamMode, label: "Game" },
           ]).map(mode => (
             <button key={mode.id} onClick={() => setStreamMode(mode.id)}
-              className={`relative text-xs font-medium pb-1 ${streamMode === mode.id ? "text-white" : "text-white/40"}`}>
+              className={`relative text-xs font-medium pb-1 ${streamMode === mode.id ? "text-foreground" : "text-muted-foreground"}`}>
               {mode.label}
               {streamMode === mode.id && (
                 <motion.div layoutId="mode-indicator" className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-primary" />
