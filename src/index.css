@@ -752,6 +752,13 @@
   .broadcast-tool-grid button:hover { color: hsl(var(--foreground)); background: hsl(var(--foreground) / .08); }
   .broadcast-rail-tip { display: flex; gap: .65rem; margin-top: auto; padding: .8rem; border-radius: 1rem; background: hsl(var(--live) / .08); border: 1px solid hsl(var(--live) / .18); }
   .broadcast-rail-tip svg { flex: 0 0 auto; color: hsl(var(--live)); }
+  .messages-page { background: radial-gradient(ellipse 55% 28% at 80% 0%, hsl(var(--primary) / .08), transparent 72%), hsl(var(--background)); }
+  .messages-layout { display: grid; gap: 1rem; }
+  .messages-context { min-height: 390px; padding: 1.25rem; flex-direction: column; }
+  .messages-context-art { position: relative; display: grid; place-items: center; height: 150px; margin: 1.5rem 0; overflow: hidden; border-radius: 1.25rem; background: radial-gradient(circle at center, hsl(var(--primary) / .18), transparent 58%), hsl(var(--foreground) / .03); }
+  .messages-context-art span { position: absolute; width: 80px; height: 80px; border: 1px solid hsl(var(--primary) / .22); border-radius: 50%; animation: ring-animation 3s ease-out infinite; }.messages-context-art span:last-child { animation-delay: 1.1s; }
+  .settings-page { background: radial-gradient(ellipse 50% 25% at 80% 0%, hsl(var(--primary) / .08), transparent 72%), hsl(var(--background)); }
+  @media (min-width: 900px) { .messages-layout { grid-template-columns: minmax(0, 1fr) minmax(300px, .72fr); align-items: start; }.settings-page > .desktop-canvas:not(header) { max-width: 1180px; } }
 
   @keyframes ring-animation {
     0% { transform: scale(0.9); opacity: 1; }
