@@ -149,11 +149,11 @@ const Settings = () => {
 
   return (
     <div
-      className="min-h-screen pb-28"
+      className="min-h-screen pb-28 settings-page"
       style={{ background: "var(--gradient-hero)" }}
     >
       {/* Header */}
-      <header className="flex items-center gap-3 px-4 pb-4" style={{ paddingTop: "calc(env(safe-area-inset-top) + 12px)" }}>
+      <header className="desktop-canvas flex items-center gap-3 px-4 pb-4 lg:px-0 lg:pt-10" style={{ paddingTop: "calc(env(safe-area-inset-top) + 12px)" }}>
           <motion.button whileTap={{ scale: 0.92 }} onClick={() => navigate(-1)} aria-label="Go back"
            className="disc-btn w-10 h-10">
            <ChevronLeft className="h-5 w-5 text-foreground" strokeWidth={1.5} />
@@ -162,10 +162,10 @@ const Settings = () => {
       </header>
 
       {/* Profile mini-card */}
-      <motion.button
+       <motion.button
         whileTap={{ scale: 0.98 }}
         onClick={() => navigate("/profile")}
-         className="mx-5 mb-5 w-[calc(100%-2.5rem)] surface-panel flex items-center gap-3.5 p-3.5"
+         className="desktop-canvas mx-5 mb-5 w-[calc(100%-2.5rem)] surface-panel flex items-center gap-3.5 p-3.5 lg:mx-auto lg:w-full lg:px-0"
       >
         <div className="w-14 h-14 rounded-full p-[2.5px]" style={{ background: "var(--gradient-ring)" }}>
            <div className="w-full h-full rounded-full p-[2px] bg-background">
@@ -185,7 +185,9 @@ const Settings = () => {
          <ChevronRight className="h-5 w-5 text-muted-foreground" strokeWidth={1.5} />
       </motion.button>
 
-      <Group title="Account">
+       <div className="desktop-canvas lg:grid lg:grid-cols-2 lg:gap-x-5 lg:items-start">
+       <div>
+       <Group title="Account">
         <Row icon={User} label="Edit Profile" description="Photos, bio, interests" onClick={() => navigate("/edit-profile")} />
         <Row icon={MapPin} label="Discovery" description="Location & preferences" onClick={() => navigate("/discovery-settings")} />
         <Row icon={Shield} label="Verification" description={profile?.is_verified ? "Verified ✓" : "Get verified badge"} onClick={() => navigate("/verification")} />
@@ -212,6 +214,8 @@ const Settings = () => {
           hasSwitch switchValue={false} onSwitchChange={() => navigate("/premium")} isPremium />
         <Row icon={UserX} label="Blocked Users" description={`${blockedUsers?.length || 0} blocked`} onClick={() => setShowBlockedModal(true)} />
       </Group>
+       </div>
+       <div>
 
       <Group title="Appearance">
         <Row icon={Palette} label="Theme" description="System default" onClick={() => navigate("/appearance-settings")} />
@@ -230,6 +234,8 @@ const Settings = () => {
         <Row icon={LogOut} label="Sign Out" onClick={handleSignOut} danger />
         <Row icon={Trash2} label="Delete Account" description="Permanently delete data" onClick={() => toast({ title: "Contact support to delete your account" })} danger />
       </Group>
+       </div>
+       </div>
 
       {/* Blocked Users Modal */}
       <AnimatePresence>

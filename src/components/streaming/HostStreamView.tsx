@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, X, Menu } from "lucide-react";
+import { Loader2, X, Menu, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
@@ -209,6 +209,28 @@ export const HostStreamView = ({ streamId, onEnd }: HostStreamViewProps) => {
       <video ref={videoRef} autoPlay muted playsInline className="absolute inset-0 w-full h-full object-cover"
         style={{ transform: isMirrored ? "scaleX(-1)" : "none", filter: videoFilter }} />
       <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/70" />
+
+      <aside className="broadcast-control-rail hidden lg:flex">
+        <div className="flex items-center justify-between">
+          <div><p className="section-label text-live">On air</p><h2 className="mt-1 text-lg font-semibold text-foreground">Host control</h2></div>
+          <span className="live-pill"><LiveDot size={7} />Live</span>
+        </div>
+        <div className="broadcast-metric-grid">
+          <div><p className="text-2xl font-semibold text-foreground">{viewerCount}</p><p className="text-[11px] text-muted-foreground">Watching</p></div>
+          <div><p className="text-2xl font-semibold text-foreground">{coinsEarned + (stream?.total_gifts_received || 0)}</p><p className="text-[11px] text-muted-foreground">Coins</p></div>
+          <div><p className="text-2xl font-semibold text-foreground">{formatTime(elapsedTime)}</p><p className="text-[11px] text-muted-foreground">Duration</p></div>
+        </div>
+        <div className="broadcast-rail-section">
+          <p className="section-label">Host tools</p>
+          <div className="broadcast-tool-grid">
+            <button onClick={fetchViewers}><EyeIcon size={18} /><span>Viewers</span></button>
+            <button onClick={() => setActiveModal("gift-panel")}><GiftBoxIcon size={18} /><span>Gifts</span></button>
+            <button onClick={() => setActiveModal("guest-connection")}><ShareIcon size={18} /><span>Guests</span></button>
+            <button onClick={() => setActiveModal("beauty-tools")}><StarIcon size={18} /><span>Effects</span></button>
+          </div>
+        </div>
+        <div className="broadcast-rail-tip"><Activity className="h-5 w-5" strokeWidth={1.5} /><div><p className="text-xs font-semibold text-foreground">Keep the room moving</p><p className="mt-1 text-[11px] leading-4 text-muted-foreground">Ask a question, invite a guest, or send a gift prompt.</p></div></div>
+      </aside>
 
       {/* Magic overlay */}
       {magicMode && <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-secondary/15" style={{ mixBlendMode: "soft-light" }} />}
