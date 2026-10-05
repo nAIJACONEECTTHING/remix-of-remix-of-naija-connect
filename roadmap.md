@@ -9,3 +9,9 @@
 - [x] Rebuild chats with WhatsApp-style list hierarchy and working filter
 - [x] Align settings, shell, and shared surfaces to the Intimate OLED system
 - [x] Add hold-to-record voice notes with cancel, lock, preview, and playback speed
+- [x] Rebuild Live as a real-room browser with featured room, stats, filters, and designed empty state
+- [x] Add a desktop-first Go Live studio with permission feedback, room modes, and preflight checklist
+- [x] Add a desktop host control rail wired to viewers, gifts, guests, effects, and live metrics
+- [x] Add desktop conversation workspace and two-column Settings layout
+- [ ] Connect a real media transport for host video delivery to viewers
+- [ ] Run authenticated end-to-end checks after access to the external Supabase account is available
